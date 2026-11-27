@@ -21,60 +21,6 @@ summary = "The other books now links The ikigai-learn Book, about teaching with 
 pages = ["other-books.md"]
 
 [[change]]
-date = "2026-11-25"
-summary = "The logging walkthrough runs on ikigai-log 0.14.2, where a host can query its own open segment as a graph body. The answer is never cached, and the shell marks it uncacheable."
-pages = ["running/logging.md"]
-
-[[change]]
-date = "2026-11-14"
-summary = "The logging walkthrough runs on ikigai-log 0.11, whose intact rotations no longer emit a false chain-break alarm. Segment and event counts reflect that repair, and file counts exclude the writer’s advisory lock."
-pages = ["running/logging.md"]
-
-[[change]]
-date = "2026-11-13"
-summary = "The Introduction shows how to list linked crate versions with --version --verbose. The REPL's failed batch example now checks its exit status directly."
-pages = ["introduction.md", "binary/repl.md"]
-
-[[change]]
-date = "2026-11-06"
-summary = "The full-screen REPL's input is identified as the request field; ikigai> labels submitted commands in its history."
-pages = ["binary/repl.md"]
-maintenance = true
-
-[[change]]
-date = "2026-11-06"
-summary = "Logging now links back to the socket connection, creates the config home before saving its settings, explains which terminal runs each command, and defines transreption before using the term."
-pages = ["running/logging.md"]
-
-[[change]]
-date = "2026-11-06"
-summary = "The REPL chapter now defines its name, links back to the release in the Introduction, and asks you to keep one working directory for its examples."
-pages = ["binary/repl.md"]
-
-[[change]]
-date = "2026-11-03"
-summary = "The log host's install line is pinned to its commit on main."
-pages = ["running/logging.md"]
-maintenance = true
-
-[[change]]
-date = "2026-11-03"
-summary = "A new chapter, \"Logging\": a host that opens an ikigai-log log, per-request attribution, reading segments as text and Turtle, escaped values, rotation and drops, encrypted backups, restores from a decrypted backup proved with verify against a tampered copy, and grep, awk and SPARQL queries over the segments."
-pages = ["running/logging.md"]
-
-[[change]]
-date = "2026-10-30"
-summary = "The planned chapter \"Unattended\" is now \"Running unattended\" in the outline, like the chapters beside it."
-pages = []
-maintenance = true
-
-[[change]]
-date = "2026-10-29"
-summary = "In \"The REPL and its modes\", the section on `--connect` is headed like the other flags' sections, flag first, and the last refusal under \"When it does not work\" quotes its message as the others do."
-pages = ["binary/repl.md"]
-maintenance = true
-
-[[change]]
-date = "2026-10-27"
-summary = "A new book, for operators: the ikigai binary, its flags and subcommands, and what it takes to run kernels for real. Every command in it is run against a pinned release whenever the book is built, so its output cannot go stale. The first chapter is \"The REPL and its modes\": the full-screen and line REPLs, a quiet session that replays from a file, -c batches and how they read stdin, pipes, maps and forks, Lisp with -e and --load, describe and help, and the same REPL attached to a served kernel with --connect. The rest of the outline is in the table of contents."
-pages = ["introduction.md", "binary/repl.md"]
+date = "2026-11-27"
+summary = "A new Secrets chapter: what urn:secret serves, its per-name scopes and presence gate, key generation, where the Keychain and the file store keep secrets today, why the Keychain prompts again, and the decided storage designs that are not built yet."
+pages = ["running/secrets.md"]
