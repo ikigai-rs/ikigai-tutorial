@@ -164,6 +164,12 @@ torn down first, only `read error: connection lost`. ⚠ The second is all an *h
 stale bundle may hear, so when a connection is lost straight away, check the bundle against the
 server's `clients.json` and restart the server if the certificate was enrolled after it started.
 
+If your client has `connect.retry.*` settings, `ikigai --connect` can retry a transient failure,
+such as a hub that is briefly unreachable. A store query that runs past its time budget is
+different. gonk answers `OverBudget` with the budget and a remedy, and the client returns it on
+the first attempt. Shorten the query or ask an operator about the budget. Retrying an unchanged
+query against the same limit will not help.
+
 ## What the server saw
 
 <!-- transcript: run -->

@@ -182,7 +182,10 @@ and so is a query over it. Asked for a results format rather than HTML, CSV amon
 grant. An anonymous caller's query also runs under a time budget, the banner's `anonymous SPARQL
 budget 1000 ms`: it runs for at most a second, so one expensive query cannot hold the server
 (gonk PR 105, ledger #964). gonk's own queries, the ones behind its pages, never run
-under it.
+under it. The store's own time budget is separate. When a store read, dump, or count runs past
+its budget, the store answers `OverBudget` with the budget in milliseconds and what to do about
+it. The retry policy returns that answer once. The query used up its allowance, so sending it
+again unchanged would not help.
 
 <!-- transcript: run -->
 ```console
@@ -371,7 +374,8 @@ offering **Stop trying** (gonk PR 398). Two settings in gonk's configuration fil
 long: `gonk.ui.retry.limit`, how long after the first failure a page stops and shows the error
 (`90s` by default, at most an hour, or `off`), and `gonk.ui.retry.base`, the first wait, doubled on
 each retry (`1s` by default). Every gonk page, and every framed face, carries them on its `<html>`
-in milliseconds:
+in milliseconds. This backoff is for a hub that may recover. A store query's budget refusal is
+about the query, not the hub, so it does not start the retry loop.
 
 <!-- transcript: run -->
 ```console
@@ -534,8 +538,8 @@ reopens (gonk PR 407). Reading controls stay as they are.
 $ curl -s -b 'gonk_session=…' http://localhost:1070/auth/session
 ```
 
-Without a session, `/auth/session` answers an empty object, which the shell reads as nothing to
-change:
+A signed-out page checks its session with `GET /auth/session` (gonk PR 444). Without a session,
+the endpoint answers an empty object, which the shell reads as nothing to change:
 
 <!-- transcript: run -->
 ```console

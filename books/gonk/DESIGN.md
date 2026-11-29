@@ -299,6 +299,16 @@ Architecture Book's ledger cells (One mechanism, read two ways; Golden threads),
 lists `stalled`, `lapse`, `note` and `item:{id}:notes`. `write_grant` stays four tokens: recording a
 session summary is the only write that needs the session graph's, and no page's Rust does it.
 
+**The move to ledger-v0.26.2** (ledger #4579, 2026-11-29): `gonk.rev` moves from ca4070f
+(ledger-v0.26.1) to 2e27158, the commit tagged ledger-v0.26.2. gonk PR 455 takes
+ikigai-store 0.6.5 and ikigai-throttle 0.6.3: a store read, dump, or count that runs past its
+time budget answers `OverBudget` once instead of a retryable `Timeout`. The Dashboard and
+operator page keep their time-budget explanations, and a scheduled backup can still fall back
+to chunks. The model chapter teaches the peer sector and the `PeerCall` log (gonk PR 453).
+The browser chapter names the signed-out session GET (gonk PR 444). The item and Dashboard
+lenses (gonk PR 442) are only served to the ikigai-ui workspace and are deferred until they
+are served as pages.
+
 **The move to ledger-v0.26.1** (ledger #4482, 2026-11-27): `gonk.rev` moves from f6757f8
 (ledger-v0.26.0) to ca4070f, the ledger-v0.26.1 tag. gonk PRs 439–448 fix overlapping index
 writes and rebuild enrolled indexes on upgrade, isolate and bound passkey sessions, show agent

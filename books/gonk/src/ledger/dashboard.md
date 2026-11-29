@@ -242,6 +242,11 @@ a poor one, as the last command shows: this item's last update was the seed's ru
 observation carries the mark, and the chart now holds it open for eight weeks it was really closed. The
 totals agree and the past does not. If you know which comment closed an item, name it.
 
+When a store query runs past its time budget, the Dashboard and the operator page say it took
+too long. The Dashboard also points to the `urn:cap:store:budget:<ms>` grant an operator can use
+to raise the budget. The store answers `OverBudget` once, without a retry. This is a limit on
+the query, not a sign the hub is down.
+
 ## Agents
 
 The second tab is a table per ledger, with a row per holder who ever took a claim there:

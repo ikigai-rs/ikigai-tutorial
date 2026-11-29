@@ -196,7 +196,7 @@ ikigai-gonk 0.1.3 — holding the store at …/.ikigai/store
 …
   backup  …
   views   …
-  llm     …/model.sock (prefer; dialed on first use) — explain/review bound; file urn:llm:coder:ask @400, dir urn:llm:ask @600, review urn:llm:coder:ask @800, pr urn:llm:coder:ask @600 tokens; at most 2000 model calls an hour, every caller together (gonk.mount.calls_per_hour). Deriving needs urn:cap:net:localhost, which `--browse derive` mints and nothing else does
+  llm     …/model.sock (sector urn:iki:gonk:sector:name:model; prefer; dialed on first use) — explain/review bound; file urn:llm:coder:ask @400, dir urn:llm:ask @600, review urn:llm:coder:ask @800, pr urn:llm:coder:ask @600 tokens; at most 2000 model calls an hour, every caller together (gonk.mount.calls_per_hour). Deriving needs urn:cap:net:localhost, which `--browse derive` mints and nothing else does
 …
 ```
 
@@ -228,8 +228,8 @@ model that cannot be reached is not an explanation that is empty, and nothing is
 
 `gonk.mount` also brings in a dashboard, a classifier or a project's own module. The peer's
 names answer through gonk's socket, QUIC and HTTP doors. In gonk's `config.toml`, each line
-has the same form: `prefer <prefix>=<target> [cert-dir]`. For example, save these lines as
-`peers/config.toml` (the paths and remote address stand for your own peers):
+has the form `prefer <prefix>=<target> [cert-dir] [sector=<name or IRI>]`. Save these examples
+as `peers/config.toml`, using your own paths and remote addresses:
 
 <!-- transcript: file peers/config.toml -->
 ```toml
@@ -240,9 +240,14 @@ gonk.mount = "prefer urn:x-proj:classify:=quic://build.local:4433 ~/.config/ikig
 
 These are repeated settings in ikigai's configuration format, as with browse roots. `prefer`
 means that an absent peer costs that prefix alone: there is no dial at startup, and a failed
-dial backs off from 1 second to 30 seconds. A peer may listen on a Unix socket or a `quic://`
-address; the certificate directory is the one the CLI's `--cert-dir` reads. Each peer has
-20 seconds to describe itself, two thirds of the deadline gonk's callers give gonk. A caller
+dial backs off from 1 second to 30 seconds. That is separate from a store query's
+[budget refusal](../machines/doors.md#a-query-past-its-time-budget), which is not retried. A peer may
+listen on a Unix socket or a `quic://` address. The certificate directory is the one the CLI's
+`--cert-dir` reads. The example peers get the sector names `plasma`, `dashboard`, and `build`
+by default. [A model of your own](../project/model.md#a-peer-on-another-machine) shows how to
+override a sector and read its `PeerCall` lines.
+
+Each peer has 20 seconds to describe itself, two thirds of the deadline gonk's callers give gonk. A caller
 needs the peer's read token as well as `urn:cap:net:<the peer's host>` (`localhost` for a
 socket) to read a mounted resource. At the HTTP door, use the mechanical route: for example,
 `/dashboard/today` reads `urn:dashboard:today`. `/resolution/iri/` renders pages rather than
@@ -285,7 +290,7 @@ $ printf 'gonk.mount = "prefer urn:dashboard:=%s/dashboard.sock"\n' "$PWD" > das
 $ ikigai-gonk --config-home "$PWD/dashboard-config" --data-home "$PWD/dashboard-data" --port 1071 --no-quic --no-backup
 ikigai-gonk 0.1.3 — holding the store at …/dashboard-data/store
 …
-  llm     not mounted — no gonk.mount for urn:llm:; urn:llm:* resolves nowhere, so explain, review and the PR-derived layers are not bound; also mounted: urn:dashboard:* at …/dashboard.sock (prefer)
+  llm     not mounted — no gonk.mount for urn:llm:; urn:llm:* resolves nowhere, so explain, review and the PR-derived layers are not bound; also mounted: urn:dashboard:* at …/dashboard.sock (sector urn:iki:gonk:sector:name:dashboard; prefer)
 …
 ```
 

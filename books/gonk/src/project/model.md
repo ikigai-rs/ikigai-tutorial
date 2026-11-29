@@ -101,7 +101,7 @@ ikigai-gonk 0.1.3 — holding the store at …/.ikigai/store
 …
   nl      urn:nl:grounding, urn:nl:sparql:check — under the caller's own grant; urn:nl:sparql drafts through urn:llm:ask for a caller holding urn:cap:net:localhost (--nl draft), saving DRAFT scripts a person publishes
 …
-  llm     …/llm.sock — mounted, but no gonk.browse.root, so nothing here derives through it
+  llm     …/llm.sock (sector urn:iki:gonk:sector:name:llm) — mounted, but no gonk.browse.root, so nothing here derives through it
 …
 ```
 
@@ -306,13 +306,21 @@ machine's name, with the peer binding an address gonk can reach. gonk's
 [fresh-machine runbook](https://github.com/ikigai-rs/ikigai-gonk/blob/main/docs/fresh-machine.md) has
 the table of what fails.
 
-gonk's mount line names the peer and the certificate directory. On your gonk it replaces the socket
-line; this page starts a second gonk beside the first to show it, on its own port and its own homes:
+gonk's mount line names the peer and the certificate directory. It can also name the peer's
+sector with `sector=<name>` or set the full IRI with `sector=<IRI>`. A name such as `plasma`
+becomes `urn:iki:gonk:sector:name:plasma`. Without that word, gonk takes the last part of the
+peer's certificate directory (`peers/plasma` gives `plasma`), or the socket file's stem
+(`llm.sock` gives `llm`). An empty or repeated `sector=` is refused. The startup banner and
+the failed-dial message on stderr both name the sector.
+
+Here, `sector=plasma` gives the peer a name independent of the certificate directory. On your
+gonk the QUIC line replaces the socket line. This page starts a second gonk with its own port
+and homes to show how it works:
 
 <!-- transcript: run -->
 ```console
 $ mkdir -p remote/config
-$ printf 'gonk.mount = "prefer urn:llm:=quic://127.0.0.1:4470 %s/mount-cert"\n' "$PWD" > remote/config/config.toml
+$ printf 'gonk.mount = "prefer urn:llm:=quic://127.0.0.1:4470 %s/mount-cert sector=plasma"\n' "$PWD" > remote/config/config.toml
 ```
 
 <!-- transcript: serve -->
@@ -320,7 +328,7 @@ $ printf 'gonk.mount = "prefer urn:llm:=quic://127.0.0.1:4470 %s/mount-cert"\n' 
 $ ikigai-gonk --config-home "$PWD/remote/config" --data-home "$PWD/remote/data" --port 1071 --no-quic --no-backup 2>&1 | tee remote.log
 ikigai-gonk 0.1.3 — holding the store at …/remote/data/store
 …
-  llm     quic://127.0.0.1:4470 — mounted, but no gonk.browse.root, so nothing here derives through it
+  llm     quic://127.0.0.1:4470 (sector urn:iki:gonk:sector:name:plasma) — mounted, but no gonk.browse.root, so nothing here derives through it
 …
 ```
 
@@ -333,6 +341,19 @@ running, `urn:gk2:llm:ask` answers as it did above:
 $ ikigai --mount "urn:gk2:=$PWD/remote/data/gonk.sock" -c 'source urn:gk2:llm:config'
 {"default":"coder","providers":{"coder":{"base_url":"http://127.0.0.1:11434/v1","model":"qwen3:8b","api_key":null,"api_key_secret":null}}}
 [uncacheable]
+```
+
+For every call the mount sends, gonk writes a `urn:iki:gonk:class:PeerCall` line to its log
+under the configuration home's `gonk/log/`. It records the forwarded IRI, `peer`, `sector`,
+`verb`, `outcome`, and `dur` (duration in milliseconds). That includes the `Meta` call a
+mount may make first and calls to a peer that is down. Only `Sink` and `Delete` record the
+caller's `principal`, if present. Reads (`Source`, `Exists`, and `Meta`) do not identify
+the caller in this log. The read above leaves this line:
+
+<!-- transcript: run -->
+```console
+$ grep -E 'PeerCall> urn:llm:config .* verb=source outcome=ok dur=[0-9]+$' remote/config/gonk/log/*.log
+… <urn:iki:gonk:class:PeerCall> urn:llm:config seq=… peer=quic://127.0.0.1:4470 sector=urn:iki:gonk:sector:name:plasma verb=source outcome=ok dur=…
 ```
 
 ## A hosted API
