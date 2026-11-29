@@ -7,6 +7,10 @@ What has changed in The ikigai-learn Book, most recent first: the date, what was
 
 ## 2026-11
 
+- **2026-11-28**: Issue and verify an Open Badge with a runnable credential host, and see what an outside verifier receives.
+
+  Pages: [Issuing and verifying an Open Badge](credentials/issuing.md)
+
 - **2026-11-27**: A new book, for teaching with ikigai's open source pieces: the course model and its names, a course release pinned to a git tag with the release grant that is built, and Lectern decks as units. Each chapter says what is built and what is planned, and the credential chapters come next.
 
   Pages: [Introduction](introduction.md), [The course model](course/model.md), [A course release, pinned to a tag](course/release.md), [Lectern decks as units](units/lectern.md), [The other books](other-books.md)

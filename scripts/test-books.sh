@@ -39,7 +39,10 @@ mkdir -p "$TARGET"
 # hash), whose hashed twins sit in the unit's own directory beside their `.rmeta`; searching both
 # would give rustc two candidates for one crate (E0464). On cargo before 1.100 this list is exactly
 # `debug/deps`, so the script means the same thing on either side of the change.
-CARGO_TARGET_DIR="$TARGET" cargo build --message-format=json-render-diagnostics > "$TARGET/artifacts.jsonl"
+# credential-chapter pulls in core 0.5 transitively as well as the workspace's core 0.4.
+# Keep its artifacts out of the doctest search path: rustdoc cannot disambiguate two
+# versions of `ikigai_core` in the same directory. Test it in a separate target below.
+CARGO_TARGET_DIR="$TARGET" cargo build --workspace --exclude credential-chapter --message-format=json-render-diagnostics > "$TARGET/artifacts.jsonl"
 LIBRARY_PATH="$(node -e '
 const fs = require("fs"), path = require("path");
 const [file, uplift] = [process.argv[1], fs.realpathSync(process.argv[2])];
@@ -73,6 +76,10 @@ console.log([...dirs].sort().join(","));
 "$TARGET/debug/book-library" generate
 
 status=0
+if ! CARGO_TARGET_DIR="${TARGET}-credential" cargo test --locked -p credential-chapter; then
+    echo "FAILED: credential-chapter"
+    status=1
+fi
 for book in books/*/; do
     name="$(basename "$book")"
     echo "── $name ─────────────────────────────────"

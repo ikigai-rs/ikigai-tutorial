@@ -18,9 +18,7 @@
 
 # Credentials
 
-- [Issuing an Open Badge]()
-- [Verifying a credential]()
-- [Verified elsewhere: the interop]()
+- [Issuing and verifying an Open Badge](credentials/issuing.md)
 
 ---
 
