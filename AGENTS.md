@@ -20,3 +20,11 @@ here. `CLAUDE.md` is a link to this file.
   change pass.
 - Use American spelling in everything you write: prose, code comments, commit messages and pull
   requests. The game in the book is tic-tac-toe.
+- **Before writing or editing a book's prose, read the skimmable-text skill**, whether or not your
+  task names it. It gives five principles for text readers skim (headings, lists, table columns,
+  What's new entries) and the first sentence and terms of a paragraph:
+  [SKILL.md](https://raw.githubusercontent.com/ikigai-rs/ikigai-gonk-starter/main/skills/skimmable-text/SKILL.md),
+  with [sets.py](https://raw.githubusercontent.com/ikigai-rs/ikigai-gonk-starter/main/skills/skimmable-text/sets.py)
+  to list a page's parallel sets. Write new prose to it. In a review, name findings by its labels
+  (P1 expected order to P5 matching tone). Never rename a heading without keeping its anchor, never
+  rewrite a past What's new entry, and keep a sentence's subject and claim when you shorten it.
