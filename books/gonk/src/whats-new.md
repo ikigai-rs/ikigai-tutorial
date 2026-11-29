@@ -7,7 +7,7 @@ What has changed in The gonk Book, most recent first: the date, what was added o
 
 ## 2026-11
 
-- **2026-11-29**: A store query past its time budget now answers once without a retry, and a scheduled backup can still fall back to pieces. A model of your own shows how to name a mounted peer's sector and find it in gonk's log.
+- **2026-11-29**: A store query past its time budget now answers once without a retry, and a scheduled backup can still fall back to a snapshot in pieces. A model of your own shows how to name a mounted peer's sector and find it in gonk's log.
 
   Pages: [The ledger in a browser](ledger/browser.md), [The Dashboard](ledger/dashboard.md), [Backing up and restoring](ledger/backup.md), [The three doors, and who is asking](machines/doors.md), [Over MCP](agent/mcp.md), [Explain, with a mounted model](browse/explain.md), [A QUIC client, and the grant it runs under](machines/quic-client.md), [A model of your own](project/model.md)
 

@@ -20,7 +20,7 @@
 
 [[change]]
 date = "2026-11-29"
-summary = "A store query past its time budget now answers once without a retry, and a scheduled backup can still fall back to pieces. A model of your own shows how to name a mounted peer's sector and find it in gonk's log."
+summary = "A store query past its time budget now answers once without a retry, and a scheduled backup can still fall back to a snapshot in pieces. A model of your own shows how to name a mounted peer's sector and find it in gonk's log."
 pages = ["ledger/browser.md", "ledger/dashboard.md", "ledger/backup.md", "machines/doors.md", "agent/mcp.md", "browse/explain.md", "machines/quic-client.md", "project/model.md"]
 
 [[change]]

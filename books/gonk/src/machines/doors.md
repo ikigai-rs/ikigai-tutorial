@@ -233,14 +233,6 @@ spelling of *another* machine's fingerprint is refused like the new one, and the
 both spellings of one fingerprint as one actor, in the current form. Enrollment is unchanged:
 `clients.json` is keyed by fingerprint, so an enrolled certificate needs nothing redone.
 
-### A query past its time budget
-
-A store query that runs past its time budget now logs `outcome=over-budget` and returns
-`OverBudget` with the budget in milliseconds and a remedy. It used to return `Timeout` and
-could be retried until the circuit breaker opened. The retry policy now returns the refusal
-once because it is about the query, not the hub. An update that only waited for the writer
-still answers `Timeout`.
-
 ### A refusal with no line
 
 `outcome=` is `ok`, or the kind of error the resource answered with: `denied`, `not-found`,
@@ -266,3 +258,11 @@ The grant's narrower store tokens are there for the ledger, which writes under t
 capability; they do not let the client write the ledger's graph through the store instead. That
 raw write is refused at this door and at HTTP unless the grant was minted with `--ledger-graph`,
 which [the next chapter](quic-client.md#writing-the-graph-raw) shows.
+
+### A query past its time budget
+
+A store query that runs past its time budget is logged `outcome=over-budget`, and the caller
+gets `OverBudget` with the budget in milliseconds and what to do about it. A client's retry
+policy hands that refusal back on the first attempt instead of resending it, because the limit
+is on the query, not the hub. An update that only waited for the writer answers `Timeout`,
+since that wait can clear.
