@@ -17,6 +17,11 @@
 
 
 [[change]]
+date = "2026-11-28"
+summary = "Issue and verify an Open Badge with a runnable credential host, and see what an outside verifier receives."
+pages = ["credentials/issuing.md"]
+
+[[change]]
 date = "2026-11-27"
 summary = "A new book, for teaching with ikigai's open source pieces: the course model and its names, a course release pinned to a git tag with the release grant that is built, and Lectern decks as units. Each chapter says what is built and what is planned, and the credential chapters come next."
 pages = ["introduction.md", "course/model.md", "course/release.md", "units/lectern.md", "other-books.md"]

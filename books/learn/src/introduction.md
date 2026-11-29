@@ -40,13 +40,10 @@ Most of what this book describes is a plan, and each chapter says which parts ar
   Lectern's `main` branch and listed as unreleased in its changelog; [Lectern decks as
   units](units/lectern.md) says so where it uses them.
 
-The pages in the contents with no link are the chapters still to come. The chapters that run code
-against `ikigai-learn` and `ikigai-credential` (issuing and verifying a credential, the interop,
-and a course release served by ikigai-learn) are among them: every listing in these books is
-compiled and run against published crates, and those two crates reached crates.io on the day this
-book began, on a newer `ikigai-core` line than the one this repository's crates build on. Until
-those chapters land, this book shows the crates' shapes as text: their names, their tables and
-their rules, quoted from their own READMEs.
+The pages in the contents with no link are chapters still to come. The [credential
+chapter](credentials/issuing.md) runs against the published credential crate; the course-release
+code chapter waits for its corresponding release. Other pages describe plans alongside what is
+built, and say which is which.
 
 ## How to read it
 
