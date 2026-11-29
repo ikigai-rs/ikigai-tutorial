@@ -230,25 +230,22 @@ transcript.
 
 ## What is coming
 
-Where a secret is stored is decided in code today, which is why a Linux server keeps everything in
-a plaintext file store and why a service on a Mac can stop at a Keychain prompt. Two designs in
-`ikigai-secret` are decided and **being built**. `ikigai-secret` 0.5.2 has the first part, the
-section's parser, its routing over `keychain`, `secure-enclave` and `file` stores, and the inspection
-resources, but no host reads the section yet: until the `ikigai` binary and gonk do, the
-configuration below has no effect, and everything on this page works as described:
+The stores and routing are already published in the library. No released `ikigai` binary or
+gonk reads the `[secret]` section yet, including this book's pinned `ikigai-cli` 0.1.69.
+[ikigai-cli main reads it](https://github.com/ikigai-rs/ikigai-cli/pull/774), but for the
+released hosts the stores described above still apply.
 
-- [`docs/storage-backends.md`](https://github.com/ikigai-rs/ikigai-secret/blob/main/docs/storage-backends.md)
-  adds a `[secret]` section to the config home's `config.toml`: named **stores** (`keychain`,
-  `secure-enclave`, `file`, `age-file`, `fnox`) and ordered **routes** that send names to them by
-  pattern, with one store per name and no fallthrough. `age-file`, a file store whose items are
-  encrypted at rest, becomes the default for new installs; an existing install keeps the store it
-  has until its operator copies secrets over. A `fnox` store reaches the stores
-  [fnox](https://fnox.jdx.dev) speaks to. The face, its per-name scopes, the refusal before the
-  store, never caching and the presence gate stay as they are above.
-- [`docs/unattended-unlock.md`](https://github.com/ikigai-rs/ikigai-secret/blob/main/docs/unattended-unlock.md)
-  says where the `age-file` store's own identity lives so a service can read its secrets with
-  nobody at the screen (the Secure Enclave or a YubiKey on a Mac, a TPM or a systemd credential on
-  Linux), always with a recovery recipient off the machine, and how an install moves off the
-  Keychain, step by step.
-
-This chapter will say how to configure them when a host release reads them.
+- [Storage backends](https://github.com/ikigai-rs/ikigai-secret/blob/main/docs/storage-backends.md)
+  describes the `[secret]` section of `config.toml`. It defines named stores and ordered routes
+  that match secret names, with one store per name and no fallthrough. The library already had
+  routing and the `keychain`, `secure-enclave` and `file` stores. Version 0.5.3 added
+  [`age-file`](https://github.com/ikigai-rs/ikigai-secret/pull/41), encrypted at rest and
+  the default for new installs in hosts that adopt it, and
+  [copy between stores](https://github.com/ikigai-rs/ikigai-secret/pull/42), which leaves the
+  source intact. Version 0.5.4 added support for the read-only
+  [`fnox` connector](https://github.com/ikigai-rs/ikigai-secret/pull/43).
+- [Unattended unlock](https://github.com/ikigai-rs/ikigai-secret/blob/main/docs/unattended-unlock.md)
+  describes where the `age-file` store's identity can live so a service can read its secrets
+  with nobody at the screen. It covers the Secure Enclave or a YubiKey on a Mac, a TPM or a
+  systemd credential on Linux, and a recovery recipient kept off the machine. It is a design
+  for operating the new store, not a setup guide for the binary pinned here.

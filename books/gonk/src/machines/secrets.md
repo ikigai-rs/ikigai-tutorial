@@ -19,8 +19,8 @@ and each section names the file it comes from.
 
 | What | Where it lives | Who can reach it | Source |
 |------|----------------|------------------|--------|
-| the onboarding controller's signing key | the secrets store, `ikigai-gonk.onboard.controller` (its public half `….pub`, and a copy in `<config home>/gonk/onboard/controller.pub.pem`) | gonk itself, for one signing at a time, on an approval only the owner's socket may make | `src/onboard.rs`, `src/onboard_init.rs` |
-| each open invite's pairing code | the secrets store, `ikigai-gonk.onboard.invite.{id}`, until the invite is used | the owner's socket (mint, approve); a check reads it | `src/onboard.rs` |
+| the onboarding controller's signing key | the secrets store, `ikigai-gonk.onboard.controller` (its public half `….pub`, and a copy in `<config home>/gonk/onboard/controller.pub.pem`) | gonk itself, for one signing at a time, on an approval or revocation only the owner's socket may make | `src/onboard.rs`, `src/onboard_init.rs` |
+| each open invite's pairing code | the secrets store, `ikigai-gonk.onboard.invite.{id}`, until the invite is used | the owner's socket can mint and approve. Check and pending can read the code without returning it | `src/onboard.rs` |
 | the QUIC door's private keys | files under `<config home>/gonk/quic/`, `0600` in `0700` directories | this user | `src/quic.rs` |
 | passkey sessions | `<config home>/gonk/sessions.json`, each token only as its SHA-256 | this user | `src/identity.rs` |
 
@@ -59,15 +59,15 @@ replaces a key, and `init` keeps the one whose public half is already on disk.
 
 gonk reads the private half **for one call**: each signing reads it from the store, hands it to
 `urn:sign:sign` in a kernel of its own that no door binds, and keeps nothing. And it reads it
-only on an approval. Every onboarding write (invite, approve, revoke, apply) requires
+only on an approval or a revocation. Every onboarding write (invite, approve, revoke, apply) requires
 `urn:cap:gonk:onboard:admin`, which no grant may hold, so only the owner's socket, whose
 capability is root, can make one: never the passkey door, never a QUIC client. The reads of the
 `/onboard` page need `urn:cap:gonk:onboard:read`, which a passkey's grant may carry, and none of
 them answers a secret.
 
 gonk binds no `urn:secret:{name}` on any of its doors. It reads the store directly, as a host,
-so no grant can carry a scope that reaches these items, and the admin capability above is the
-whole of who may cause a read.
+so no grant can read these items directly. Only the owner's socket can cause a controller-key
+read.
 
 ## Each invite's pairing code, kept until it is used
 
@@ -77,7 +77,9 @@ cannot check an HMAC keyed by the code, so the code itself has to be kept. gonk 
 secrets store, beside the controller key, as `ikigai-gonk.onboard.invite.{id}`; the ledger's store
 holds only the invite's record and the code's SHA-256 (`src/onboard.rs`).
 
-The code is read when a request is checked, and **deleted** when its invite is approved. After
+Both `check` and `pending` can read a code to verify a proof. They require
+`urn:cap:gonk:onboard:read`, which a passkey's grant may hold, but neither returns the code.
+The code is **deleted** when its invite is approved. After
 that a check says the code "is no longer kept (it was used or withdrawn)", and the same proof can
 never be checked again. Minting an invite and approving one are both admin writes, so both happen
 only from the owner's socket. An invite lasts 24 hours; an expired one is refused at the check
@@ -142,9 +144,9 @@ shows it by hand, not as a transcript.
 
 ## What moves under the coming `[secret]` routes
 
-ikigai-secret's decided design for configurable storage, which [Running ikigai describes and
-says is not built yet](../../operations/running/secrets.html#what-is-coming), lets a host route
-names to stores by pattern. Once gonk reads a `[secret]` section, a route for `ikigai-gonk.*`
+ikigai-secret already supports routing secret names to stores by pattern, as
+[Running ikigai explains](../../operations/running/secrets.html#what-is-coming). gonk does not
+read that configuration yet. Once gonk reads a `[secret]` section, a route for `ikigai-gonk.*`
 decides where gonk's store items go:
 
 - **They move with the route:** the controller key (`ikigai-gonk.onboard.controller` and its
@@ -155,7 +157,7 @@ decides where gonk's store items go:
   waiting on a prompt.
 - **They do not move:** the QUIC door's certificates and keys, the passkey sessions and invite
   hashes, `clients.json` and `grants.json`. They are files in gonk's config home, not
-  secrets-store items, and the design does not route files. A change to that is a change to gonk,
+  secrets-store items, and the routes do not apply to those files. A change to that is a change to gonk,
   not a route.
 
 Until then, gonk on a Mac keeps the first group in the Keychain, and anywhere else in the file
