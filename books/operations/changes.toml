@@ -21,6 +21,11 @@ summary = "The other books now links The ikigai-learn Book, about teaching with 
 pages = ["other-books.md"]
 
 [[change]]
+date = "2026-11-27"
+summary = "A new Secrets chapter explains per-name scopes, the presence gate, key generation, and the Keychain and file stores. Configurable stores and routes are published in ikigai-secret, but the pinned binary does not read their configuration."
+pages = ["running/secrets.md"]
+
+[[change]]
 date = "2026-11-25"
 summary = "The logging walkthrough runs on ikigai-log 0.14.2, where a host can query its own open segment as a graph body. The answer is never cached, and the shell marks it uncacheable."
 pages = ["running/logging.md"]
