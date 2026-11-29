@@ -233,6 +233,14 @@ spelling of *another* machine's fingerprint is refused like the new one, and the
 both spellings of one fingerprint as one actor, in the current form. Enrollment is unchanged:
 `clients.json` is keyed by fingerprint, so an enrolled certificate needs nothing redone.
 
+### A query past its time budget
+
+A store query that runs past its time budget now logs `outcome=over-budget` and returns
+`OverBudget` with the budget in milliseconds and a remedy. It used to return `Timeout` and
+could be retried until the circuit breaker opened. The retry policy now returns the refusal
+once because it is about the query, not the hub. An update that only waited for the writer
+still answers `Timeout`.
+
 ### A refusal with no line
 
 `outcome=` is `ok`, or the kind of error the resource answered with: `denied`, `not-found`,

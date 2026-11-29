@@ -135,7 +135,9 @@ refused by its own restore.
 
 The single archive has a ceiling: 1 GiB of N-Quads and 10 million quads. A store past it is backed
 up as a **snapshot in pieces** instead. The scheduled backup switches to pieces when it reaches the
-ceiling, and `backup:chunks` takes one directly at any size, so you can see one here:
+ceiling or when the store's dump runs past its time budget and answers `OverBudget`. It starts
+a fresh snapshot in pieces instead of retrying the refused dump. `backup:chunks` takes a
+snapshot in pieces directly at any size, so you can see one here:
 
 <!-- transcript: run -->
 ```console

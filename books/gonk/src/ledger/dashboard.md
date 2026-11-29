@@ -195,6 +195,11 @@ The table lists the first day, the last, and each day a count changed, so a quie
 
 ### When a chart cannot be drawn
 
+When a store query runs past its time budget, the Dashboard and the operator page say it took
+too long. The Dashboard also points to the `urn:cap:store:budget:<ms>` grant an operator can use
+to raise the budget. The store answers `OverBudget` once, without a retry. This is a limit on
+the query, not a sign the hub is down.
+
 A chart is a view of its counts, so when the counts refuse, the chart says why and the rest of the page
 is untouched. The one refusal a ledger can cause by itself comes from an old close. Before `ikigai-ledger`
 began recording `closedAt`, a close had no date, and `counts` refuses to guess: it would rather say

@@ -295,11 +295,13 @@ Read the answers by `id`:
 - **5: another author refused.** On the QUIC door an `author` must be the caller's own unless the
   owner enrolled the caller to claim it ([The three doors](../machines/doors.md#who-wrote-it)), so the agent cannot file as Ada. This is the residual the socket chapter ended
   on, closed by giving the agent its own door. The refusal's text ends with a line for a program
-  rather than a person, `kind: denied; class: denied`: the kind of failure and its class, the
-  rule for who may repeat it (`denied`: nobody, since a different authority is a different
-  request; a `transient` one may simply be retried, and a `retry-after` one adds
-  `retry-after-ms:`). An agent reads that line instead of parsing the prose; it rides in the text
-  because the MCP version `ikigai mcp` declares (2024-11-05) has no structured slot for it.
+  rather than a person, `kind: denied; class: denied`. The class tells the agent whether a
+  retry makes sense. A `denied` call needs different authority. A store query that runs past
+  its time budget comes back once with class `over-budget`. Change the query or ask an
+  operator about its budget rather than resending it unchanged. A `transient` failure can be
+  retried, and a `retry-after` failure includes a wait in `retry-after-ms:`. An agent reads
+  those fields instead of parsing the prose. They are part of the text because the MCP version
+  `ikigai mcp` declares (2024-11-05) has no structured slot for them.
 - **6: never sent.** The item's delete is not in this session's manifold, so `ikigai mcp`
   refuses the call itself; gonk never sees it, and the refusal is the client's own sentence,
   with no kernel failure to classify.

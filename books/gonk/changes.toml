@@ -19,6 +19,11 @@
 # The entries before 2026-10-15 were written from the repository's history, one per change.
 
 [[change]]
+date = "2026-11-29"
+summary = "A store query past its time budget now answers once without a retry, and a scheduled backup can still fall back to pieces. A model of your own shows how to name a mounted peer's sector and find it in gonk's log."
+pages = ["ledger/browser.md", "ledger/dashboard.md", "ledger/backup.md", "machines/doors.md", "agent/mcp.md", "browse/explain.md", "machines/quic-client.md", "project/model.md"]
+
+[[change]]
 date = "2026-11-27"
 summary = "The other books now links The ikigai-learn Book, about teaching with ikigai, and says the library lists all six books."
 pages = ["ikigai-book.md"]
