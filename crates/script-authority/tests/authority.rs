@@ -104,13 +104,14 @@ fn a_run_holds_the_least_of_runner_publisher_and_ceiling() {
         rows.contains("<urn:iki:tutorial:items>") && !rows.contains("payroll"),
         "{rows}"
     );
-    // Run for the record: the run's capability is exactly that, and alice's exclusion rides along.
+    // Run for the record: the run's capability is exactly that. Alice's exclusion
+    // (`urn:cap:script:write:-team-payroll`) still rides along, but since ikigai-script 0.7 a
+    // record shows only the exclusions in a family the run holds a grant in, and this run holds
+    // no script grant (`authority::exclusions_about`).
     let run = issue(&kernel, &bob(), Verb::Sink, "urn:script:graphs:runs", &[]).unwrap();
     let record = issue(&kernel, &bob(), Verb::Source, run.trim(), &[]).unwrap();
     assert!(
-        record.contains(&format!(
-            "capability: urn:cap:script:write:-team-payroll {READ_ITEMS}\n"
-        )),
+        record.contains(&format!("capability: {READ_ITEMS}\n")),
         "{record}"
     );
 

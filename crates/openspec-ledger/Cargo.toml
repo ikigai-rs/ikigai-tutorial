@@ -18,7 +18,8 @@ ikigai-vocab.workspace = true
 ikigai-ledger.workspace = true
 ikigai-store.workspace = true
 ikigai-markdown.workspace = true
-ikigai-fs = "0.6.0"
+# 0.7.0: the core 0.5 cascade (ledger item 4676; was "0.6.0", on core 0.4).
+ikigai-fs = "0.7.0"
 futures.workspace = true
 # `ask` and the story clock, as every gonk-book host uses them.
 ledger-host = { path = "../ledger-host" }

@@ -5,6 +5,12 @@
 
 What has changed in The ikigai Book, most recent first: the date, what was added or changed, and the pages to read for it. Smaller upkeep (moving to a newer release when nothing a reader does changes, a corrected link, a typo) is not listed.
 
+## 2026-12
+
+- **2026-12-02**: The examples build on ikigai-core 0.5.7, and Core changes explains the time left, now measured on the kernel's own clock, and clean reuse. A script's run record shows only the exclusions about its grants, and each picture's description now states every space and door in reading order.
+
+  Pages: [Where this actually stands](modules/status.md), [Who a script runs as](code/authority.md), [A space that changes while it runs](applied/live-space.md), [Tic-tac-toe, VII: the game's space is a file](applied/tic-tac-toe-7.md)
+
 ## 2026-11
 
 - **2026-11-27**: The other books, Where to go next and the map of the repositories now include The ikigai-learn Book, a sixth book about teaching with ikigai, and its two repositories, ikigai-learn and ikigai-credential. Where to go next also lists Running ikigai.

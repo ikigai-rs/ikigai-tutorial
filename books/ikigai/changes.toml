@@ -19,6 +19,17 @@
 # The entries before 2026-10-15 were written from the repository's history, one per change.
 
 [[change]]
+date = "2026-12-02"
+summary = "The examples build on ikigai-core 0.5.7, and Core changes explains the time left, now measured on the kernel's own clock, and clean reuse. A script's run record shows only the exclusions about its grants, and each picture's description now states every space and door in reading order."
+pages = ["modules/status.md", "code/authority.md", "applied/live-space.md", "applied/tic-tac-toe-7.md"]
+
+[[change]]
+date = "2026-12-02"
+summary = "Printed counts follow the core 0.5.7 move: a script's cached result hangs from seven threads, and the grounding counts 329 vocabulary terms."
+pages = ["code/scripts.md", "code/sentence.md"]
+maintenance = true
+
+[[change]]
 date = "2026-11-27"
 summary = "The other books, Where to go next and the map of the repositories now include The ikigai-learn Book, a sixth book about teaching with ikigai, and its two repositories, ikigai-learn and ikigai-credential. Where to go next also lists Running ikigai."
 pages = ["other-books.md", "next.md", "repositories.md"]

@@ -6,11 +6,11 @@ This chapter separates what you can use today from what still needs to be built.
 
 Every claim below about a repository other than this one carries **the version it was
 true at**, because those repositories move on their own schedules and a sentence about
-them is a claim, not a fact. This book builds against `ikigai-core` **0.4.3**, stamped on
-2026-11-25 (the release used for this replay), and
-`ikigai-module` **0.7.0**, stamped on 2026-11-25 (the release used for this replay;
+them is a claim, not a fact. This book builds against `ikigai-core` **0.5.7**, stamped on
+2026-12-02 (the release used for this replay), and
+`ikigai-module` **0.8.0**, stamped on 2026-12-02 (the release used for this replay;
 the module claims below were written at 0.4.0, carry that stamp, and each still holds at
-0.7.0), and its shell examples are replayed against
+0.8.0), and its shell examples are replayed against
 `ikigai-cli` **0.2.9**, the one release pinned in `books/ikigai/ikigai-cli.version` (the
 release used for the 2026-11-02 replay). A
 test (`crates/book-urns/tests/book_claims.rs`)
@@ -131,14 +131,14 @@ the difference.
 
 ## The kernel since this chapter's last stamp
 
-The chapters above build against `ikigai-core` 0.4.3. This chapter was stamped at 0.1.78
+The chapters above build against `ikigai-core` 0.5.7. This chapter was stamped at 0.1.78
 on 2026-09-27, and seventeen releases, 0.1.79 to 0.1.95, landed in the thirteen days after it.
 Those seventeen releases are summarized after the newer changes below. The eight releases
 from 0.1.96 to 0.1.103 are taught in the chapters they touch. Of the nine from 0.1.104 to
 0.1.112, 0.1.104 (the principal vocabulary), 0.1.106 and
 0.1.107 change nothing a page shows, and six are worth a line, because they change what
 an endpoint you write can rely on, or what a page shows. The list also includes 0.2.0,
-the streams release, and the 0.4 line the book builds against now:
+the streams release, the 0.4 line, and the 0.5 line the book builds against now:
 
 - **0.1.105 changed behavior: a declared default is filled in.** The kernel fills a
   declared `default_value` into the request before dispatch, so an endpoint reads an
@@ -196,6 +196,17 @@ the streams release, and the 0.4 line the book builds against now:
   way now. In the spreadsheet's formula bar the difference shows: `content` that was not text
   used to read as empty, and so cleared the cell it was typed into. Now it is refused, and the
   cell keeps its value.
+- **0.5.0 — the time left is measured on the kernel's own clock.** `Invocation::time_left`
+  subtracts the kernel's operational clock from the run's deadline, never a temporal
+  corridor's pinned instant, so reading a past state does not make a deadline look met or
+  missed. An invocation with no kernel behind it (a test's `Invocation::detached`) answers
+  `None` until it is given one with `with_operational_clock`, and `time_left_checked` refuses
+  a bounded run that has no clock to measure it. The rest of the 0.5 line adds without
+  changing what an endpoint relies on.
+- **0.5.7 — clean reuse is on by default.** A cached answer whose computation met no depth
+  refusal is reused at any depth within the nesting budget, where before it was served only
+  where it would fit again (`Kernel::with_clean_reuse(false)` restores that). Every module
+  this book links moved to core 0.5 with it.
 
 The seventeen from 0.1.79 to 0.1.95 are one line each here, and taught where a chapter
 teaches them:

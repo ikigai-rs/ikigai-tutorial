@@ -16,6 +16,11 @@
 #   commit      the commit an entry was written from; for tooling only, never shown (optional)
 
 [[change]]
+date = "2026-12-02"
+summary = "The manifold lists the ledger's new actions (`wait:item:{id}`, `offers`, `sweep-replays`, `transition`), and each overlay picture's description now states every space and door in reading order."
+pages = ["spine/manifold.md", "overlays/overlays.md"]
+
+[[change]]
 date = "2026-11-27"
 summary = "The other books now links The ikigai-learn Book, about teaching with ikigai, and says the library lists all six books."
 pages = ["other-books.md"]

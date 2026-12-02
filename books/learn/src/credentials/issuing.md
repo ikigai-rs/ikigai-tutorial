@@ -1,9 +1,9 @@
 # Issuing and verifying an Open Badge
 
 A credential says what a learner achieved, and carries a proof another party can check.
-This chapter runs the five resources in **ikigai-credential 0.1.0**: the issuer, the
+This chapter runs the five resources in **ikigai-credential 0.2.0**: the issuer, the
 achievement, the sealed issue Sink, the resulting credential and the verify Source. The
-example uses a workspace kernel with `ikigai-core` 0.4.3 and the published credential crate.
+example uses a workspace kernel with `ikigai-core` 0.5.7 and the published credential crate.
 Run it from the repository root:
 
 ```console
@@ -88,7 +88,7 @@ changes its name, and checks that verification rejects the changed document:
 ## What an outside verifier sees
 
 The portable artifact is the signed JSON-LD document, not the kernel's atom name or its
-capability. The [credential crate's interoperability tests](https://github.com/ikigai-rs/ikigai-credential/tree/v0.1.0/crates/ikigai-credential/tests)
+capability. The [credential crate's interoperability tests](https://github.com/ikigai-rs/ikigai-credential/tree/v0.2.0/crates/ikigai-credential/tests)
 exercise issuance in both directions with SpruceID `ssi` and the Digital Credentials
 Consortium's `verifier-core`; the latter also checks the Open Badges 3.0 JSON Schema. Those
 are upstream offline tests, not checks run by this example. Verifiers still need their own

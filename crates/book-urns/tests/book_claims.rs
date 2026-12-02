@@ -507,9 +507,9 @@ fn every_stamped_claim_is_still_in_the_prose() {
     );
 }
 
-/// The version the workspace's `Cargo.lock` resolves for `name`. The credential example
-/// adds one allowed core 0.5 through RDF; the ikigai book's own kernel remains on core 0.4.
-/// Check both the exception and the book kernel's actual edge, so neither can drift silently.
+/// The version the workspace's `Cargo.lock` resolves for `name`. Exactly one: since the core
+/// 0.5 cascade (ledger item 4676) every crate here, the credential example's included, links
+/// one ikigai-core, so a second copy in the lock fails here.
 fn locked_version(name: &str) -> String {
     let lock = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../Cargo.lock");
     let text = std::fs::read_to_string(&lock)
@@ -522,20 +522,6 @@ fn locked_version(name: &str) -> String {
             &rest[..rest.find('"').expect("a closing quote")]
         })
         .collect();
-    if name == "ikigai-core" {
-        assert_eq!(versions, ["0.4.3", "0.5.3"], "unexpected core versions");
-        let package = text
-            .split("[[package]]")
-            .find(|p| p.contains("\nname = \"book-wasm\"\n"))
-            .expect("book-wasm is in the lock");
-        let edges: Vec<&str> = package
-            .lines()
-            .filter_map(|line| line.trim().strip_prefix("\"ikigai-core "))
-            .map(|line| line.trim_end_matches([',', '\"']))
-            .collect();
-        assert_eq!(edges, ["0.4.3"], "the book kernel's core changed");
-        return edges[0].to_string();
-    }
     assert_eq!(
         versions.len(),
         1,

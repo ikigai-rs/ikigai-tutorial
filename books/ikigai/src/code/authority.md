@@ -172,7 +172,7 @@ urn:script:graphs:run:1
   started:    2026-10-11T09:00:00.000Z
   ended:      2026-10-11T09:00:00.000Z
   outcome:    ok
-  capability: urn:cap:script:write:-team-payroll urn:cap:store:read:graph:urn:iki:tutorial:items
+  capability: urn:cap:store:read:graph:urn:iki:tutorial:items
   result:
 {"head":{"vars":["g","triples"]},"results":{"bindings":[{"g":{"type":"uri","value":"urn:iki:tutorial:items"},"triples":{"type":"literal","value":"20","datatype":"http://www.w3.org/2001/XMLSchema#integer"}}]}}
 ```
@@ -182,13 +182,15 @@ sees one graph. A query reads the caller's readable union **and never more**: th
 runner holds, that the publisher held, and that the ceiling allows, computed again on every run.
 Bob cannot borrow Alice's authority, and Alice's script cannot borrow Bob's.
 
-A query can run through `…:runs` too, when a run should be recorded, and the record shows exactly
-what the run held. Two scopes, and one of them is not Bob's: `urn:cap:script:write:-team-payroll` is
-an **exclusion** Alice carries (a grant with a `-` taking something back out), and it rides along on
-every run of every script she publishes, whoever runs it. Exclusions travel because a publisher who
-could not touch something must not be able to publish code that can. This one has nothing to do
-with counting triples, and it is carried anyway, because the library cannot know which of a
-publisher's exclusions matter to a script, and keeping one that does not costs nothing.
+A query can run through `…:runs` too, when a run should be recorded, and the record shows what the
+run held: one scope, the graph it read. Alice also carries an **exclusion**,
+`urn:cap:script:write:-team-payroll` (a grant with a `-` taking something back out), and it rides
+along on every run of every script she publishes, whoever runs it. Exclusions travel because a
+publisher who could not touch something must not be able to publish code that can. The record
+leaves this one out because it narrows nothing here: a record shows only the exclusions in a family
+the run holds a grant in (since ikigai-script 0.7), and this run holds no `urn:cap:script:write`
+grant. The run is still attenuated with every exclusion Alice held; only what the record shows is
+shorter.
 
 ## Nor more than the host's ceiling allows
 
@@ -307,7 +309,7 @@ Alice held when she published it.
 | the publisher's capability | the publisher's capability | at publish, kept as a snapshot | Carol cannot publish what she cannot read; Bob's run of Alice's query sees Alice's graphs |
 | the ceiling | the host, per script | on every run (cut the authority thread when it changes) | the payroll leaves only after the cut; no file, no run |
 | the runner's capability | the door that minted it | on every run | Alice cannot run what she wrote; Carol's run has nothing to narrow to |
-| exclusions | the publisher and the ceiling | travel with every run | Alice's `-team-payroll` is on Bob's run of `graphs` |
+| exclusions | the publisher and the ceiling | travel with every run | Alice's `-team-payroll` rides on Bob's run of `graphs`, off its record |
 
 The script host wrote none of this as a second permission system. Every refusal above is either the
 kernel's floor, checking what a description declares, or `Capability::attenuate`, which keeps a
