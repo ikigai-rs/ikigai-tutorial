@@ -108,19 +108,50 @@ const MINUTES_PER_DAY: i64 = 24 * 60;
 const DAY_MS: u64 = 24 * 60 * MINUTE_MS;
 
 // ANCHOR: clock
-/// The kernel's time, or a refusal that says why there is none.
+/// The instant a time door answers for, and whether that answer is as of a pinned instant.
 ///
-/// [`Invocation::now`] is the kernel's clock as this request should see it, and a kernel
-/// has one only when its host injected one with `Kernel::with_clock`. Without one there is
-/// no honest answer to "what time is it", so there is none: the endpoint refuses rather
-/// than read the wall clock behind the host's back.
-fn clock(inv: &Invocation<'_>) -> Result<Time> {
-    inv.now().ok_or_else(|| {
-        Error::Endpoint(
-            "this kernel has no clock: its host did not give it one (Kernel::with_clock)"
-                .to_string(),
-        )
-    })
+/// Three accessors read time, and the door picks by where it was asked:
+///
+/// * In a temporal corridor, [`Invocation::pinned_now`] is the corridor's instant. An answer
+///   computed from it is as of that instant and never changes, so it is cacheable outright.
+/// * Outside one, [`Invocation::operational_now`] is the kernel's own clock, the one cache
+///   deadlines are judged on. A door that answers "this minute" or "today" from it and is
+///   cached until that period ends can never be served after the period ends: the
+///   time-bucketed rule.
+/// * [`Invocation::now`] is live world time, and an answer computed from it is uncached. No
+///   door here reads it.
+///
+/// A kernel has an operational clock only when its host injected one with
+/// `Kernel::with_clock`. Without one there is no honest answer to "what time is it", so
+/// there is none: the door refuses rather than read the wall clock behind the host's back.
+fn clock(inv: &Invocation<'_>) -> Result<(Time, Pinned)> {
+    if let Some(then) = inv.pinned_now() {
+        return Ok((then, Pinned::Yes));
+    }
+    inv.operational_now()
+        .map(|now| (now, Pinned::No))
+        .ok_or_else(|| {
+            Error::Endpoint(
+                "this kernel has no clock: its host did not give it one (Kernel::with_clock)"
+                    .to_string(),
+            )
+        })
+}
+
+/// Whether a door's instant is a corridor's pinned instant.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Pinned {
+    Yes,
+    No,
+}
+
+/// `repr`, cacheable outright when it is as of a pinned instant, and until `period_end`
+/// when it is the kernel's current period.
+fn bucketed(repr: Representation, pinned: Pinned, period_end: Time) -> Representation {
+    match pinned {
+        Pinned::Yes => repr.cacheable(),
+        Pinned::No => repr.cacheable_until(period_end),
+    }
 }
 // ANCHOR_END: clock
 
@@ -129,13 +160,16 @@ fn clock(inv: &Invocation<'_>) -> Result<Time> {
 ///
 /// Cacheable until the next minute boundary, and not a millisecond longer: the answer is
 /// right for exactly that long. A caller may ask every second; the kernel answers from its
-/// cache until the deadline and runs this again once it has passed.
+/// cache until the deadline and runs this again once it has passed. In a temporal corridor
+/// it is the corridor's minute, cacheable outright.
 pub fn now() -> FnEndpoint {
     FnEndpoint::new("time-now", |inv: &Invocation<'_>| {
-        let minute = clock(inv)?.as_millis() / MINUTE_MS;
+        let (at, pinned) = clock(inv)?;
+        let minute = at.as_millis() / MINUTE_MS;
         let text = format!("{:02}:{:02}", (minute / 60) % 24, minute % 60);
         let next_minute = Time::from_millis((minute + 1) * MINUTE_MS);
-        Ok(Representation::new(text_plain_utf8(), text.into_bytes()).cacheable_until(next_minute))
+        let repr = Representation::new(text_plain_utf8(), text.into_bytes());
+        Ok(bucketed(repr, pinned, next_minute))
     })
     .with_description(
         Description::new("time-now")
@@ -149,15 +183,15 @@ pub fn now() -> FnEndpoint {
 // ANCHOR_END: now
 
 // ANCHOR: today
-/// `time-today`: the date, `YYYY-MM-DD`, UTC, cacheable until the next midnight.
+/// `time-today`: the date, `YYYY-MM-DD`, UTC, cacheable until the next midnight (in a
+/// temporal corridor, the corridor's date, cacheable outright).
 pub fn today() -> FnEndpoint {
     FnEndpoint::new("time-today", |inv: &Invocation<'_>| {
-        let day = clock(inv)?.as_millis() / DAY_MS;
+        let (at, pinned) = clock(inv)?;
+        let day = at.as_millis() / DAY_MS;
         let next_midnight = Time::from_millis((day + 1) * DAY_MS);
-        Ok(
-            Representation::new(text_plain_utf8(), date_text(day as i64).into_bytes())
-                .cacheable_until(next_midnight),
-        )
+        let repr = Representation::new(text_plain_utf8(), date_text(day as i64).into_bytes());
+        Ok(bucketed(repr, pinned, next_midnight))
     })
     .with_description(
         Description::new("time-today")
@@ -172,13 +206,11 @@ pub fn today() -> FnEndpoint {
 
 // ANCHOR: as_of_doors
 /// The time chapter's doors for a temporal corridor: `now` and `today` at the instant the
-/// corridor is pinned to, and cacheable for as long as the corridor, since a "then" does not
-/// change. (The live `now` and `today` would answer the same text, from the same pinned clock,
-/// but with the next minute and the next midnight as deadlines, and those have already passed
-/// by the kernel's own clock, so nothing built on them would ever be cached.)
+/// corridor is pinned to ([`Invocation::pinned_now`]), and cacheable for as long as the
+/// corridor, since a "then" does not change. (The live `now` and `today` answer the same
+/// there, cacheable the same way; these doors say so by name, and refuse outside a corridor.)
 ///
-/// ⚠ Bind these only in a corridor whose name is its instant (`Scope::with_named_at`). At the
-/// root they would cache the first minute they were asked forever.
+/// ⚠ Bind these only in a corridor whose name is its instant (`Scope::with_named_at`).
 pub fn as_of_doors() -> EndpointSpace {
     EndpointSpace::new()
         .bind(
@@ -198,7 +230,13 @@ pub fn as_of_doors() -> EndpointSpace {
 /// A door that answers `text` of the corridor's minute, cacheable with no deadline.
 fn pinned(id: &'static str, text: fn(i64) -> String) -> FnEndpoint {
     FnEndpoint::new(id, move |inv: &Invocation<'_>| {
-        let minute = (clock(inv)?.as_millis() / MINUTE_MS) as i64;
+        let then = inv.pinned_now().ok_or_else(|| {
+            Error::Endpoint(format!(
+                "{id} answers as of a pinned instant: bind it in a temporal corridor \
+                 (Scope::with_named_at), whose clock says when"
+            ))
+        })?;
+        let minute = (then.as_millis() / MINUTE_MS) as i64;
         Ok(Representation::new(text_plain_utf8(), text(minute).into_bytes()).cacheable())
     })
     .with_description(

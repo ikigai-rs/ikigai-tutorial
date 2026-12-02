@@ -326,8 +326,8 @@ inherits that — and a corridor that binds `now` to one fixed instant turns it 
 function of its context. Since 0.1.75 the chain can carry a **clock** as well as doors:
 `Scope::with_named_at(name, space, clock)` injects the corridor and sets the chain's clock
 in one call. The host must make the time binding and the clock agree; core cannot
-verify that they return the same instant. `inv.now()` then answers from the chain's
-clock before the kernel's. An endpoint that reads time by *resolution* and one that reads it from the *clock* see the same
+verify that they return the same instant. `inv.pinned_now()` then answers the chain's
+instant, and `inv.now()` answers from the chain's clock before the kernel's. An endpoint that reads time by *resolution* and one that reads it from the *clock* see the same
 instant, and the result is `Never` under the corridor and `Always` under the root —
 checked here with `Kernel::is_cached_in`, the cache probe for a chain, rather than by
 counting entries:
@@ -358,12 +358,15 @@ fn millis(time: Option<ikigai_core::Time>) -> String {
 // door — uncacheable, the default `Always`.
 let live_now = FnEndpoint::new("now", |inv| Ok(text(millis(inv.now()))));
 // `stamp` reads time both ways an endpoint can — by resolution and from the clock — and
-// is a pure function of what it read.
+// is a pure function of what it read. In a corridor the clock is its pinned instant,
+// `pinned_now()`; outside one there is none, and the stamp falls back to live world time,
+// `now()`, which keeps the root's answer uncached, as reading the live door already does.
 let stamp = AsyncFnEndpoint::new("stamp", |inv| {
     Box::pin(async move {
         let resolved = inv.source(&Iri::parse("urn:iki:tutorial:now").unwrap()).await?;
         let resolved = String::from_utf8_lossy(&resolved.bytes).into_owned();
-        Ok(text(format!("{resolved} {}", millis(inv.now()))).cacheable())
+        let clock = millis(inv.pinned_now().or_else(|| inv.now()));
+        Ok(text(format!("{resolved} {clock}")).cacheable())
     })
 });
 let kernel = Kernel::new(Arc::new(
@@ -411,6 +414,100 @@ judged on the **kernel's** clock, never the chain's: a corridor pinned in the pa
 un-expire an `At(deadline)` entry that has passed, and one pinned in the future cannot
 expire a fresh one. The chain's clock is what an endpoint *sees*; the kernel's is what
 decides whether to serve.
+
+## Three clocks: which answers the kernel keeps
+
+An invocation reads time through three accessors, and the one an endpoint picks decides
+whether its answer can be cached:
+
+| Accessor | What it reads | An answer computed from it |
+|---|---|---|
+| `inv.pinned_now()` | The instant a temporal corridor pins; `None` outside one | Cacheable outright: as of that instant, it never changes |
+| `inv.operational_now()` | The kernel's own clock, the one deadlines and expiry are judged on | Unaffected: read it for an expiry, deadline, budget, lease or cutoff |
+| `inv.now()` | World time: an attached clock, then the chain's, then the kernel's | Live: treat it as uncached |
+
+Core is changing `now()` so that reading it makes an answer uncacheable, and every
+composite over it, even one declared `.cacheable()`; the one exception is a corridor read
+at its pinned instant. So read `now()` only for content that really is live, such as a
+running elapsed time, and read any clock only on the branch that needs it.
+
+One kind of live answer can still be cached: a **time-bucketed** one, whose content is the
+current period ("this minute", "today"). Outside a corridor, compute the period from
+`operational_now()` and declare `cacheable_until` the end of the period. The kernel judges
+that deadline on the same clock, so it can never serve the answer after its period ends.
+Inside a corridor, compute it from `pinned_now()`, and the answer is cacheable outright.
+Never use `operational_now()` for content that is not bounded this way.
+
+The time chapter's `now` and `today` doors follow this rule. Here is the minute door
+alone, cached within its minute and computed again just after it, under a clock the
+example moves:
+
+<!-- urn-gate: illustration urn:iki:tutorial:minute — the time-bucketed door, bound only
+     inside the block below. -->
+<!-- urn-gate: illustration urn:iki:tutorial:ctx:minute-two — the corridor's name, pinned to
+     the second minute; injected only inside the block below. -->
+
+```rust
+# extern crate ikigai_core;
+# extern crate futures;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Arc;
+use futures::executor::block_on;
+use ikigai_core::{
+    Capability, Clock, EndpointSpace, Exact, Expiry, FixedClock, FnEndpoint, Iri, Kernel,
+    ReprType, Representation, Request, Scope, Time, Verb,
+};
+
+/// A clock the example moves by hand.
+struct Hand(AtomicU64);
+impl Clock for Hand {
+    fn now(&self) -> Time {
+        Time::from_millis(self.0.load(Ordering::SeqCst))
+    }
+}
+
+const MINUTE: u64 = 60_000;
+let minute = FnEndpoint::new("minute", |inv| {
+    let text = |m: u64| Representation::new(ReprType::new("text/plain"), m.to_string().into_bytes());
+    // Inside a corridor: its minute, as of its pinned instant.
+    if let Some(then) = inv.pinned_now() {
+        return Ok(text(then.as_millis() / MINUTE).cacheable());
+    }
+    // Outside one: the kernel's minute, kept until the minute ends.
+    let now = inv.operational_now().ok_or(ikigai_core::Error::Endpoint("no clock".into()))?;
+    let m = now.as_millis() / MINUTE;
+    Ok(text(m).cacheable_until(Time::from_millis((m + 1) * MINUTE)))
+});
+let hand = Arc::new(Hand(AtomicU64::new(5 * MINUTE + 20_000)));
+let kernel = Kernel::new(Arc::new(
+    EndpointSpace::new().bind(Exact::new("urn:iki:tutorial:minute"), minute),
+))
+.with_clock(Arc::clone(&hand) as Arc<dyn Clock>);
+let root = Capability::root();
+let minute = || Request::new(Verb::Source, Iri::parse("urn:iki:tutorial:minute").unwrap());
+
+// Within the minute: computed once, then served from the cache.
+let first = block_on(kernel.issue(minute(), &root)).unwrap();
+assert_eq!(first.bytes, b"5");
+assert_eq!(first.expiry, Expiry::At(Time::from_millis(6 * MINUTE)));
+hand.0.store(6 * MINUTE - 1, Ordering::SeqCst);
+assert!(kernel.is_cached(&minute(), &root));
+
+// Just after it ends: gone, and computed again.
+hand.0.store(6 * MINUTE, Ordering::SeqCst);
+assert!(!kernel.is_cached(&minute(), &root));
+assert_eq!(block_on(kernel.issue(minute(), &root)).unwrap().bytes, b"6");
+
+// In a corridor: the corridor's minute, cached for as long as the corridor.
+let then = Scope::empty().with_named_at(
+    Iri::parse("urn:iki:tutorial:ctx:minute-two").unwrap(),
+    Arc::new(EndpointSpace::new()),
+    Arc::new(FixedClock::at(2 * MINUTE)),
+);
+let pinned = block_on(kernel.issue_in(minute(), &root, then.clone())).unwrap();
+assert_eq!(pinned.bytes, b"2");
+assert!(kernel.is_cached_in(&minute(), &root, &then));
+```
 
 ## Not yet
 

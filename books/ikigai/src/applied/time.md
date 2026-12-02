@@ -64,7 +64,7 @@ page sees it, it builds its kernel with the browser's clock before anything reso
 {{#include ../../../../crates/book-wasm/src/lib.rs:browser_clock}}
 ```
 
-Without a clock, the time endpoints do not guess. They refuse, and say why:
+The time endpoints read their instant through one helper. It takes a temporal corridor's pinned instant, or else the kernel's own clock, which is how `now` and `today` stay cacheable until their minute or day ends ([Scope and alias](../getting-started/scope-and-alias.md#three-clocks-which-answers-the-kernel-keeps) has the rule). Without a clock, they do not guess. They refuse, and say why:
 
 ```rust,ignore
 {{#include ../../../../crates/time-resource/src/lib.rs:clock}}
