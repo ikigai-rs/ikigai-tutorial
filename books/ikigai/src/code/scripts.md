@@ -179,8 +179,8 @@ dependents of urn:iki:store:graph-written:urn%3Aiki%3Atutorial%3Aitems  (cut 0 t
   4 live cached entries hang from it — a cut makes them stale, and the next read of each recomputes it
   urn:iki:store:graph-select    text/tab-separated-values       59 B  4 threads   root
   urn:iki:store:graph-select    text/tab-separated-values       80 B  4 threads   root
-  urn:script:open-items:result  text/tab-separated-values       59 B  8 threads   root
-  urn:script:open-items:result  text/tab-separated-values       80 B  8 threads   root
+  urn:script:open-items:result  text/tab-separated-values       59 B  7 threads   root
+  urn:script:open-items:result  text/tab-separated-values       80 B  7 threads   root
 ```
 
 `[computed]` and `[cached]` are the program asking the kernel, before each read, whether it would

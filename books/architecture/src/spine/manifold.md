@@ -42,6 +42,7 @@ urn:iki:ledger:{ledger}:item:{id}:holder:{holder}
 urn:iki:ledger:{ledger}:item:{id}:sessions
 urn:iki:ledger:{ledger}:item:{id}:state:{value}
 urn:iki:ledger:{ledger}:sessions
+urn:iki:ledger:{ledger}:wait:item:{id}
 urn:iki:store:graph-info
 urn:iki:store:graph-update
 urn:iki:store:info
@@ -54,7 +55,9 @@ urn:iki:ledger:{ledger}:item:{id}:history
 urn:iki:ledger:{ledger}:item:{id}:state
 urn:iki:ledger:{ledger}:label
 urn:iki:ledger:{ledger}:lapse
+urn:iki:ledger:{ledger}:offers
 urn:iki:ledger:{ledger}:stalled
+urn:iki:ledger:{ledger}:sweep-replays
 urn:iki:store:load
 urn:iki:ledger:{ledger}:counts
 urn:iki:ledger:{ledger}:doctor
@@ -65,6 +68,7 @@ urn:iki:ledger:{ledger}:item:{id}:notes
 urn:iki:ledger:{ledger}:link
 urn:iki:ledger:{ledger}:note
 urn:iki:ledger:{ledger}:reopen
+urn:iki:ledger:{ledger}:transition
 urn:iki:store:ask
 urn:iki:store:construct
 urn:iki:store:describe
@@ -107,10 +111,12 @@ urn:iki:ledger:{ledger}:item:{id}:history
 urn:iki:ledger:{ledger}:item:{id}:sessions
 urn:iki:ledger:{ledger}:item:{id}:state
 urn:iki:ledger:{ledger}:stalled
+urn:iki:ledger:{ledger}:wait:item:{id}
 urn:iki:ledger:{ledger}:counts
 urn:iki:ledger:{ledger}:doctor
 urn:iki:ledger:{ledger}:item:{id}:notes
 urn:iki:ledger:{ledger}:sessions
+urn:iki:ledger:{ledger}:transition
 urn:iki:store:graph-ask
 urn:iki:store:graph-construct
 urn:iki:store:graph-describe

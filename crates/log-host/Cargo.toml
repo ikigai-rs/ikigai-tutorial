@@ -23,5 +23,6 @@ ikigai-sparql.workspace = true
 ikigai-fn.workspace = true
 ikigai-vocab.workspace = true
 # The socket `ikigai --connect` dials. The same release `crates/model-stub` takes.
-ikigai-ipc = "0.6.2"
+# 0.7.0: the core 0.5 cascade (ledger item 4676; was "0.6.2", on core 0.4).
+ikigai-ipc = "0.7.0"
 futures.workspace = true

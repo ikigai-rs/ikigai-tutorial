@@ -518,7 +518,6 @@ $ grep -h 'principal=urn:agent:alice' home/log/*.log | wc -l | tr -d ' '
 4
 $ grep -h '^2026-11-02T09:00:1' home/log/*.log | cut -d' ' -f2 | sort -u
 log:CapabilityDenied
-log:Message
 log:Resolution
 $ cat home/log/*.log | awk '/^[0-9]/ { n[$2]++ } END { for (c in n) print n[c], c }' | sort -k2
 1 log:CapabilityDenied

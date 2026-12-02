@@ -7,8 +7,10 @@ publish = false
 
 [dependencies]
 ikigai-core.workspace = true
-ikigai-credential = "=0.1.0"
-ikigai-sign = "0.6.2"
+# =0.2.0: the core 0.5 cascade (ledger item 4676; was "=0.1.0", on core 0.4).
+ikigai-credential = "=0.2.0"
+# 0.7.0: the core 0.5 cascade (ledger item 4676; was "0.6.2", on core 0.4).
+ikigai-sign = "0.7.0"
 ikigai-log.workspace = true
 async-trait = "0.1"
 ed25519-dalek = { version = "2", features = ["pkcs8", "pem"] }

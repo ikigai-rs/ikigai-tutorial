@@ -5,6 +5,12 @@
 
 What has changed in The ikigai Architecture, most recent first: the date, what was added or changed, and the pages to read for it. Smaller upkeep (moving to a newer release when nothing a reader does changes, a corrected link, a typo) is not listed.
 
+## 2026-12
+
+- **2026-12-02**: The manifold lists the ledger's new actions (`wait:item:{id}`, `offers`, `sweep-replays`, `transition`), and each overlay picture's description now states every space and door in reading order.
+
+  Pages: [The manifold, and the UI that falls out of it](spine/manifold.md), [Spaces that wrap spaces](overlays/overlays.md)
+
 ## 2026-11
 
 - **2026-11-27**: The other books now links The ikigai-learn Book, about teaching with ikigai, and says the library lists all six books.
