@@ -7,7 +7,7 @@ What has changed in The gonk Book, most recent first: the date, what was added o
 
 ## 2026-12
 
-- **2026-12-03**: gonk installs by its release tag. A signed-in session now writes only from the browser that signed in, so scripts write with a certificate; the browser chapter says how to upgrade. Passkeys work at a public origin, Remote workers files work on a named schedule, and ledger pages update themselves.
+- **2026-12-03**: A signed-in session now writes only from the browser that signed in, so scripts write with a certificate, and the browser chapter says how to upgrade. gonk installs by its release tag, passkeys work at a public origin, Remote workers files work on a named schedule, and ledger pages update themselves.
 
   Pages: [Introduction](introduction.md), [The ledger in a browser](ledger/browser.md), [Scripts and sentences in gonk](scripts/in-gonk.md), [Two teams, one gonk](teams/two-teams.md), [What gonk keeps secret](machines/secrets.md), [Remote workers](ways/workers.md), [A board for an epic](faces/board.md), [Plans, projects and who has what](faces/plans.md)
 

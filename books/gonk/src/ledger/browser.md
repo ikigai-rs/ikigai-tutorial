@@ -529,15 +529,15 @@ gonk binds its public half to the session. Every write the page sends is signed 
 over a single-use nonce from gonk; that is the `proofNonce` in the answer above. The cookie on its
 own is therefore a reader:
 
-- **A copied cookie reads and writes nothing.** Sent from `curl` or another browser, it reads what
-  the session may read. Every write it carries is refused, because no signature comes with it.
-- **A token in a request body is refused over HTTP.** The session, sign-out and add-grant
+- **Copied cookies read but never write.** Sent from `curl` or another browser, a cookie reads
+  what the session may read. Every write it carries is refused, because no signature comes with it.
+- **Session tokens in a request body are refused over HTTP.** The session, sign-out and add-grant
   requests answer `403` with a sentence that names the cookie, whether or not a cookie came too.
   Only the owner's Unix socket still takes a token in the body.
-- **A script writes with a certificate.** It reaches gonk as a QUIC client ([A QUIC
+- **Scripts write with a certificate.** A script reaches gonk as a QUIC client ([A QUIC
   client](../machines/quic-client.md)) or at the owner's socket ([Over the
   socket](../agent/socket.md)), never with a person's cookie. Every scripted write in this book does.
-- **A form needs the page's script.** With script turned off you can read every page, but a form
+- **Forms need the page's script.** With script turned off you can read every page, but a form
   that changes anything does not save, and each page says so in a note above its content.
 
 The refusal of a body token, here from a shell with no session at all:
@@ -729,10 +729,39 @@ $ curl -s -o /dev/null -w '%{http_code}\n' -H 'Host: localhost' http://127.0.0.1
 The relying party there is the origin's full host, `box.tail1.ts.net` (never a parent domain:
 `ts.net` is a public suffix), and each passkey's stored `rp_id` decides where it may sign in: the
 local listener takes only `localhost` passkeys and the public one only passkeys registered at
-`box.tail1.ts.net`. The session cookie there carries `Secure`. So a phone's passkey is enrolled at
-the public origin, and it joins the person who already signs in on the laptop:
-`ikigai-gonk passkey invite --person <person>` makes the invite, opened on the phone at
-`https://box.tail1.ts.net/…`, and the phone's writes, claims and cursors are that person's.
+`box.tail1.ts.net`. The session cookie there carries `Secure`.
+
+**Each listener tells its page where to sign in** (since ledger-v0.26.3, gonk PR 462). A page served
+over `https` at a name other than `localhost` asks `/auth/site`, and runs every passkey ceremony
+for the relying party the answer names. So at the public origin the header offers **Sign in with
+passkey**, and an `#invite=` link opens the **Create passkey** panel, where before the page only
+said that passkeys need `localhost`. On the local port the page asks nothing new:
+
+<!-- transcript: run -->
+```console
+$ curl -s http://localhost:1071/auth/site
+{"rpId":"localhost","origin":"http://localhost:1071"}
+$ curl -s -H 'Host: box.tail1.ts.net' http://127.0.0.1:1072/auth/site
+{"rpId":"box.tail1.ts.net","origin":"https://box.tail1.ts.net"}
+```
+
+With a public origin set, `passkey invite` prints two links with the same code, one per origin. A
+passkey signs in only at the origin it was made at, so send the public link to a phone:
+
+<!-- transcript: run -->
+```console
+$ ikigai-gonk passkey invite phone --ledger default=write --port 1071 --config-home "$PWD/phone/config"
+passkey invite for `phone` — grant `phone` (7 scopes) in …/phone/config/gonk/grants.json
+  valid for 30 minutes, once
+  open  http://localhost:1071/#invite=…
+  in a browser on this machine (localhost, not 127.0.0.1); the passkey is enrolled in …/phone/config/gonk/clients.json
+  or    https://box.tail1.ts.net/#invite=…
+  (the public link enrolls a passkey for https://box.tail1.ts.net, the local one for localhost; each signs in only where it was made)
+```
+
+A phone's passkey usually joins a person who already signs in on the laptop:
+`ikigai-gonk passkey invite --person <person>` prints the same two links, and once the phone opens
+the public one, its writes, claims and cursors are that person's.
 
 A malformed or non-`https://` origin, a bind that is not loopback or is the HTTP door's own port,
 or one setting without the other stops gonk at start with a sentence saying why. gonk does not
