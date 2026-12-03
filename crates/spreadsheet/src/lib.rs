@@ -382,6 +382,7 @@ fn typed_content<'a>(inv: &'a Invocation<'_>) -> Result<&'a str> {
 }
 
 /// The instant a write is stamped with: the kernel's clock, or 0 on a kernel with none.
+/// A `Sink` is never cached, so it reads live world time with `now()`.
 fn stamp(inv: &Invocation<'_>) -> u64 {
     inv.now().map_or(0, |now| now.as_millis())
 }
@@ -847,9 +848,11 @@ async fn read_cell(inv: &Invocation<'_>, cell: CellRef) -> Result<Value> {
 /// `NOW()` or `TODAY()`: the text of the time chapter's `instant` or `today`, read through
 /// the kernel, so the value that asked inherits its deadline. A kernel with no clock has no
 /// time to give, and never will (its clock is fixed when it is built), so that is `#N/A`,
-/// and nothing is asked.
+/// and nothing is asked. The check reads the same two clocks the time doors do, a corridor's
+/// pinned instant and then the kernel's own clock, never live world time: reading `now()`
+/// here would make the formula uncacheable for a check, not for its content.
 async fn read_time(inv: &Invocation<'_>, name: &str) -> Result<Value> {
-    if inv.now().is_none() {
+    if inv.pinned_now().is_none() && inv.operational_now().is_none() {
         return Ok(Value::Error(NA_ERROR));
     }
     Ok(Value::Text(text_of(inv, name).await?))
@@ -1307,7 +1310,7 @@ pub fn view_edit() -> AsyncFnEndpoint {
 /// is pinned to — the input read from the atom's history, not its latest write.
 ///
 /// It is bound only inside a temporal corridor ([`as_of_doors`]), whose clock is that
-/// instant, so [`Invocation::now`] is "then". The answer is cacheable and names no thread:
+/// instant, so [`Invocation::pinned_now`] is "then". The answer is cacheable and names no thread:
 /// the kernel hangs it from its own name, `input:{ref}`, which every write to the cell cuts.
 /// For an instant in the past that is more than it needs (a write now cannot change what the
 /// cell held then), and never less.
@@ -1316,7 +1319,7 @@ pub fn view_edit() -> AsyncFnEndpoint {
 pub fn input_as_of(store: Arc<InputStore>) -> FnEndpoint {
     FnEndpoint::new("sheet-input-as-of", move |inv: &Invocation<'_>| {
         let at = cell_binding(inv, "ref")?;
-        let then = inv.now().ok_or_else(|| {
+        let then = inv.pinned_now().ok_or_else(|| {
             Error::Endpoint(
                 "an input as of an instant needs the instant: bind it in a temporal corridor \
                  (Scope::with_named_at), whose clock says when"

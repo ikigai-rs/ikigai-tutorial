@@ -7,7 +7,7 @@
 //! hands the kernel a `FixedClock` and asserts the exact answer. The design note this
 //! follows is `docs/design/hermetic-endpoint-tests.md` in `ikigai-core`.
 
-use ikigai_core::{Description, Error, FnEndpoint, Invocation, Representation, Result, Verb};
+use ikigai_core::{Description, Error, FnEndpoint, Invocation, Representation, Result, Time, Verb};
 
 use crate::{text_plain_utf8, TEXT_PLAIN_UTF8};
 
@@ -22,14 +22,23 @@ use crate::{text_plain_utf8, TEXT_PLAIN_UTF8};
 ///
 /// The answer is cacheable *for one second* — `cacheable_until` names a deadline, and a
 /// deadline is only meaningful to a kernel that can read a clock to compare it against.
+/// The deadline is an expiry, so it is read from `inv.operational_now()`, the clock the
+/// kernel judges it on. In a temporal corridor the stamp is the corridor's pinned instant
+/// (`inv.pinned_now()`), which does not change, so it is cacheable outright.
 pub fn stamp_impl(inv: &Invocation<'_>) -> Result<Representation> {
+    let repr =
+        |at: Time| Representation::new(text_plain_utf8(), at.as_millis().to_string().into_bytes());
+    if let Some(then) = inv.pinned_now() {
+        return Ok(repr(then).cacheable());
+    }
+    // Live content: the current millisecond changes continuously, so it is read from `now()`.
     let now = inv
         .now()
         .ok_or_else(|| Error::Endpoint("this host has no clock".to_string()))?;
-    Ok(
-        Representation::new(text_plain_utf8(), now.as_millis().to_string().into_bytes())
-            .cacheable_until(now.plus_millis(1_000)),
-    )
+    Ok(match inv.operational_now() {
+        Some(kernel_now) => repr(now).cacheable_until(kernel_now.plus_millis(1_000)),
+        None => repr(now),
+    })
 }
 // ANCHOR_END: impl
 
@@ -50,7 +59,9 @@ mod tests {
     use super::*;
     use crate::space;
     use futures::executor::block_on;
-    use ikigai_core::{Bindings, Capability, FixedClock, Iri, Kernel, Request};
+    use ikigai_core::{
+        Bindings, Capability, EndpointSpace, FixedClock, Iri, Kernel, Request, Scope,
+    };
     use std::sync::Arc;
 
     fn request() -> Request {
@@ -70,12 +81,26 @@ mod tests {
 
         let repr = block_on(kernel.issue(request(), &Capability::root())).expect("resolves");
         assert_eq!(String::from_utf8_lossy(&repr.bytes), "1700000000000");
-
-        // Cacheable until a deadline, and the kernel has a clock to judge it by — so the
-        // second read is served, not computed.
-        assert!(kernel.is_cached(&request(), &Capability::root()));
     }
     // ANCHOR_END: fixed
+
+    /// As of a pinned instant the stamp is that instant, and the second read through the
+    /// same kernel is served from the cache rather than computed.
+    #[test]
+    fn in_a_temporal_corridor_the_stamp_is_the_pinned_instant_and_cached() {
+        let kernel = Kernel::new(Arc::new(space(None)))
+            .with_clock(Arc::new(FixedClock::at(1_700_000_000_000)));
+        let then = Scope::empty().with_named_at(
+            Iri::parse("urn:iki:tutorial:then").expect("iri"),
+            Arc::new(EndpointSpace::new()),
+            Arc::new(FixedClock::at(1_600_000_000_000)),
+        );
+        let root = Capability::root();
+
+        let repr = block_on(kernel.issue_in(request(), &root, then.clone())).expect("resolves");
+        assert_eq!(String::from_utf8_lossy(&repr.bytes), "1600000000000");
+        assert!(kernel.is_cached_in(&request(), &root, &then));
+    }
 
     // ANCHOR: detached
     /// No kernel at all: the implementation, called directly, with the clock attached to

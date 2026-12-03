@@ -20,6 +20,11 @@
 
 [[change]]
 date = "2026-12-02"
+summary = "Scope and alias now teaches the three clock accessors, pinned_now, operational_now and now, when each answer is cacheable, and the time-bucketed rule, with a minute door cached until its minute ends. The time chapter's doors read their instant that way."
+pages = ["getting-started/scope-and-alias.md", "applied/time.md"]
+
+[[change]]
+date = "2026-12-02"
 summary = "The examples build on ikigai-core 0.5.7, and Core changes explains the time left, now measured on the kernel's own clock, and clean reuse. A script's run record shows only the exclusions about its grants, and each picture's description now states every space and door in reading order."
 pages = ["modules/status.md", "code/authority.md", "applied/live-space.md", "applied/tic-tac-toe-7.md"]
 

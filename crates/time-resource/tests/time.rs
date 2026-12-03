@@ -13,7 +13,8 @@ use std::sync::Arc;
 
 use futures::executor::block_on;
 use ikigai_core::{
-    ArgRef, Capability, Clock, Error, Expiry, Iri, Kernel, Request, Result, Time, Verb,
+    ArgRef, Capability, Clock, EndpointSpace, Error, Expiry, FixedClock, Iri, Kernel, Request,
+    Result, Scope, Time, Verb,
 };
 use time_resource::{
     event_name, kernel_with_clock, millis_at, space, until_name, ManualClock, INSTANT, NOW, TODAY,
@@ -85,6 +86,40 @@ fn now_is_cached_until_the_minute_turns_and_not_a_millisecond_longer() {
     assert_eq!(source(&kernel, NOW).unwrap(), "14:06");
 }
 // ANCHOR_END: minute
+
+/// The live doors in a temporal corridor: the corridor's minute and date, as of its pinned
+/// instant, and the second read through the same kernel is served from the cache.
+#[test]
+fn in_a_temporal_corridor_the_live_doors_answer_then_and_are_cached() {
+    let (kernel, _clock) = host(millis_at("2026-09-29T14:05Z", 20));
+    let then = Scope::empty().with_named_at(
+        iri("urn:iki:tutorial:then"),
+        Arc::new(EndpointSpace::new()),
+        Arc::new(FixedClock::at(millis_at("2026-09-22T18:00Z", 0))),
+    );
+    let root = Capability::root();
+    for (name, answer) in [
+        (NOW, "18:00"),
+        (TODAY, "2026-09-22"),
+        (INSTANT, "2026-09-22T18:00Z"),
+    ] {
+        let request = || Request::new(Verb::Source, iri(name));
+        let repr = block_on(kernel.issue_in(request(), &root, then.clone())).expect(name);
+        assert_eq!(String::from_utf8_lossy(&repr.bytes), answer, "{name}");
+        assert!(kernel.is_cached_in(&request(), &root, &then), "{name}");
+    }
+}
+
+/// The as-of doors answer only as of a pinned instant: outside a corridor they refuse.
+#[test]
+fn the_as_of_doors_refuse_outside_a_corridor() {
+    let kernel = Kernel::new(Arc::new(time_resource::as_of_doors()))
+        .with_clock(Arc::new(FixedClock::at(millis_at("2026-09-29T14:05Z", 0))));
+    match source(&kernel, NOW) {
+        Err(Error::Endpoint(why)) => assert!(why.contains("temporal corridor"), "{why}"),
+        other => panic!("{other:?}"),
+    }
+}
 
 #[test]
 fn today_is_cached_until_midnight() {

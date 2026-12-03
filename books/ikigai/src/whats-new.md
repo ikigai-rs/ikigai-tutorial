@@ -7,6 +7,10 @@ What has changed in The ikigai Book, most recent first: the date, what was added
 
 ## 2026-12
 
+- **2026-12-02**: Scope and alias now teaches the three clock accessors, pinned_now, operational_now and now, when each answer is cacheable, and the time-bucketed rule, with a minute door cached until its minute ends. The time chapter's doors read their instant that way.
+
+  Pages: [Scope and alias](getting-started/scope-and-alias.md), [Time is a resource](applied/time.md)
+
 - **2026-12-02**: The examples build on ikigai-core 0.5.7, and Core changes explains the time left, now measured on the kernel's own clock, and clean reuse. A script's run record shows only the exclusions about its grants, and each picture's description now states every space and door in reading order.
 
   Pages: [Where this actually stands](modules/status.md), [Who a script runs as](code/authority.md), [A space that changes while it runs](applied/live-space.md), [Tic-tac-toe, VII: the game's space is a file](applied/tic-tac-toe-7.md)
