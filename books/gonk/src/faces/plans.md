@@ -275,7 +275,9 @@ viewer act there, under the same grant.
 ## Live updates, later
 
 Every face in this part reads when its page loads or its form is sent, and not again. Reload to see
-a change. gonk's own Dashboard polls, as [The Dashboard](../ledger/dashboard.md) showed.
+a change. gonk's own Dashboard polls, as [The Dashboard](../ledger/dashboard.md) showed, and gonk's
+own ledger and item pages [update themselves](../ledger/browser.md#when-gonk-restarts) every 15
+seconds.
 
 gonk's push stream is designed (ledger #2968, gonk's `docs/design/push-at-the-door.md`) and not
 yet built (ledger #3209 and #3210). When it lands, a page will be told when what it reads has

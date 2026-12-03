@@ -81,14 +81,17 @@ and the check reads `…` as "anything here".
 
 ## Which gonk
 
-gonk is not on crates.io yet. This book pins it to one git revision, held in one place
-(`books/gonk/gonk.rev`) that the book, the transcript check and CI all read, and installs it
-from there:
+gonk is not on crates.io yet. This book pins it to one release and installs it by that release's
+tag:
 
-<!-- transcript: manual — the check installs this revision itself (scripts/test-transcripts.sh), reading the same file -->
+<!-- transcript: manual — the check installs the tag's revision itself (scripts/test-transcripts.sh), reading the same files -->
 ```console
-$ cargo install --locked --git https://github.com/ikigai-rs/ikigai-gonk --rev {{#include ../gonk.rev}}
+$ cargo install --locked --git https://github.com/ikigai-rs/ikigai-gonk --tag {{#include ../gonk.tag}}
 ```
+
+The tag is in one file (`books/gonk/gonk.tag`) and the revision it names is in another
+(`books/gonk/gonk.rev`). The transcript check and CI install that revision, and they stop
+before installing anything if the tag has come to name a different one.
 
 The modules it links are published crates: `ikigai-core` 0.3.5, `ikigai-ledger` 0.23.0,
 `ikigai-store` 0.5.0, `ikigai-browse` 0.22.0, `ikigai-script` 0.5.0 and `ikigai-nl` 0.6.0. The

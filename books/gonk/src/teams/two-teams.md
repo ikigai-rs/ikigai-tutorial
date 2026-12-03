@@ -348,10 +348,10 @@ too.
 A saved query is published once and run by other people later, so its authority cannot come from
 whoever runs it; it is derived from the graphs its text names, and it is never more than its
 publisher held ([Who a script runs as](../../code/authority.html)). Team alpha's lead publishes
-one. A lead is a person, and would sign in with a passkey and publish over HTTP as `ann` did in
-[Scripts and sentences in gonk](../scripts/in-gonk.md#the-same-signed-in); this page cannot
-perform a passkey ceremony, so it does what that chapter did, at the owner's socket, sealed to
-exactly the lead's grant: alpha's ledger read, and publishing in `report-`. What the seal holds is
+one. A lead is a person, and signs in with a passkey; but a passkey's session writes only from its
+browser, and no gonk page publishes a script yet ([Scripts and sentences in
+gonk](../scripts/in-gonk.md#the-same-signed-in) says why). So this page publishes at the owner's
+socket, sealed to exactly the lead's grant: alpha's ledger read, and publishing in `report-`. What the seal holds is
 what the publish records.
 
 <!-- transcript: file report-alpha-open.rq -->

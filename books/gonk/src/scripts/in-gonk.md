@@ -22,8 +22,8 @@ The cast, all on this page's one scratch gonk:
 | `ann`, a person | HTTP, signed in with a passkey | write the ledger, draft, publish in the `team-` namespace |
 
 `ann` is the one this page cannot be: signing in is a passkey ceremony in a browser, which no check
-can perform. Her commands are shown where they belong and marked as not run; everything she does
-is also done here by a door the check can drive, and the page says which.
+can perform. Everything she may do is done here by a door the check can drive, and the page says
+which.
 
 ## A model that is not one
 
@@ -538,26 +538,22 @@ an invalid argument; the model log shows the model was never asked.
 
 ## Signed-in HTTP
 
-`ann` does all of this over HTTP, with the session cookie her passkey's sign-in set (see [The
-ledger in a browser](../ledger/browser.md) for the ceremony). These commands are the HTTP spelling
-of what `bot` and the owner did above; the body of a `POST` is the ask or the query, and every
-argument is a query argument. When you fetch `/script/team-ann-titles`, save the returned query
-as `team-ann-titles.rq` and review it before running the publish command:
+`ann`'s grant lets her draft and publish, but only from the browser she signed in with (see [The
+ledger in a browser](../ledger/browser.md) for the ceremony). Every write her session makes is
+signed by a key that browser made at her sign-in and will not hand to any script ([Writes come
+from the browser that signed
+in](../ledger/browser.md#a-signed-in-write-comes-from-the-browser-that-signed-in)). So a script
+cannot borrow her session:
 
-<!-- transcript: manual — needs a session cookie, which only a passkey ceremony in a browser can mint -->
-```console
-$ curl -X POST -b 'gonk_session=…' --data-binary 'the titles of the open items' 'http://localhost:1070/nl/sparql?save=team-ann-titles&focus=urn:iki:ledger:graph:default'
-urn:script:team-ann-titles:version:sha256:… (a DRAFT of urn:script:team-ann-titles: review it, then publish it with state=published)
-…
-$ curl -X POST -b 'gonk_session=…' --data-binary 'the titles of the open items' 'http://localhost:1070/nl/sparql?save=team-ann-titles2&focus=urn:iki:ledger:graph:default&as=application/json'
-$ curl -X POST -b 'gonk_session=…' --data-binary 'the titles of the open items' 'http://localhost:1070/nl/sparql?save=team-ann-titles3&focus=urn:iki:ledger:graph:default&as=text/turtle'
-$ curl -b 'gonk_session=…' 'http://localhost:1070/script/team-ann-titles'
-$ curl -X POST -b 'gonk_session=…' --data-binary @team-ann-titles.rq 'http://localhost:1070/script/team-ann-titles?language=sparql&state=published'
-$ curl -b 'gonk_session=…' 'http://localhost:1070/script/team-ann-titles/result?as=text/csv'
-```
+- **A copy of her cookie reads.** Sent from `curl`, it fetches a script or its result, as she could.
+- **A draft or a publish sent with it is refused.** Nothing signs it, so the request keeps only
+  her reads.
+- **No page drafts or publishes a script yet.** gonk's pages in this book's release have no form
+  for `/nl/sparql` or `/script/{name}`.
 
-Draft, the attempts, the provenance, review, publish, run. She may publish because her draft is
-her own and her door is not a machine's; she could not publish `bot`'s.
+So on this gonk a script does `ann`'s work with a certificate. It drafts as a machine, at QUIC, as
+`bot` did above. It publishes at the owner's socket, sealed to exactly her grant, as [Two teams,
+one gonk](../teams/two-teams.md#a-report-one-team-publishes) does for a team's lead.
 
 ## What each door may do
 

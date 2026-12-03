@@ -119,7 +119,11 @@ A passkey sign-in ([`src/identity.rs`](https://github.com/ikigai-rs/ikigai-gonk/
 mints a 256-bit session token, which rides in the `gonk_session` cookie, set `HttpOnly` by the
 server so no script on a `localhost` page can read it. gonk keeps the token only as its SHA-256:
 in memory, and in `gonk/sessions.json` (written whole, readable by this user only) so that
-sessions survive a restart. A stolen `sessions.json` names sessions but cannot present one. A
+sessions survive a restart. A stolen `sessions.json` names sessions but cannot present one. Each
+session also holds the **public** half of a key its browser made at the sign-in and will not export,
+and every write must be signed with that key, so a stolen cookie reads but writes nothing ([Writes
+come from the browser that signed
+in](../ledger/browser.md#a-signed-in-write-comes-from-the-browser-that-signed-in)). A
 passkey's own entry in `gonk/clients.json` is its **public** key; the private key never leaves the
 authenticator. Invite codes for passkeys are kept the same way, as hashes in `gonk/invites.json`.
 Signing in needs a browser and an authenticator, so [The ledger in a browser](../ledger/browser.md)

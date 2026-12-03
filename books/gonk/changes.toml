@@ -19,6 +19,11 @@
 # The entries before 2026-10-15 were written from the repository's history, one per change.
 
 [[change]]
+date = "2026-12-05"
+summary = "gonk installs by its release tag. A signed-in session now writes only from the browser that signed in, so scripts write with a certificate; the browser chapter says how to upgrade. Passkeys work at a public origin, Remote workers files work on a named schedule, and ledger pages update themselves."
+pages = ["introduction.md", "ledger/browser.md", "scripts/in-gonk.md", "teams/two-teams.md", "machines/secrets.md", "ways/workers.md", "faces/board.md", "faces/plans.md"]
+
+[[change]]
 date = "2026-12-04"
 summary = "Pages that said golden thread now use The ikigai Book's terms: the ranked view is derived again through the dependencies the kernel records, and a watched browse root cuts the golden thread its reads declare."
 pages = ["ledger/your-own.md", "browse/roots.md"]

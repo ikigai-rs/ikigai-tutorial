@@ -299,6 +299,19 @@ Architecture Book's ledger cells (One mechanism, read two ways; Golden threads),
 lists `stalled`, `lapse`, `note` and `item:{id}:notes`. `write_grant` stays four tokens: recording a
 session summary is the only write that needs the session graph's, and no page's Rust does it.
 
+**The move to ledger-v0.26.3** (ledger #4725, 2026-12-03): `gonk.rev` moves from 2e27158
+(ledger-v0.26.2) to f7ee457, the commit tagged ledger-v0.26.3. The install line now prints the
+tag, from a new one-line file, `books/gonk/gonk.tag`; `scripts/test-transcripts.sh` still installs
+the revision and stops when the tag names any other (`git ls-remote`), and `gonk_pin.rs` checks the
+tag's shape and that no page spells it. gonk PRs 450, 452 and 456 bind a passkey session's writes
+to the browser that signed in: the browser chapter teaches the binding and the `sessions.json`
+upgrade, and the scripts chapter's cookie `curl` block, all of whose writes are now refused, is
+replaced by prose that sends `ann`'s scripted work through certificates (no gonk page drafts or
+publishes a script at this tag). gonk PR 462's two invite links and `/auth/site` join the public
+origin section, and gonk PR 460's named schedules get a worked section in Remote workers. PRs
+458, 459 and 461 (pages that update themselves) get a sentence where the Book says to reload.
+PR 463 is after the tag and is not described.
+
 **The move to ledger-v0.26.2** (ledger #4579, 2026-11-29): `gonk.rev` moves from ca4070f
 (ledger-v0.26.1) to 2e27158, the commit tagged ledger-v0.26.2. gonk PR 455 takes
 ikigai-store 0.6.5 and ikigai-throttle 0.6.3: a store read, dump, or count that runs past its

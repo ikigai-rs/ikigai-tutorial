@@ -5,6 +5,12 @@
 
 What has changed in The gonk Book, most recent first: the date, what was added or changed, and the pages to read for it. Smaller upkeep (moving to a newer release when nothing a reader does changes, a corrected link, a typo) is not listed.
 
+## 2026-12
+
+- **2026-12-03**: gonk installs by its release tag. A signed-in session now writes only from the browser that signed in, so scripts write with a certificate; the browser chapter says how to upgrade. Passkeys work at a public origin, Remote workers files work on a named schedule, and ledger pages update themselves.
+
+  Pages: [Introduction](introduction.md), [The ledger in a browser](ledger/browser.md), [Scripts and sentences in gonk](scripts/in-gonk.md), [Two teams, one gonk](teams/two-teams.md), [What gonk keeps secret](machines/secrets.md), [Remote workers](ways/workers.md), [A board for an epic](faces/board.md), [Plans, projects and who has what](faces/plans.md)
+
 ## 2026-11
 
 - **2026-11-29**: A store query past its time budget now answers once without a retry, and a scheduled backup can still fall back to a snapshot in pieces. A model of your own shows how to name a mounted peer's sector and find it in gonk's log.

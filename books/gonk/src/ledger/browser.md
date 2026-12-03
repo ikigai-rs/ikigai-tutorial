@@ -283,7 +283,8 @@ denied: capability does not grant `urn:cap:store:write:graph:*` (declared by `ur
 
 Anonymous, the action is refused by the grant: the anonymous caller holds no write token at all
 (gonk PR 186, ledger #1687; before it this request filed the item). Signed in under a grant that
-writes `default`, the same request files the item, and the answer is the fragment of the page
+writes `default`, the same request files the item when the page sends it, signed by the browser that
+signed in ([below](#a-signed-in-write-comes-from-the-browser-that-signed-in)), and the answer is the fragment of the page
 that changed (`_then=items`), which the page swaps in place with [htmx](https://htmx.org). There
 is no single-page application and no build step: the server renders, the browser shows.
 
@@ -365,7 +366,12 @@ returns from the browser's back/forward cache. When the id differs, it shows “
 since this page loaded, so what it shows may be out of date. Reload this page” and announces it
 once through the page's status region. It stops polling and leaves focus where it was. Failed
 checks stay silent; without JavaScript no restart notice appears. Reload to get the new page;
-you stay signed in, because a restart does not end a session ([below](#the-ceremony)).
+you stay signed in, because a restart does not end a session ([below](#the-ceremony)). A change
+made elsewhere needs no reload: the ledgers index, a ledger's page, an item's page, a ledger's
+lifecycle, doctor and label pages, and the Dashboard's Stalled claims tab ask gonk every 15 seconds
+whether what they show has changed (gonk PRs 458, 459 and 461). When it has, the page redraws that
+part in place, keeps the scroll position, waits while you are typing or choosing in it, and says
+"This page was updated." once in its status region.
 
 A page does not give up the moment gonk goes away, either. While gonk restarts, or its store is
 briefly unavailable, a page's requests try again with backoff, and a page that came back `502`,
@@ -495,7 +501,7 @@ again:
 <!-- transcript: manual — the session comes from a passkey ceremony, which needs a browser and an authenticator; checked by hand over Chrome's virtual authenticator for ledger #3875 -->
 ```console
 $ curl -s -b 'gonk_session=…' http://localhost:1070/auth/session
-{"label":"laptop Touch ID","grant":"ada","grants":["ada"],"scopes":[…],"seconds":…,"writeSeconds":…,"restore":[]}
+{"label":"laptop Touch ID","grant":"ada","grants":["ada"],"scopes":[…],"seconds":…,"writeSeconds":…,"restore":[…],"proofNonce":"…"}
 ```
 
 The page you reload says *Signed in as laptop Touch ID (grant ada)*, as it did before the restart.
@@ -503,14 +509,51 @@ The page you reload says *Signed in as laptop Touch ID (grant ada)*, as it did b
 The server sets the session cookie itself, in its answer to the sign-in:
 `Set-Cookie: gonk_session=…; HttpOnly; SameSite=Strict`. `HttpOnly` means no script, gonk's own
 included, can read it, so a script injected into a page cannot steal the session. (Since gonk PR
-394; before it, gonk's page script wrote the cookie.) The session, sign-out and add-grant requests still accept
-a token in the request body.
+394; before it, gonk's page script wrote the cookie.) The sign-in's answer names the session only
+by `sessionId`, the SHA-256 of its token, which authorizes nothing (gonk PR 452), so the token
+itself is in no response body.
 
 The second click is deliberate: when the creation sheet closes it still holds the window's
 focus, and a browser refuses a sign-in prompt from a page without it. The invite is
 single-use and expires; gonk stores only its hash, and it is the whole trust anchor of the
 registration, so no attestation is parsed. After signing in, `/l/book` is a ledger page
 rather than a refusal, and every write `ada` makes carries her passkey as its author.
+
+<a id="a-signed-in-write-comes-from-the-browser-that-signed-in"></a>
+
+### Writes come from the browser that signed in
+
+**A session writes only from the browser that opened it** (gonk PRs 450, 452 and 456). At the
+sign-in, the page's script makes a key pair that the browser will not let any script export, and
+gonk binds its public half to the session. Every write the page sends is signed with that key,
+over a single-use nonce from gonk; that is the `proofNonce` in the answer above. The cookie on its
+own is therefore a reader:
+
+- **A copied cookie reads and writes nothing.** Sent from `curl` or another browser, it reads what
+  the session may read. Every write it carries is refused, because no signature comes with it.
+- **A token in a request body is refused over HTTP.** The session, sign-out and add-grant
+  requests answer `403` with a sentence that names the cookie, whether or not a cookie came too.
+  Only the owner's Unix socket still takes a token in the body.
+- **A script writes with a certificate.** It reaches gonk as a QUIC client ([A QUIC
+  client](../machines/quic-client.md)) or at the owner's socket ([Over the
+  socket](../agent/socket.md)), never with a person's cookie. Every scripted write in this book does.
+- **A form needs the page's script.** With script turned off you can read every page, but a form
+  that changes anything does not save, and each page says so in a note above its content.
+
+The refusal of a body token, here from a shell with no session at all:
+
+<!-- transcript: run -->
+```console
+$ curl -s -w '\n%{http_code}\n' -X POST --data-binary 'a-token-copied-from-somewhere' http://localhost:1070/auth/session
+denied: `session` over HTTP takes no session token in its body: the session is the `gonk_session` cookie your browser holds since it signed in, which this request sends when it comes from that browser. Sign in again if it has none; a token in the body is answered only on the owner's Unix socket
+403
+```
+
+**Upgrading from an older gonk** (before ledger-v0.26.3) changes one file and one click. On its
+first start, gonk migrates `gonk/sessions.json` to the new format once, and keeps the old file
+beside it as `sessions.json.format-1.bak`. A browser session opened before the upgrade has no key
+bound, so it still reads but saves nothing. Click **Reopen writes with passkey** in the page's
+header and approve with the same passkey: the page binds a key, and its writes save again.
 
 ### Write lapses; reading goes on
 

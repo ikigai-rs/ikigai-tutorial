@@ -1,8 +1,10 @@
 //! gonk's revision lives in ONE file, and everything that names gonk reads it from there.
 //!
 //! `books/gonk/gonk.rev` is what `scripts/test-transcripts.sh` installs and CI keys its cache
-//! on; the book prints its install line from it with `{{#include}}`. A second spelling of the
-//! revision anywhere in the book is a pin that would not move when the file does.
+//! on. The book prints its install line from `books/gonk/gonk.tag`, the release tag that names
+//! that revision, with `{{#include}}`; the script refuses to run when the tag names any other
+//! revision. A second spelling of the revision or the tag anywhere in the book is a pin that
+//! would not move when the files do.
 
 use std::path::{Path, PathBuf};
 
@@ -26,23 +28,52 @@ fn the_pin_is_one_full_revision_on_one_line() {
         .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase()));
 }
 
+fn tag() -> String {
+    std::fs::read_to_string(book().join("gonk.tag")).expect("books/gonk/gonk.tag")
+}
+
+#[test]
+fn the_tag_is_one_ledger_release_on_one_line() {
+    let text = tag();
+    let lines: Vec<&str> = text.lines().collect();
+    assert_eq!(lines.len(), 1, "one line: {text:?}");
+    let version = lines[0]
+        .strip_prefix("ledger-v")
+        .unwrap_or_else(|| panic!("a gonk ledger release tag, ledger-vX.Y.Z: {text:?}"));
+    let parts: Vec<&str> = version.split('.').collect();
+    assert_eq!(parts.len(), 3, "ledger-vMAJOR.MINOR.PATCH: {text:?}");
+    assert!(
+        parts
+            .iter()
+            .all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit())),
+        "ledger-vMAJOR.MINOR.PATCH: {text:?}"
+    );
+}
+
 #[test]
 fn the_book_installs_gonk_from_the_pin_and_spells_no_revision_itself() {
     let rev = rev();
     let rev = rev.trim();
+    let tag = tag();
+    let tag = tag.trim();
     let mut includes = 0;
     for page in book_transcripts::pages(&book().join("src")).expect("the book's pages") {
         let text = std::fs::read_to_string(&page).expect("a readable page");
-        includes += text.matches("--rev {{#include ../gonk.rev}}").count();
+        includes += text.matches("--tag {{#include ../gonk.tag}}").count();
         assert!(
             !text.contains(rev) && !text.contains(&rev[..7]),
             "{} spells gonk's revision itself; include books/gonk/gonk.rev instead",
             page.display()
         );
+        assert!(
+            !text.contains(&format!("--tag {tag}")),
+            "{} spells gonk's tag in an install line; include books/gonk/gonk.tag instead",
+            page.display()
+        );
     }
     assert!(
         includes >= 1,
-        "no page installs gonk from books/gonk/gonk.rev"
+        "no page installs gonk from books/gonk/gonk.tag"
     );
 }
 
