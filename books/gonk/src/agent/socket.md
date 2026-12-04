@@ -63,7 +63,7 @@ A `--mount` on the command line is the whole topology of that command: `ikigai` 
 INSTEAD of the `mount` lines in your own config home, so nothing you have configured is involved.
 
 The client's status line says `[uncacheable]` for a read as well as a write, and that is gonk's
-choice, not the ledger's. An answer gonk caches hangs from golden threads that live in gonk's
+choice, not the ledger's. An answer gonk caches hangs from threads that live in gonk's
 kernel, and a thread does not cross a wire; an answer that left the socket cacheable would arrive
 with nothing that could ever invalidate it, and a long-lived client would go on serving it. So
 every answer crosses the socket (and the QUIC door) uncacheable, and gonk keeps its own cache

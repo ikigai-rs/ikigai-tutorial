@@ -1,4 +1,4 @@
-# Golden threads and the cost of a read
+# Dependencies and the cost of a read
 
 In [Spaces that wrap spaces](../overlays/overlays.md), you saw governors bound a request's
 work. This chapter turns to the cost of repeating that work.
@@ -6,9 +6,11 @@ work. This chapter turns to the cost of repeating that work.
 The Web caches by URL: a resource carries a time-to-live or a validator, and a client re-fetches
 when the clock says so or the validator changes. That is a guess about staleness, made per
 resource, in advance. ikigai does something exact instead. The kernel tracks **what each answer was
-made from** — its **golden threads** — and when something an answer depended on changes, it cuts
-precisely the threads that lead to it, and nothing else. This chapter is the system's accounting:
-caching, golden threads, and why "add a source to this resource" is a line in the ledger, not a
+made from** — its **dependencies** — and when something an answer depended on changes, it cuts
+precisely the threads that lead to it, and nothing else. (A **golden thread** is the declared
+kind: a name an application chooses for state the kernel cannot see, which its answers declare and
+its writer cuts. Both are threads, and an answer carries both in its dependency set.) This chapter
+is the system's accounting: caching, dependencies, and why "add a source to this resource" is a line in the ledger, not a
 free gesture.
 
 ## Watch a thread cut and a view recompute
@@ -51,7 +53,7 @@ ready: 2   excluded: 0
 </div>
 
 Now **close** item #2. A write is uncacheable by nature, and — this is the whole point — it cuts the
-golden threads that led to `next`:
+threads that led to `next`:
 
 <div class="ikigai-run" data-cmd='sink urn:iki:ledger:close item=2 Wired.'>
 <pre class="ikigai-run-expected">closed #2 (done)
@@ -70,8 +72,9 @@ ready: 1   excluded: 0
 </div>
 
 That is the mechanism in six cells. `next` never subscribed to anything, never polled, and holds no
-refresh logic. It declared, by being computed from the graph, that it depends on the graph; closing
-an item wrote the graph; the kernel cut exactly the threads that reached `next` and recomputed it on
+refresh logic. It depends on the graph because it was computed from it: the kernel recorded every name
+`next` read, and the store's answers declare golden threads for the graph they were read from.
+Closing an item wrote the graph; the write cut exactly the threads that reached `next` and recomputed it on
 the next read. A view that depended on something the close did *not* touch would still be served
 from cache. This is cache invalidation that is neither a guess nor a manual chore — it is a
 consequence of naming dependencies honestly.
@@ -107,9 +110,9 @@ is not addressable under a different one.
 
 [Spaces that wrap spaces](../overlays/overlays.md) framed the overlays as *governance* —
 constraints made explicit and enforceable.
-Caching and golden threads are the **throughput** half of the same theory-of-constraints picture.
+Caching and dependency tracking are the **throughput** half of the same theory-of-constraints picture.
 The bottleneck in a resolution is the expensive computation; the cache **exploits** it by reclaiming
-a prior result at near-zero cost, the golden thread keeps that exploitation honest by cutting the
+a prior result at near-zero cost, the cut keeps that exploitation honest by cutting the
 cache exactly when it must, and the scheduler **subordinates** everything else to the constraint by
 parking work rather than blocking on it. One drum-buffer-rope picture, drawn once: the governors
 make the constraint explicit, and the cache spends it wisely.

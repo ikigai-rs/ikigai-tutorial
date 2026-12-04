@@ -2,7 +2,7 @@
 
 [Spreadsheet, II](../applied/spreadsheet-2.md) made a formula code as a resource: compiled by
 a transreptor, cached like any other answer, and compiled again exactly when its text changed,
-because the compiled form hung from the input's golden thread and nothing else. That code still
+because the compiled form hung from the input's thread and nothing else. That code still
 lived inside the sheet. Somebody wrote the formula language in Rust, and a cell could only say
 what that language could.
 
@@ -12,7 +12,7 @@ pattern NetKernel called a scripted endpoint, and the claim of this section is t
 claim of the spreadsheet's: a script is not a feature beside the resources. It IS one,
 `urn:script:{name}`, with a family of names around it, and every door a host has (the REPL,
 HTTP, an agent's tool list, a timer) reaches it the way it reaches anything else. Running a
-script is a read or a write, so the cache, the golden threads and the capabilities already
+script is a read or a write, so the cache, its dependencies and the capabilities already
 apply to it, and none of them is written again.
 
 [Your first script](first.md) showed publishing, running, caching and grants on a shelf of books.
@@ -188,10 +188,10 @@ answer from its cache (`Kernel::is_cached`, with the same request and the same c
 second read ran nothing. The third is another request, because a parameter is part of what is
 asked, so it is another answer and another cache entry.
 
-The last request is the question [Golden threads in
-practice](../getting-started/golden-threads.md) asked before a cut: what hangs from this thread?
-The host asks it of `urn:iki:store:graph-written:urn%3Aiki%3Atutorial%3Aitems`, the thread
-the store cuts on a write confined to the items graph. Four answers hang from it: the store's
+The last request is the question [Dependencies and golden
+threads](../getting-started/golden-threads.md) asked before a cut: what hangs from this thread?
+The host asks it of `urn:iki:store:graph-written:urn%3Aiki%3Atutorial%3Aitems`, a golden
+thread the store names for the items graph and cuts on a write confined to it. Four answers hang from it: the store's
 two answers, and the script's two, which were computed from them. Nobody wrote "recompute the result when the items change". The result
 read the store through the kernel, so the kernel recorded that it did, and the store's answers
 carry the store's threads. A script's result is cacheable exactly as far as what it read was.

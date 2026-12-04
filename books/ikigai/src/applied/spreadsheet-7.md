@@ -22,7 +22,7 @@ supplies the sheet and listener resources, rather than in a standalone `ikigai` 
 | the set | its name | what it is |
 |---|---|---|
 | a **cut listener** | `urn:iki:tutorial:push:listener:{name}` | `Sink` a prefix to listen for cuts of every thread under it; `Source` takes what it has heard; `Delete` stops it. The state is the kernel's queue |
-| what a read **carries** | `urn:iki:tutorial:push:carries` | the golden threads an answer hangs from, and when it expires: a question about another read, answered by making it |
+| what a read **carries** | `urn:iki:tutorial:push:carries` | the dependency set an answer hangs from, and when it expires: a question about another read, answered by making it |
 | the **views drawn** | not a name: the page's own memory | for each view the page drew, what its answer carried |
 | the **listening page** | `urn:iki:tutorial:sheet:template:push` | the sheet with each cell a view of its own, drawn again when the page says it is stale |
 
@@ -145,7 +145,7 @@ so it keeps its own account.
 ## From a cut to the views
 
 What the page needs to know about each view it drew is what that view's answer rested on, and the
-answer already says. The kernel puts on every answer the golden threads of everything read while
+answer already says. The kernel puts on every answer the threads of everything read while
 computing it, however far down, so a view carries the thread of every value, input, formula and
 feed under it. Ask what a read carries:
 
@@ -266,7 +266,7 @@ So push has two triggers, and the page needs both: a **cut**, announced by the k
 
 ## A scenario's write is heard by everybody
 
-[A sheet is a space, and spaces stack](spreadsheet-6.md) showed a limit: a golden thread
+[A sheet is a space, and spaces stack](spreadsheet-6.md) showed a limit: a thread
 is a name, not a name in a space, so Alice's override in her scenario cuts the shared sheet's values too (ledger item 581). They are computed again and
 come out the same, so nothing is ever wrong, only more work than necessary. With push, the work
 becomes visible. Alice sells twelve:
@@ -396,7 +396,7 @@ because the page made the write. Whoever writes, the listener hears it, or nobod
 
 With push on, the cells above may answer differently from their expected output. The page draws a
 stale view as soon as it hears the cut, so a value a cell expects to find `not cached` has often been
-computed again already. That is the other half of a golden-thread listener, which NetKernel also
+computed again already. That is the other half of a cut listener, which NetKernel also
 had: recompute before the first reader, so the next reader is served from the cache.
 
 ## Polling and push, compared

@@ -17,6 +17,12 @@
 
 
 [[change]]
+date = "2026-12-04"
+summary = "A release's cached views hang from the release's thread, a dependency the kernel records, in The ikigai Book's terms."
+pages = ["course/release.md"]
+maintenance = true
+
+[[change]]
 date = "2026-12-02"
 summary = "The Open Badge chapter runs on ikigai-credential 0.2.0 and ikigai-core 0.5.7, and links that release's interoperability tests."
 pages = ["credentials/issuing.md"]

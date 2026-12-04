@@ -1,4 +1,4 @@
-# Spreadsheet, III: recalculation is golden threads
+# Spreadsheet, III: recalculation is dependencies
 
 Change one number in a spreadsheet, and every cell that reads it has to be computed again, and
 every cell that reads those, and nothing else. Getting that right, and fast, is most of what a
@@ -112,8 +112,9 @@ read.
 
 ## Where the graph is
 
-Every cacheable answer the kernel keeps carries the set of golden threads it hangs from: the
-threads of everything it read while it was being computed, gathered as it read them. `A3`'s
+Every cacheable answer the kernel keeps carries its dependency set, the threads it hangs from:
+the threads of everything it read while it was being computed, recorded as it read them. No
+formula declares one; they are all dependencies, none a golden thread. `A3`'s
 value read `A2`'s value, which read `A1`'s, which read `A1`'s input, so `A3`'s value carries
 `A1`'s input thread, and the edit to `A1` cut it. That set is a cell's precedents, turned
 inside out and stored on the answer rather than on the cell. Nothing keeps the dependents at
@@ -251,7 +252,7 @@ the cache only makes reads cheap.
 
 Nothing, in this part. No endpoint was added, and no line of the sheet's code is about
 recalculation: not a dirty flag, not a dependents list, not an ordering. The recalculation engine
-is the golden threads the kernel already had, and the evaluator is a function that reads other
+is the dependencies the kernel already records, and the evaluator is a function that reads other
 values by name.
 
 What comes next leans on that. A cell whose formula reads the time needs its value to expire

@@ -35,7 +35,7 @@ server before the next was dispatched.
   `urn-gate: unbound` directive in `tic-tac-toe-1.md`; binding one makes that directive
   fail, which is the reminder to delete it. Renaming one means editing the table.
 - **Coordinates are any `i64`, in one spelling.** `01`, `+1`, `-0` are refused
-  (`InvalidArgument`), because two names over one cell would be two golden threads over
+  (`InvalidArgument`), because two names over one cell would be two threads over
   one piece of state. A composite that builds cell names should use `cell_name` /
   `stored_name`, which spell them the accepted way.
 - **Writes go to `stored`, reads to `cell`.** The platonic cell is Source-only on
@@ -198,7 +198,7 @@ server before the next was dispatched.
   nine distinct answers filed 36 times (`every_game_computes_its_own_checkset`). Fix = key on
   the corridor that answered (ledger item 563 — `Resolved::answered_by` exists since core
   0.1.78). Not built.
-- ⚠ **A golden thread is a NAME, not a name in a chain.** `Kernel::cut` is by IRI, so a move
+- ⚠ **A thread is a NAME, not a name in a chain.** `Kernel::cut` is by IRI, so a move
   in ANY game cuts `stored:{x}:{y}` in EVERY game: game B's cached lines through that square
   recompute (same answer — sound, never stale; a cost that grows with the number of games).
   Pinned by `a_move_in_one_game_uncaches_the_same_square_in_every_game` and visible in the
@@ -254,7 +254,7 @@ Two consequences a peer store must know, neither checkable by `check_store`:
   issues the `Sink`/`Delete`. A write made to a peer store directly (another client of the
   Python process) is invisible to the host's cache, which then serves the old board until
   something else cuts it. A peer that can be written behind the host's back needs a way to
-  tell the host — a golden thread over the wire — and there is none today.
+  tell the host — a cut over the wire — and there is none today.
 
 ## What increment 5 inherits
 
@@ -276,7 +276,7 @@ Two consequences a peer store must know, neither checkable by `check_store`:
   whole game remotely (the Python app asking the Rust host for `board` in game `a`) cannot
   send the chain: the wire's default refuses a non-empty chain. The game id would have to
   travel as something the far host turns into a corridor — its own authority decision.
-- The ledger-563 fix and a scoped golden thread would make N games cost what one does; both
+- The ledger-563 fix and a scoped thread would make N games cost what one does; both
   are core.
 
 
@@ -625,7 +625,7 @@ the system chose), and lists the games sorted.
   (b) Fill the templates itself from `template:*`, `cell:*`, `winner` and `turn` read over
   IPC: the "a dozen lines of any language" claim gets exercised, which is the point of a
   showcase. Either way a game's state must be written THROUGH the host, never to a store
-  directly (no golden thread over the wire).
+  directly (no cut crosses the wire).
 - ⚠ **The chain still does not cross the wire.** `ttt-host`'s `urn:game:{id}:…` edge names
   are the workaround, and they are the host's addressing, not the resource model. An
   `ikigai-web` `ScopeFn` (a request → a `Scope`, the chain twin of `CapFn`) would retire the

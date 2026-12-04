@@ -240,7 +240,7 @@ reads both graphs. Then the host narrows the file to the items alone:
 
 **And Bob still sees the payroll.** The ceiling is asked on every run, but nothing ran: the answer
 was cached, under Bob's capability, from before the edit. The library cannot see a file change,
-and the kernel cannot know that a closure's answer moved. Every result hangs from a thread named
+and the kernel cannot know that a closure's answer moved. Every result hangs from a golden thread named
 for exactly this, `urn:script:{name}:authority`, and cutting it is the host's half of the contract:
 
 <!-- urn-gate: illustration urn:script:{name}:authority — a golden thread's name, which every

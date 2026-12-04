@@ -1,7 +1,7 @@
 # The other books
 
 This book is about teaching with ikigai. What it teaches with is taught elsewhere:
-[The ikigai Book](../index.html) teaches resources, spaces, capabilities and golden threads from the
+[The ikigai Book](../index.html) teaches resources, spaces, capabilities and dependencies from the
 first endpoint up, and it is where to go when a chapter here uses one of those words.
 [The gonk Book](../gonk/index.html) covers gonk and the work ledger, which is where a learner's
 work is kept; [Building ikigai UIs](../ui/index.html) builds views as resources; [The ikigai

@@ -251,7 +251,7 @@ Now change the table. The line below reads the stock as JSON and keeps only reco
 whose count is greater than zero. Then it writes that back as CSV through
 `urn:json:to-csv` and sinks it to the stock.
 The round trip is three resources and a pipe. The `Sink` cuts the stock's thread, as every
-`Sink` does ([Golden threads in practice](../getting-started/golden-threads.md)), and both
+`Sink` does ([Dependencies and golden threads](../getting-started/golden-threads.md)), and both
 cached selections above go with it. The first recomputes to the same answer, since flour and
 rice still have counts greater than ten. The list of items, read in the first cell,
 recomputes without sugar:

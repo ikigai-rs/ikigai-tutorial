@@ -121,7 +121,7 @@ decisions core made once, each of them the answer to a way a rewrite goes wrong:
 2. **`Meta` reports the backing name.** Ask `urn:iki:tutorial:heading` what it is and the
    description says `title`. A description that reported the alias would make the
    catalog, selection and the agent's tool list disagree about what exists.
-3. **Two names share one cache entry and one golden thread.** That is the block above.
+3. **Two names share one cache entry and one thread.** That is the block above.
    It holds however the `Alias` was composed — by hand, under another overlay — because
    the overlay *reports* the rewrite (`Resolved::canonical`) and the kernel adopts the
    reported name before it computes the key, fires the cut, or checks the floor. Whoever
@@ -302,7 +302,7 @@ on the way down and never widened, applied to the chain instead of the capabilit
 ## What the key holds now
 
 [What resolution buys you](payoff.md) named the three slots of the cache's key, and
-[Golden threads in practice](golden-threads.md) stated the rule. Here is what each holds: the
+[Dependencies and golden threads](golden-threads.md) stated the rule. Here is what each holds: the
 content-addressed request (verb, canonical name, every argument), a fingerprint of the
 capability, and a fingerprint of the chain.
 The third slot is why the injection block above ended with four entries — two resources,

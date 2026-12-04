@@ -110,8 +110,8 @@ ready: 1   excluded: 1
 
 Closing `#2` unblocked `#1` without anybody touching `#1`, and `#3` left the ready set because
 somebody has it. Nothing told `next` that anything changed; it was **derived again**, because
-what it was derived from was written. That is a golden thread, the kernel's dependency
-tracking — the [ikigai Book's chapter on it](../../getting-started/golden-threads.html) is where it is taught.
+what it was derived from was written. That is the kernel's dependency tracking: `next` records a
+dependency on everything it read — the [ikigai Book's chapter on it](../../getting-started/golden-threads.html) is where it is taught.
 
 The ledger also keeps what happened. An item's **history** lists each edit, claim and close it has
 had, oldest first, and says what each one changed:

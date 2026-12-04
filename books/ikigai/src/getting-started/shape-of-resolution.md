@@ -361,7 +361,7 @@ is where you write one and watch the kernel find it.
 ## 5. The clock that bounds the cost
 
 Two clocks tick at once. Reality changes at some rate; readers ask at some other rate. In a
-system where derivation is recorded — golden threads — a reader never invalidates anything.
+system where derivation is recorded — dependencies — a reader never invalidates anything.
 Only a change does. So a cached answer is recomputed at most once per change *and* at most
 once per read:
 
@@ -393,7 +393,7 @@ you](payoff.md).
 | 2. the key | request id + capability fingerprint + chain fingerprint | built; whole chain, not consulted corridors |
 | 3. authority shrinks | `attenuate` is the intersection; `clamp` is it on the wire | built; enforced everywhere a capability is declared |
 | 4. lossless vs lossy | a transreptor declares the pair it converts between, and `.lossy()` says which are projections | declared, and the planner refuses a lossy hop without consent (ikigai-core 0.1.77); nothing checks that a declared transreption is injective |
-| 5. the clock | golden threads: a write cuts, a read never does | built |
+| 5. the clock | dependencies and golden threads: a write cuts, a read never does | built |
 
 One sentence ties them. A pinned context — a named corridor that answers `now` with the
 same *then* every time — turns an uncacheable question into an immutable one, and every

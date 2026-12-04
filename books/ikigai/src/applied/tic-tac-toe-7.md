@@ -193,7 +193,7 @@ Everything else is the file. Building it and asking the result for its arrangeme
 arrangement you started with: the round trip is a fixpoint, and a test holds it to that.
 
 The second request was served from the cache. The build is a pure function of what it read, so
-it hangs from the file's golden thread, and a change to the file would rebuild it.
+it hangs from the file's thread, a dependency, and a change to the file would rebuild it.
 
 ### The same game, twice
 
@@ -281,7 +281,7 @@ the atom:
 
 The last assertion is the strongest one. Both kernels read their store the same number of
 times over the whole game, so the declared game caches, and recomputes on a move, exactly as
-the coded one does. Nothing about golden threads was declared. They come from the endpoints,
+the coded one does. Nothing about threads was declared. The dependencies come from the endpoints,
 which are the same.
 
 That test compares behavior, not arrangements, and on purpose. The two arrangements are not

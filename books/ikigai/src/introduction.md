@@ -9,8 +9,9 @@ In ikigai, data and computations are **resources**, each named by an IRI
 to route a request to an **endpoint**, code that handles it. The answer is a
 **representation**: bytes plus a media type, such as `text/plain`. Requests use five verbs: `Source` (read), `Sink`
 (write), `Exists`, `Delete`, and `Meta` (describe the resource). **Transreptors** convert
-one representation into another, such as text into HTML. **Golden threads** record a
-result's dependencies so a change can invalidate cached answers that depend on it.
+one representation into another, such as text into HTML. The kernel records a result's
+**dependencies** so a change can invalidate cached answers that depend on it, and **golden
+threads** are names an application declares for state the kernel cannot see.
 **Capabilities** specify which requests a caller may make; a caller can pass narrower
 permissions to the resources it calls.
 
@@ -67,7 +68,7 @@ arrangement written down as data, one file the kernel builds the game from. Then
 with nobody writing, a clock the host gives the kernel, and a page that polls it. A
 **spreadsheet**, in seven more parts, builds something a little bigger the same way: cells as
 atoms, a formula as code that is itself a resource, compiled by a transreptor, recalculation that
-is nothing but golden threads, cells that read the clock, a feed that something outside the
+is nothing but dependencies, cells that read the clock, a feed that something outside the
 sheet writes, the sheet as a space (a person's scenario and the sheet as it was, each a corridor,
 stacked), and finally push: the page is told when a value changes instead of asking.
 

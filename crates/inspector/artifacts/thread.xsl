@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- One golden thread, and the cache entries hanging from it. graph:thread:{name} keeps only those. -->
+<!-- One thread, and the cache entries hanging from it. graph:thread:{name} keeps only those. -->
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"

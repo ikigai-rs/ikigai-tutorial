@@ -18,6 +18,12 @@
 # A chapter that is still a stub gets no entry; it gets one when it is written.
 
 [[change]]
+date = "2026-12-04"
+summary = "Pages that said golden thread now say thread or dependency, in The ikigai Book's terms: a write cuts the thread named after what it wrote, and every view that read it is computed again."
+pages = ["model/composed.md", "model/xslt.md", "introduction.md"]
+maintenance = true
+
+[[change]]
 date = "2026-11-27"
 summary = "The other books now links The ikigai-learn Book, about teaching with ikigai, and says the library lists all six books."
 pages = ["other-books.md"]

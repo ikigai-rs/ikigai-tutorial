@@ -12,9 +12,9 @@ arranges them, and lets the declaration change while the kernel runs. The tool i
 rebuilds itself from a **declaration resource** whenever that resource is written. The root
 never changes. Only the doors inside the dynamic space do.
 
-It leans on one rule from [Golden threads in practice](../getting-started/golden-threads.md):
+It leans on one rule from [Dependencies and golden threads](../getting-started/golden-threads.md):
 a cut takes what hung from it. Every answer a dynamic space serves hangs from one thread that
-the space owns, and every change to the space cuts that thread. That is why a removed door
+the space owns, a dependency the kernel records, and every change to the space cuts that thread. That is why a removed door
 takes its cached answers with it.
 
 Nothing here needs a server or a REPL. If a `ttt-host` or an `ikigai serve` from an earlier
@@ -262,7 +262,7 @@ push, and the bindings thread is what it would listen to.
 
 Before you change a space, you can ask what the change will cost. Every answer the space has
 served hangs from its thread, so `urn:kernel:dependents` lists them, as it did for `title`'s
-thread in [Golden threads in practice](../getting-started/golden-threads.md). After stage 2's
+thread in [Dependencies and golden threads](../getting-started/golden-threads.md). After stage 2's
 cell: read `camel-title` (cached, since that cell read it), ask what hangs from the space's
 thread, remove the door with a declaration without `camel-title`, and ask both again:
 

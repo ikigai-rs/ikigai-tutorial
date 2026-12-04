@@ -72,7 +72,7 @@ urn:cms:bookmarks
 urn:kernel:catalog
 urn:kernel:actions
 
-# The golden-thread and cache resources "What resolution buys you" drives from a REPL:
+# The thread and cache resources "What resolution buys you" drives from a REPL:
 # `sink urn:kernel:cut <thread>` cuts a thread by hand, `urn:kernel:threads` lists every
 # thread ever cut with its generation, `urn:kernel:cache` lists what is cached. All three
 # are kernel-intrinsic like the two above, and `source`/`sink` reach them while `list`

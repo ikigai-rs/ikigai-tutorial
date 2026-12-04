@@ -16,6 +16,11 @@
 #   commit      the commit an entry was written from; for tooling only, never shown (optional)
 
 [[change]]
+date = "2026-12-04"
+summary = "The economics chapter, now Dependencies and the cost of a read, separates what the kernel records about an answer, its dependencies, from the golden threads an application declares and cuts, as The ikigai Book now does."
+pages = ["economics/economics.md", "introduction.md"]
+
+[[change]]
 date = "2026-12-02"
 summary = "The manifold lists the ledger's new actions (`wait:item:{id}`, `offers`, `sweep-replays`, `transition`), and each overlay picture's description now states every space and door in reading order."
 pages = ["spine/manifold.md", "overlays/overlays.md"]

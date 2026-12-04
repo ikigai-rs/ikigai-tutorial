@@ -22,7 +22,7 @@
 //!   `state:seq:{n-1}` with entry `n` applied, or the checkpoint itself at a multiple of
 //!   [`EVERY`]. Cacheable forever, because a prefix of the log never changes.
 //! * `urn:iki:tutorial:fold:state` — the board now: `state:seq:{head}`. It reads the log's
-//!   head, so it hangs from the log's golden thread and is the one composite an append cuts.
+//!   head, so it hangs from the log's thread, a dependency, and is the one composite an append cuts.
 //!
 //! What the fold does NOT do, said plainly: the design note asks for checkpoints "by spill"
 //! (`urn:stream:spill`), so that a cold read survives a restart without recursing through
@@ -323,7 +323,7 @@ fn answer(board: &Board) -> Representation {
 /// `fold-log`: Source answers the head; Sink appends one move.
 ///
 /// An append is checked against the board at the head before it is kept, so a log only
-/// ever holds a game that can be played. The Sink cuts the log's golden thread, and that
+/// ever holds a game that can be played. The Sink cuts the log's thread, and that
 /// is the only cut the whole crate makes: nothing else is ever written.
 pub fn log(log: Arc<Log>) -> AsyncFnEndpoint {
     AsyncFnEndpoint::new(
@@ -497,7 +497,7 @@ pub fn state_at(log: Arc<Log>) -> AsyncFnEndpoint {
 
 // ANCHOR: state
 /// `fold-state`: the board now. It reads the head, then the board at the head, so it hangs
-/// from the log's golden thread: an append cuts it, and nothing else does.
+/// from the log's thread: an append cuts it, and nothing else does.
 pub fn state() -> AsyncFnEndpoint {
     AsyncFnEndpoint::new("fold-state", |inv: &Invocation<'_>| -> InvokeFuture<'_> {
         Box::pin(async move {

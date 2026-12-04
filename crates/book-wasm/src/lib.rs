@@ -11,7 +11,7 @@
 //! shell.
 //!
 //! One kernel per page, in a thread-local, shared by every cell on it. That is deliberate:
-//! the cache and the golden threads live in the kernel, and "cached the second time" is only
+//! the cache and its threads live in the kernel, and "cached the second time" is only
 //! demonstrable against state that persists between two runs.
 //!
 //! A cell may also name a **game** (`data-game='a'`, Part IV of the applied chapter) or a
@@ -546,7 +546,7 @@ fn before_the_kernel() -> Result<(), JsValue> {
 
 /// The page: one kernel, the engine a cell with no chain runs in, and one engine per chain a
 /// cell (or a board, or a sheet) has named — every engine over the SAME kernel, so one cache
-/// and one set of golden threads serve them all, partitioned by the chain each request
+/// and one set of threads serve them all, partitioned by the chain each request
 /// carries.
 pub struct Page {
     kernel: Arc<Kernel>,
@@ -1233,7 +1233,7 @@ mod tests {
             ("resource oriented computing".into(), "cached".into())
         );
 
-        // A golden thread, cut.
+        // A dependency, cut.
         assert_eq!(
             run("source urn:iki:tutorial:camel-title"),
             ("resourceOrientedComputing".into(), "computed".into())
@@ -1902,7 +1902,7 @@ mod tests {
         );
         assert_eq!(t[8], "not cached\n");
 
-        // A golden thread is a name: the ROOT's move on 0,0 un-caches game b's top row, and
+        // A thread is a name: the ROOT's move on 0,0 un-caches game b's top row, and
         // b's corner is recomputed from b's own store — still b's X.
         // …and it had already happened: game a's moves on the top row un-cached game b's
         // row 0, and game b's next move and winner computed it again, so this section finds

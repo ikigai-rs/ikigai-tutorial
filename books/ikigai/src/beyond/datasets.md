@@ -409,7 +409,7 @@ point: the key is the authority, not the identity.)
 
 **A read the kernel cannot keep fresh is not cached at all.** The second half runs a store with a
 second writer: the supplier's price feed loads straight into the store's handle, which the kernel
-cannot see, so no write of the feed's cuts a golden thread.
+cannot see, so no write of the feed's cuts a thread.
 
 ```rust,ignore
 {{#include ../../../../crates/graph-authority/src/lib.rs:shared}}

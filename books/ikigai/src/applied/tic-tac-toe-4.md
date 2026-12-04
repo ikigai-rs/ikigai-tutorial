@@ -87,7 +87,7 @@ uses:
 
 One engine per game, each built the first time a cell names that game and kept for the life
 of the page, each with its own empty in-memory store. One kernel under all of them, so one
-cache and one set of golden threads, partitioned by the chain each request carries. A cell
+cache and one set of threads, partitioned by the chain each request carries. A cell
 with no `data-game` plays the root's game, the one every earlier part played.
 
 ## Two games, side by side
@@ -244,10 +244,12 @@ that answered it. Keying the cache on that is a decision taken and not yet built
 resolution context, ledger item 563), so for now each game computes its own copy of
 something that is the same in every game.
 
-## A golden thread is a name
+<a id="a-golden-thread-is-a-name"></a>
 
-There is a second cost, the other way round. The key is partitioned by game, but a golden
-thread is not. A thread is a name, and a move cuts the thread named after the square it
+## A thread is a name
+
+There is a second cost, the other way round. The key is partitioned by game, but a
+dependency is not. It is a thread, and a thread is a name, and a move cuts the thread named after the square it
 played, in every game at once.
 
 It has already happened on this page. Game `b` read its top row with its board, several

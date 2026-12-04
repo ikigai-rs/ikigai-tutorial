@@ -396,7 +396,7 @@ never served outside it — nor the other way round. That is why `.cacheable()` 
 an endpoint whose answer depends on who is asking. Two callers holding the *same* scopes
 do share, which is the point: the fingerprint is of the authority, not the identity.
 
-A result built on a **denial** is not cached. A change of grant has no golden thread,
+A result built on a **denial** is not cached. A change of grant cuts no thread,
 so an endpoint that catches `Denied` and returns a cacheable fallback must be run again
 on the next request. The kernel enforces that rule even when the endpoint marks its
 fallback cacheable.

@@ -2,7 +2,7 @@
 
 In [Views from CSV: one model, two sources](views-from-csv.md), each view was recomputed on its
 next read after a write to its source. A browser also needs to know when to ask for that read.
-The kernel already knows when a write makes an answer stale: that is what golden threads are
+The kernel already knows when a write makes an answer stale: that is what dependencies are
 for. This chapter makes the inspector's views follow the kernel as it changes, and makes every
 view a URL that Back returns to.
 

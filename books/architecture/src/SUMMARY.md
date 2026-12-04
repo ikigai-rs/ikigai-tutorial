@@ -22,7 +22,7 @@
 
 # The economics
 
-- [Golden threads and the cost of a read](economics/economics.md)
+- [Dependencies and the cost of a read](economics/economics.md)
 
 # Closing the loop
 

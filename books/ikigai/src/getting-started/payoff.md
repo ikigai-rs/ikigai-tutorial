@@ -23,7 +23,7 @@ and treat it as valid until the thread named `urn:iki:tutorial:title` is cut." I
 say nothing more: since `ikigai-core` 0.1.73 the kernel hangs every cacheable read from the
 thread named after the resource it read. (The `.depends_on(TITLE)` beside it was needed
 before that, and is now harmless rather than load-bearing — a thread declared twice is one
-thread; [Golden threads](golden-threads.md) shows the endpoint without it.) And the `Sink`
+thread; [Dependencies and golden threads](golden-threads.md) shows the endpoint without it.) And the `Sink`
 arm cuts nothing: the kernel does that itself, after any successful write, to the thread
 named after the write's target. The two names are the same string, so the write reaches
 the read.
@@ -51,7 +51,7 @@ own kernel, in this page** — `book_wasm::page_kernel()` compiled to WebAssembl
 serves Part I's names exactly as `hello_camel::kernel()` does, under the
 same engine the `ikigai` CLI uses, so the lines are the CLI's grammar and the answers are
 real resolutions. Nothing runs until you press Run (or Enter in the command). One kernel
-serves every cell on the page and keeps its cache and its golden threads between runs;
+serves every cell on the page and keeps its cache and its threads between runs;
 that is the point, so the order you run them in shows, running a cell twice answers
 differently the second time, and every run stays under the cell so the two can be
 compared. Edit a command and see what changes — a name the kernel does not bind answers
@@ -97,10 +97,12 @@ another, and a result computed in one context is never served in another. You wi
 see either distinction here: every request has full authority and uses the same chain.
 That separation is why `.cacheable()` is safe to say on an endpoint whose answer
 depends on who is asking.
-[Golden threads in practice](golden-threads.md) states the rule; [Scope and
+[Dependencies and golden threads](golden-threads.md) states the rule; [Scope and
 alias](scope-and-alias.md) shows the third slot at work.
 
-## 2. A golden thread, cut
+<a id="2-a-golden-thread-cut"></a>
+
+## 2. A dependency, cut
 
 This is the one the introduction promised. `camel-title` is cached after its first
 resolution. Then `title` is written — and `camel-title`'s cache entry is gone, even though
@@ -116,8 +118,8 @@ thread cut: camel-title recomputed after a Sink to title
 
 Follow the thread. `title`'s `Source` answered a cacheable read, and the kernel hung it
 from the thread named after `title`. `camel-title` resolved
-`title` through the kernel, and the kernel recorded that: a composite inherits the golden
-threads of everything it resolved. The `Sink` to `title` succeeded, so the kernel cut the
+`title` through the kernel, and the kernel recorded that: a composite inherits the
+dependency set of everything it resolved. The `Sink` to `title` succeeded, so the kernel cut the
 thread named `urn:iki:tutorial:title`. Every cached representation depending on that thread
 — directly, or transitively through composition — stopped being valid at that instant.
 
@@ -128,8 +130,8 @@ the way down, reading `title` again rather than reusing a stale copy of it.
 
 > ⚠ The thread's name is the resource's IRI, by convention and by the kernel's own choice:
 > after a mutating verb it cuts the thread named after the *target*. An endpoint that
-> declares `.depends_on("some-other-name")` is not wrong, but nothing will cut that thread
-> unless something explicitly does — [The file workspace](file-workspace.md) has a
+> declares `.depends_on("some-other-name")` is not wrong — that name is a golden thread,
+> one the application chose — but nothing will cut it unless something explicitly does — [The file workspace](file-workspace.md) has a
 > watcher doing exactly that for files that change out from under the kernel.
 
 <div class="ikigai-run" data-cmd='source urn:iki:tutorial:camel-title
@@ -331,7 +333,7 @@ cargo run -p hello-camel -- --catalog
 
 ## The same four things from a shell
 
-<!-- urn-gate: illustration urn:iki:space:dynamic:names — a golden thread's name in a `urn:kernel:threads` readout, not a resource: in 0.2.6 nothing resolves it (its `:status` child does). -->
+<!-- urn-gate: illustration urn:iki:space:dynamic:names — a thread's name (a live space's own, a dependency) in a `urn:kernel:threads` readout, not a resource: in 0.2.6 nothing resolves it (its `:status` child does). -->
 
 None of this is a property of Rust. The `ikigai` CLI drives another host with the same
 kernel in it, and the REPL grammar reaches all four. Start a fresh `ikigai` with no arguments
@@ -414,7 +416,7 @@ own tree. An endpoint answered "what are you?" with a graph you could query. Fou
 properties, zero lines of code in `camel-case` to get any of them — they came from
 resolving a *name* rather than calling a function.
 
-Continue with [Golden threads in practice](golden-threads.md) to see how invalidation
+Continue with [Dependencies and golden threads](golden-threads.md) to see how invalidation
 works. Then [Why an endpoint describes itself](self-description.md) explains the
 description behind the graph, and [Binding, and a host of your own](binding.md) builds
 the host that renders it.

@@ -468,7 +468,7 @@ wrote hundreds of times just before this was read, which is about the least flat
 rather than showing a zero, because a zero would be a claim. Names are shown and arguments never are: a
 SPARQL query's text is an argument, and it can say what someone else was reading.
 
-**A stale entry.** An entry's state is `live`, `cut` or `expired`. Cached reads hang from golden threads,
+**A stale entry.** An entry's state is `live`, `cut` or `expired`. Cached reads hang from threads,
 and a write cuts the threads its reads hang from, so the entries go stale and the next read recomputes.
 Stale is not a fault: a stale entry stays until a read replaces it. To see one, read a chart and then
 write to its ledger:

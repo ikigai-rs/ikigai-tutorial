@@ -14,7 +14,7 @@ What makes it worth building this way is what the page is made *from*. It is not
 function that fetches the cache and formats a string. It is a **template** filled with other
 resources: a header, a title and the view itself, each a name of its own. The kernel resolves
 each part and remembers which parts it read. When the parts are cacheable, it caches the whole.
-Writing a part cuts its golden thread, making the cached page stale; the next read recomputes it.
+Writing a part cuts its thread, a dependency of the page, making the cached page stale; the next read recomputes it.
 
 ## A template, and what it is filled with
 
@@ -68,7 +68,7 @@ if it were not escaped:
 [uncacheable]</pre>
 </div>
 
-The write cut the note's golden thread. The card was cached hanging from it, so the next read
+The write cut the note's thread. The card was cached hanging from it, so the next read
 of the card is computed again, from the new note, and the tags arrive as text:
 
 <div class="ikigai-run" data-cmd='source urn:iki:tutorial:inspect:demo:card'>

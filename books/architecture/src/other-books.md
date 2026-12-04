@@ -1,7 +1,7 @@
 # The other books
 
 This book builds on [The ikigai Book](../index.html), which teaches resources, spaces,
-capabilities and golden threads from the first endpoint up. Its chapter
+capabilities, dependencies and golden threads from the first endpoint up. Its chapter
 [A space that changes while it runs](../applied/live-space.html) introduces dynamic spaces,
 the mechanism the overlay chain here is built from.
 

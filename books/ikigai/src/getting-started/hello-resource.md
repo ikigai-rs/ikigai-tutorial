@@ -38,8 +38,8 @@ transreptor find a route from what you produced to what somebody asked for.
 ## `.cacheable()`
 
 You are asserting **this is a pure function of its declared inputs**. Same arguments, same
-answer, forever. The kernel may then cache it and hand out the cached representation under
-a golden thread.
+answer, forever. The kernel may then cache it and hand out the cached representation until
+a thread it depends on is cut.
 
 Get this wrong in the optimistic direction and you have a bug that is very hard to see:
 stale answers that look plausible. The rule of thumb is the honest one — *when in doubt,

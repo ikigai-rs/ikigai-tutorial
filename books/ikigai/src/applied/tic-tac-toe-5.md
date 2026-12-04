@@ -163,7 +163,7 @@ name captures are the template's arguments:
 
 **The branch.** `urn:iki:fn:conditional` sources its `if` resource and returns only `then` or
 only `else`. With `equals=`, the test is whether `if`'s text is that value. The side it does not
-take is never asked for, so neither its work nor its golden threads enter the answer. A square
+take is never asked for, so neither its work nor its dependencies enter the answer. A square
 is two branches:
 
 ```text
@@ -416,7 +416,7 @@ kernel handed out earlier, and nothing cuts that. A click keeps its own board cu
 for the status and the board after every move. A runnable cell does not, so after a cell runs
 in a board's game, the page asks that board to fetch its status again, and the board follows.
 Across processes this is the same gap Part IV's store contract names: a write the kernel did
-not see leaves a copy stale, and there is no golden thread over the wire yet to tell it.
+not see leaves a copy stale, and no cut crosses the wire yet to tell it.
 
 **A host process.** `ttt-host` serves the same game over HTTP and over the kernel's IPC
 socket, and can take a game's store from another process. The next section is about it.

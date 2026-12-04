@@ -6,7 +6,7 @@ Six books teach ikigai, a kernel that serves everything as a resource: named, ca
 
 ## The ikigai Book
 
-The foundation. Resources, spaces, capabilities and golden threads, from the first endpoint you write to hosts of your own, modules, scripts and the space that changes while it runs. It starts with twenty minutes at the command line, nothing compiled, and builds a game of tic-tac-toe and a spreadsheet out of resources along the way. [Open The ikigai Book](../index.html).
+The foundation. Resources, spaces, capabilities and dependencies, from the first endpoint you write to hosts of your own, modules, scripts and the space that changes while it runs. It starts with twenty minutes at the command line, nothing compiled, and builds a game of tic-tac-toe and a spreadsheet out of resources along the way. [Open The ikigai Book](../index.html).
 
 - **Who it is for:** Anyone new to ikigai: a developer who wants to know what a resource-oriented kernel is and how to build on one. Rust helps from the second part on.
 - **Read first:** Nothing. This is where to begin.
@@ -22,18 +22,18 @@ gonk, the work ledger and review host, built from the pieces The ikigai Book tea
 
 ## Building ikigai UIs
 
-User interfaces the ikigai way, where a view is a resource. It builds a kernel inspector, a small real app that shows a running kernel's cache, golden threads, topology and catalog as pages, then views over a JSON document and a CSV table, and delivers them over HTTP with htmx and a push stream. [Open Building ikigai UIs](../ui/index.html).
+User interfaces the ikigai way, where a view is a resource. It builds a kernel inspector, a small real app that shows a running kernel's cache, threads, topology and catalog as pages, then views over a JSON document and a CSV table, and delivers them over HTTP with htmx and a push stream. [Open Building ikigai UIs](../ui/index.html).
 
 - **Who it is for:** Developers building pages, dashboards or apps on ikigai, for a browser now and for other targets later.
-- **Read first:** The first part of The ikigai Book, for resources, spaces, capabilities and golden threads.
+- **Read first:** The first part of The ikigai Book, for resources, spaces, capabilities and dependencies.
 - **Start at:** [A page is a composed resource](../ui/model/composed.html)
 
 ## The ikigai Architecture
 
-How ikigai is put together, taught as one substrate read two ways: the patterns a person operates are the patterns that authorize and confine them. It opens with resource-oriented computing and how it generalizes the Web, then carries one worked resource, a ledger item, through the capability spine and the manifold-driven UI, the door, the overlay chain, the economics of golden threads and caching, and presence and the audit axis. [Open The ikigai Architecture](../architecture/index.html).
+How ikigai is put together, taught as one substrate read two ways: the patterns a person operates are the patterns that authorize and confine them. It opens with resource-oriented computing and how it generalizes the Web, then carries one worked resource, a ledger item, through the capability spine and the manifold-driven UI, the door, the overlay chain, the economics of dependencies and caching, and presence and the audit axis. [Open The ikigai Architecture](../architecture/index.html).
 
 - **Who it is for:** Readers of The ikigai Book who can write against the kernel and want to see how the pieces fit, and why the pieces that confine are the pieces that serve.
-- **Read first:** The ikigai Book, for resources, spaces, capabilities and golden threads, and its chapters on dynamic spaces, which the overlay chain is built from.
+- **Read first:** The ikigai Book, for resources, spaces, capabilities and dependencies, and its chapters on dynamic spaces, which the overlay chain is built from.
 - **Start at:** [Introduction](../architecture/introduction.html)
 
 ## Running ikigai
@@ -41,7 +41,7 @@ How ikigai is put together, taught as one substrate read two ways: the patterns 
 The operator's book: the ikigai binary, its flags and subcommands, and what it takes to run kernels for real. The REPL and its modes, the config home, serving a kernel over a socket and over QUIC with certificates, composing kernels, the HTTP door, hosting layers, MCP, running unattended, logging, budgets, upgrades, and what to do when it goes wrong. Every command in it is run against a pinned release whenever the book is built. [Open Running ikigai](../operations/index.html).
 
 - **Who it is for:** Anyone who runs the ikigai binary: on their own machine, as a server for other machines, or unattended.
-- **Read first:** The first part of The ikigai Book helps, for what a resource, a capability and a golden thread are; this book links there rather than teaching them again.
+- **Read first:** The first part of The ikigai Book helps, for what a resource, a capability and a dependency are; this book links there rather than teaching them again.
 - **Start at:** [The REPL and its modes](../operations/binary/repl.html)
 
 ## The ikigai-learn Book
@@ -49,7 +49,7 @@ The operator's book: the ikigai binary, its flags and subcommands, and what it t
 Teaching with ikigai's open source pieces: courses as resources (ikigai-learn), where a course is a list of names, a learner's work is a gonk ledger, review is a tuplespace and progress is a question the kernel answers; units as Lectern decks; and Open Badges 3.0 credentials, issued and verified as resources (ikigai-credential). It says plainly what is built today and what is planned. [Open The ikigai-learn Book](../learn/index.html).
 
 - **Who it is for:** Anyone who wants to write a course on ikigai, publish it at a release, and give learners a record they own and a credential anyone can verify.
-- **Read first:** The first part of The ikigai Book, for resources, capabilities and golden threads. The gonk Book's first chapter helps, for the ledger a learner's work is kept in.
+- **Read first:** The first part of The ikigai Book, for resources, capabilities and dependencies. The gonk Book's first chapter helps, for the ledger a learner's work is kept in.
 - **Start at:** [The course model](../learn/course/model.html)
 
 The books are built, tested and published together, from one repository: <https://github.com/ikigai-rs/ikigai-tutorial>.

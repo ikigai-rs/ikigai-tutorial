@@ -64,7 +64,7 @@ The Web made each of those choices in one particular way, and froze it. ikigai t
 | **naming** | `http(s)` URLs | any `urn:` scheme — a file, a function, a ledger item, a capability, the catalog itself all have names in the same space |
 | **verbs** | HTTP methods such as `GET`, `POST`, `PUT`, and `DELETE` (much sits behind `POST`) | five — Source, Sink, Exists, Delete, Meta — over **every** resource, uniformly |
 | **representation** | content negotiation on a mostly-fixed set of types | **transreption**: registered converters provide a direct route or a two-step route through Turtle, so a new face is a converter, not a new endpoint |
-| **caching** | by URL, with time-to-live and validators | **golden threads**: the kernel tracks what each answer depended on and invalidates exactly those, so a write cuts precisely the derived answers it should and no others |
+| **caching** | by URL, with time-to-live and validators | **dependencies**: the kernel tracks what each answer depended on and invalidates exactly those, so a write cuts precisely the derived answers it should and no others |
 | **authority** | bolted on per application (cookies, sessions, OAuth) | **capabilities**: authority is a resource too, attenuated down every call, and the kernel's capability check is the only authorization |
 
 None of this makes the Web wrong. The Web's fixed vocabulary is why it scaled to the planet. The
@@ -96,7 +96,7 @@ representation is the natural one.
 ## How this book is organized, and what it assumes
 
 This is the fourth book in [the library](../library/index.html). It assumes you have met the core
-ideas — resources, the five verbs, transreption, golden threads, capabilities — in
+ideas — resources, the five verbs, transreption, dependencies and golden threads, capabilities — in
 [The ikigai Book](../index.html), and it names them as it builds on them rather than teaching them
 again. It is shorter than the others on purpose: it is a tour of the architecture for a reader who
 can already write against the kernel and now wants to see how the pieces fit, and why the pieces
@@ -122,5 +122,5 @@ The chapters, in order:
    out of it.
 3. **[The door](door/door.md)** — the one place where the spine meets a browser.
 4. **[The overlay chain](overlays/overlays.md)** — the governors that wrap a resource to make it resilient and bounded.
-5. **[The economics](economics/economics.md)** — golden threads and caching, and why they are the system's accounting.
+5. **[The economics](economics/economics.md)** — dependencies and caching, and why they are the system's accounting.
 6. **[Closing the loop](closing/closing.md)** — the human-in-the-loop action and the record it leaves.

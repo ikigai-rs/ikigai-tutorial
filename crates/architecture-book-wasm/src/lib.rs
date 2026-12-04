@@ -9,7 +9,7 @@
 //!
 //! - **The page's kernel** ([`page_kernel`]): [`ledger_host::kernel`], the work ledger over an
 //!   in-memory store, the worked resource this book reads two ways ("The capability spine",
-//!   "Golden threads and the cost of a read"). One per page, shared by every plain cell.
+//!   "Dependencies and the cost of a read"). One per page, shared by every plain cell.
 //! - **A resilience harness** (`data-harness='overlays'`, chain `harness:overlays`):
 //!   [`resilience_harness::Harness`], a kernel of its own, started on first use and kept for
 //!   the life of the page. Its cells, and the controls `js/stages.js` builds beside its

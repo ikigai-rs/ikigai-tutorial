@@ -112,7 +112,7 @@ capability you are holding — the same list an agent would be handed.
 
 <https://ikigai-rs.github.io/ikigai-web-demo/> runs the kernel as WebAssembly, in the
 page, with no server: the whole page is one resource that the in-browser kernel composed.
-The **Control** tab shows the scheduler, the cache and its golden threads updating live;
+The **Control** tab shows the scheduler, the cache and its threads updating live;
 the **Demo** tab is a set of runnable walkthroughs.
 
 It is also the only host that loads **modules** rather than linking everything in (as of

@@ -8,11 +8,11 @@ its own kernel, or a terminal, without a second renderer written against a secon
 data.
 
 The book teaches by building one small, real app: a **kernel inspector**. It shows a running
-kernel to the person running it: what its cache holds, which golden threads have been cut, how
+kernel to the person running it: what its cache holds, which threads have been cut, how
 its spaces are arranged, what its endpoints say about themselves, and its scheduler. If you have
 read The ikigai Book you have met every one of those as text. `source urn:kernel:cache` printed
 the cache in [Twenty minutes with the CLI](../front-door/cli.html), and the threads and their
-cuts were the subject of [Golden threads in practice](../getting-started/golden-threads.html).
+cuts were the subject of [Dependencies and golden threads](../getting-started/golden-threads.html).
 Here they become pages that update while you watch.
 
 This is the third book in [the library](../library/index.html), which lists every book with who
@@ -21,7 +21,7 @@ it is for and where to start.
 ## What you need
 
 - The ikigai Book's Getting started chapters, beginning with [Resolution](../getting-started/resolution.html),
-  or the same ideas from somewhere else: resources, spaces, capabilities and golden threads.
+  or the same ideas from somewhere else: resources, spaces, capabilities and dependencies.
   This book uses them and does not teach them again.
 - A browser, for the runnable cells in Part I. They talk to a kernel compiled to WebAssembly
   that holds the whole inspector, the same crates the rest of the book builds.

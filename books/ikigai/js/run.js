@@ -55,7 +55,7 @@
 // inside the expected `<pre>` closes the cell early and swallows the rest of the chapter
 // into it. Write `&#32;` on a line that should read as blank.
 //
-// One kernel per page, shared by every cell: the cache and the golden threads live in it,
+// One kernel per page, shared by every cell: the cache and its threads live in it,
 // and "cached the second time" is only demonstrable against state that persists. So
 // the order cells are run in matters, and that is the lesson, not a bug.
 //

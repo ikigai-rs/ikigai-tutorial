@@ -60,7 +60,7 @@ Only that spelling names a cell, and only the cells on the sheet have names:
 ```
 
 The strictness is the one tic-tac-toe had, for the same reason. The kernel caches an answer
-under the name it was asked by, and cuts a golden thread by name. If `a1` and `A1` both named
+under the name it was asked by, and cuts a thread by name. If `a1` and `A1` both named
 the top-left cell, a write to one would leave a cached answer under the other, still wrong,
 with nothing to cut it. So there is one spelling, and the rest are refused with a word on
 what to fix:
@@ -155,7 +155,7 @@ are one kernel with one cache, so the grid's answer is the cell's.
 ## A write cuts what was built on it
 
 The value of `C5` is cached, and it is empty. What happens when somebody types into `C5`?
-Nothing in the value endpoint names a golden thread, and nothing in the input endpoint cuts
+Nothing in the value endpoint declares a thread, and nothing in the input endpoint cuts
 one. Ask:
 
 <div class="ikigai-run" data-cmd='cache urn:iki:tutorial:sheet:cell:C5

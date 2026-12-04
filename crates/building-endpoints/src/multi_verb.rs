@@ -15,7 +15,8 @@ use ikigai_core::{
 
 use crate::{text_plain_utf8, TEXT_PLAIN_UTF8};
 
-/// The name `counter` is bound at — and the golden thread the kernel cuts on a write.
+/// The name `counter` is bound at — and the thread the kernel cuts on a write: the read's
+/// own name, a dependency the kernel records whether or not the endpoint declares it.
 pub const COUNTER: &str = "urn:iki:tutorial:counter";
 
 /// The scope a write to the counter requires.

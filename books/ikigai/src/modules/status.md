@@ -23,7 +23,7 @@ true the fix is a diff, not a discovery.
 `ikigai-module` 0.4.0's own first line still calls it **"the dynamically-loadable module
 format (Phase 1: in-process proof)"**. That line undersells the crate — it has grown a
 socket transport, at 0.2.0 capability enforcement across the boundary, and at 0.3.0 typed
-errors, golden threads and endpoint cards crossing the wire, since somebody wrote it —
+errors, an answer's threads and endpoint cards crossing the wire, since somebody wrote it —
 which is worth knowing as a habit: a crate's one-line self-description is the
 thing least likely to be updated when the crate changes.
 
@@ -36,7 +36,7 @@ What is actually there, at `ikigai-module` 0.4.0 (0.4.0 over 0.3.2 holds a modul
 | out-of-process transport | **built, Unix only** — `UdsTransport` + `serve`: the module runs in its own process behind a `0600` socket, and `serve` refuses peers belonging to another user |
 | module's declared capability | **enforced** since 0.2.0 — `ModuleFloor` on the mount, and an endpoint's own `requires` honored across the boundary (the crate's test `a_module_endpoints_declared_requirement_is_enforced_like_a_linked_ones`); since 0.3.0 the module's **cards** cross at `connect` (`ModuleCall::Cards`), so the host enforces against the module's own description and the manifold through a `ModuleSpace` lists the module's actions rather than one endpoint named `module` |
 | error type across the wire | **since 0.3.0** — `ModuleReply::ErrorTyped` and `ModuleCall::HostError`: a module-side denial arrives at the host as a `Denied`, a host resource's `NotFound` arrives in the module as a `NotFound`; before that the wire flattened both to a string |
-| golden threads across the wire | **since 0.3.0** — `ModuleReply::ResolvedThreaded` carries a result's declared threads; before that a module result through the loopback or wasm session was cached forever with nothing to cut it, and a `Sink` through the mount left it stale. Since 0.3.2 a callback that **failed** is a dependency on the wasm path too, by core's rule for a failed sub-request (`record_failure`): a `NotFound` or `Unresolved` hangs the module's answer from the missing name, any other failure makes it uncacheable; the native transports (in-process, loopback, Unix socket) already had that, through the host's own issuer |
+| threads across the wire | **since 0.3.0** — `ModuleReply::ResolvedThreaded` carries a result's declared threads; before that a module result through the loopback or wasm session was cached forever with nothing to cut it, and a `Sink` through the mount left it stale. Since 0.3.2 a callback that **failed** is a dependency on the wasm path too, by core's rule for a failed sub-request (`record_failure`): a `NotFound` or `Unresolved` hangs the module's answer from the missing name, any other failure makes it uncacheable; the native transports (in-process, loopback, Unix socket) already had that, through the host's own issuer |
 | embedded wasm runtime | **not built** — no `wasmtime` in its manifest; a host embedding one is Phase 2 |
 | isolation | **not there** — a process boundary is not a resource budget |
 | hosts that load modules | **one**, the browser demo (`ikigai-web-demo`, `WasmModuleSpace`, as of 2026-10-10) |
@@ -241,7 +241,7 @@ teaches them:
   grants only shrink, exclusions only accumulate.
 - **0.1.87 — the "why" tools.** `urn:kernel:explain`, a dry run of resolution ([Tracing a
   resolution](../beyond/tracing.md)); `urn:kernel:dependents`, what a cut would recompute
-  ([Golden threads in practice](../getting-started/golden-threads.md)); and
+  ([Dependencies and golden threads](../getting-started/golden-threads.md)); and
   `Description::unsatisfied_scopes`, the floor's own predicate ([Who is
   asking](../beyond/identity.md)).
 - **0.1.88 and 0.1.90 — vocabulary only.** Natural-language drafting terms move into `ik:`,
@@ -276,12 +276,12 @@ teaches them:
   (`canonical_match_iri`, `canonical_contract_iri`); every IRI this book prints was already
   canonical, so none moved. And a `Sink` or `Delete` the kernel dispatched cuts its target
   whether it returned success or an error; a request refused before it ran cuts nothing
-  ([Golden threads in practice](../getting-started/golden-threads.md)).
+  ([Dependencies and golden threads](../getting-started/golden-threads.md)).
 
 The stamp before this one, 0.1.78, covered the six releases after 0.1.72: the two
 cache-soundness holes closed and a depth budget (0.1.73), one thread for "the binding set
-changed" (0.1.74; both in [Golden threads in
-practice](../getting-started/golden-threads.md)), the first temporal corridor (0.1.75) and
+changed" (0.1.74; both in [Dependencies and golden
+threads](../getting-started/golden-threads.md)), the first temporal corridor (0.1.75) and
 `Limit` (0.1.76; both in [Scope and alias](../getting-started/scope-and-alias.md)), lossless
 by declaration ([Transreption](../building/transreption.md), 0.1.77), and the arrangement as
 a resource, `urn:kernel:topology` ([Tic-tac-toe, VII](../applied/tic-tac-toe-7.md), 0.1.78).

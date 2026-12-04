@@ -1,7 +1,7 @@
 # Why an endpoint describes itself
 
 In [What resolution buys you](payoff.md#4-described), you read `camel-case`'s
-description as a graph. [Golden threads in practice](golden-threads.md) explained how
+description as a graph. [Dependencies and golden threads](golden-threads.md) explained how
 cached answers stay valid. Now return to that description: it lets callers discover
 what an endpoint accepts and what it can do, without knowing the endpoint in advance.
 

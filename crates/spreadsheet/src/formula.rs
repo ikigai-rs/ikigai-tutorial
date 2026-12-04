@@ -46,7 +46,7 @@ impl CellRef {
 
     /// The cell spelled `text`, in the one spelling a name takes: capital letters, then a
     /// row with no leading zero (`A1`, `D6`, `AA10`). Anything else is `None`, `a1` and
-    /// `A01` included, so a cell has exactly one name and one golden thread.
+    /// `A01` included, so a cell has exactly one name and one thread.
     ///
     /// ```
     /// use spreadsheet::CellRef;
@@ -286,7 +286,7 @@ const MAX_FEED_NAME: usize = 32;
 
 /// A feed's name in its one spelling, if `text` is one: a lower-case letter, then lower-case
 /// letters and digits, at most 32 of them (`acme`, `fx2`). One spelling per feed, so one
-/// golden thread per feed.
+/// thread per feed.
 ///
 /// ```
 /// use spreadsheet::formula::feed_name;

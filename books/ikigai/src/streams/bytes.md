@@ -10,7 +10,7 @@ them. This first page needs only what the kernel already has, and its cells run 
 
 The buffered form of `ikigai-core`'s `Representation` holds a `repr_type`, whose `media_type` says
 what the bytes are (`text/csv`, `image/svg+xml`, `application/gzip`), and `bytes`, a `Vec<u8>`. It
-also carries an expiry and its golden threads, which is how the cache treats it, but those say how long the
+also carries an expiry and its dependency set, which is how the cache treats it, but those say how long the
 answer is good for, not what it is. The kernel does not look inside `bytes`. It caches them,
 passes them through a pipe, and hands them to the next endpoint. Whether they are UTF-8 matters
 only to whoever reads them.

@@ -298,7 +298,7 @@ and watch how convincing a wrong answer looks.
 - **Right when** — a test resolves it twice through **one** kernel, with a sleep in
   between, and the two answers are byte-identical. Remove `.cacheable()`, run again, and
   they differ. The test that proves the bug is the one that passes.
-- **Read again** — [Resolution](resolution.md) on golden threads, and
+- **Read again** — [Resolution](resolution.md) on dependencies and golden threads, and
   [Hello, resource](hello-resource.md) on what `.cacheable()` asserts.
 
 <details>

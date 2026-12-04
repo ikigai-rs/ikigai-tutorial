@@ -99,7 +99,8 @@ This is where ikigai and the original part company. In the series, the store att
 golden thread when it reads and cuts it when it writes, explicitly, in the store's own
 code. It is an honest design, and it has an honest failure: the series itself records an
 in-memory store that forgot to cut its thread on `DELETE`, so a cleared cell went on
-being served with its old mark from the cache. Here there is no line to forget.
+being served with its old mark from the cache. Here the thread is a dependency the kernel
+records and cuts, so there is no line to forget.
 
 ## The platonic cell
 

@@ -1,7 +1,7 @@
 [package]
 name = "spreadsheet"
 version = "0.1.0"
-description = "The code taught by the book's spreadsheet arc: cells as atoms, a formula as code that is a resource, and recalculation that is golden threads."
+description = "The code taught by the book's spreadsheet arc: cells as atoms, a formula as code that is a resource, and recalculation that is the kernel's dependencies."
 edition.workspace = true
 license.workspace = true
 authors.workspace = true

@@ -235,7 +235,7 @@ a shape within a shape: $a{urn:iki:fn:toUpper?in="composed within a composed sha
 ```
 
 That second marker explains the uppercase text at the end. The composed result depends
-on every resource read along the way. Their golden threads carry through to the result,
+on every resource read along the way. Their dependencies carry through to the result,
 so changing one dependency invalidates the cached composition too.
 
 ### Make a template and pass it data
@@ -290,7 +290,7 @@ which is not one token. [The file workspace](../getting-started/file-workspace.m
 replays each case. The pipe form stores the upstream value; with no pipe and no content on the
 line, a `sink` under `-c` reads stdin, waits at most two seconds for its first byte, and on
 silence sends no `content` at all rather than an empty one (it says so on stderr). A `sink` the
-kernel dispatched cuts the golden thread named after the target, whether it succeeded or
+kernel dispatched cuts the thread named after the target, whether it succeeded or
 (since core 0.1.95) failed, which is how a write invalidates every cached read that declared that
 thread, and cached `source` and `exists` answers for that name: since core 0.1.73 every cacheable
 `source` or `exists` answer hangs from the thread named after its own target, declared or not, as the [previous
