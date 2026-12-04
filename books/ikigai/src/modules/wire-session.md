@@ -18,7 +18,7 @@ So the session has two enums:
   **`HostCall`** — "resolve this for me and call me back."
 
 Since `ikigai-module` 0.3.0, the finished representation can also carry its declared
-golden threads. Errors keep their *type* in both directions: a denial is a denial on
+threads. Errors keep their *type* in both directions: a denial is a denial on
 the other side too.
 
 A `Cards` call at connect time fetches every binding's description so the host can list

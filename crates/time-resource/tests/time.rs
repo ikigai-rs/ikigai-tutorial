@@ -179,7 +179,7 @@ fn a_countdown_is_exactly_as_cacheable_as_now() {
     assert_eq!(source(&kernel, &until).unwrap(), "89");
     assert!(cached(&kernel, &until));
 
-    // The event moves: its golden thread goes, and the countdown with it, mid-minute.
+    // The event moves: its thread is cut, and the countdown with it, mid-minute.
     sink(&kernel, &event, "2026-09-29T14:37Z").unwrap();
     assert!(!cached(&kernel, &until));
     assert!(

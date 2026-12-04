@@ -88,7 +88,7 @@ the bottleneck, **subordinate** everything else to it, and make the constraint *
 enforceable**. The overlays are the governance half of that: a rate, a timeout, a concurrency cap
 is a constraint written down as a resource and enforced by the kernel, so "do not exceed this"
 stops being a hope in a code review and becomes a refusal at resolution. Non-conforming behavior
-simply fails to resolve. (The *throughput* half of the same idea — cache and golden thread as ways
+simply fails to resolve. (The *throughput* half of the same idea — cache and cut as ways
 to exploit the constraint — is the next chapter.)
 
 ## Drive the overlays yourself
@@ -196,8 +196,8 @@ harness was at before the press, so you can compare any two states the harness h
 
 **Every picture is drawn once.** A stage's picture is `urn:diagram:state`, a pure composition of
 two resources: the harness's topology and the governors' board. It is cacheable, and it hangs from
-what it read: the board hangs from the breaker's golden thread, `urn:throttle:governor:breaker`,
-which the breaker cuts on every change its board shows (a failure counted, a circuit tripped or
+what it read: the board hangs from the breaker's golden thread, `urn:throttle:governor:breaker`, a
+name the breaker declares and cuts on every change its board shows (a failure counted, a circuit tripped or
 closed). A cooldown running out cuts nothing; the board's answer is cached only until it would run
 out, on the harness clock. So a picture stays true until the state moves. After every step the
 page asks for it as your own lines would: a step that moved a governor cut its thread, so the

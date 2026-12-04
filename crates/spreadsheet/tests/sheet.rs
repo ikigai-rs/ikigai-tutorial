@@ -1,5 +1,5 @@
 //! The sheet, end to end, through a real kernel: the atoms, the compiled formulas, and
-//! recalculation as golden threads.
+//! recalculation as dependencies.
 
 use std::sync::Arc;
 

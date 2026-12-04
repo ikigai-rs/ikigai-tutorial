@@ -44,7 +44,7 @@ name, commas included.
 
 The endpoint is a composite over the platonic cell and nothing more. It sources each member
 through the kernel, as any caller would, and puts the marks side by side. It is
-`.cacheable()` and names no golden thread. Its dependencies are its sub-requests, and
+`.cacheable()` and declares no golden thread. Its dependencies are its sub-requests, and
 [Part I](tic-tac-toe-1.md) showed what the kernel does with those.
 
 As in Part I, one kernel serves every cell on this page and keeps its cache between runs,

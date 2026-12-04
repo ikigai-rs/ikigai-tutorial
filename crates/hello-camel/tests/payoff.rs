@@ -9,7 +9,7 @@
 //! cargo test -p hello-camel --test payoff -- --nocapture --test-threads 1
 //! ```
 //!
-//! Every test builds its own kernel. The cache and the golden threads live in the
+//! Every test builds its own kernel. The cache and its threads live in the
 //! `Kernel`, so two tests sharing one would see each other's state — and a test that
 //! wants to watch `title`'s read counter builds the kernel over a `TitleState` it keeps.
 

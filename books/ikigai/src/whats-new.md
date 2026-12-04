@@ -7,6 +7,10 @@ What has changed in The ikigai Book, most recent first: the date, what was added
 
 ## 2026-12
 
+- **2026-12-04**: The book now names two kinds of thread: a dependency, which the kernel records because a resolution examined a name, and a golden thread, which an application declares and cuts itself. The glossary defines both, with dependency set, cut and thread, and two chapters are renamed to match.
+
+  Pages: [Glossary](glossary.md), [Dependencies and golden threads](getting-started/golden-threads.md), [What resolution buys you](getting-started/payoff.md), [Resolution](getting-started/resolution.md), [Configuration](getting-started/configuration.md), [Spreadsheet, III: recalculation is dependencies](applied/spreadsheet-3.md)
+
 - **2026-12-02**: Scope and alias now teaches the three clock accessors, pinned_now, operational_now and now, when each answer is cacheable, and the time-bucketed rule, with a minute door cached until its minute ends. The time chapter's doors read their instant that way.
 
   Pages: [Scope and alias](getting-started/scope-and-alias.md), [Time is a resource](applied/time.md)
@@ -139,7 +143,7 @@ What has changed in The ikigai Book, most recent first: the date, what was added
 
 - **2026-11-07**: Spreadsheet I–III now explain where to run the examples, put resource names first in the model tables, and distinguish stale cache entries from removed ones. The formula-edit walkthrough and chapter references are clearer.
 
-  Pages: [Spreadsheet, I: cells are atoms](applied/spreadsheet-1.md), [Spreadsheet, II: a formula is code as a resource](applied/spreadsheet-2.md), [Spreadsheet, III: recalculation is golden threads](applied/spreadsheet-3.md)
+  Pages: [Spreadsheet, I: cells are atoms](applied/spreadsheet-1.md), [Spreadsheet, II: a formula is code as a resource](applied/spreadsheet-2.md), [Spreadsheet, III: recalculation is dependencies](applied/spreadsheet-3.md)
 
 - **2026-11-07**: Contribute a module aligns its dependency recipe with the tested crates and clarifies argument descriptions. The other books names the architecture prerequisite, and the browser appendix connects to your earlier host and separates its recorded-file examples.
 
@@ -247,7 +251,7 @@ What has changed in The ikigai Book, most recent first: the date, what was added
 
 - **2026-11-05**: The resolution walkthrough corrects its CLI trace verdict and explains why a cached composite produces only a parent trace span. The golden-thread and endpoint-description chapters clarify expiry and the kernel’s enforcement of declared authority, introduce terms before using them, and connect the examples across chapters.
 
-  Pages: [What resolution buys you](getting-started/payoff.md), [Golden threads in practice](getting-started/golden-threads.md), [Why an endpoint describes itself](getting-started/self-description.md)
+  Pages: [What resolution buys you](getting-started/payoff.md), [Dependencies and golden threads](getting-started/golden-threads.md), [Why an endpoint describes itself](getting-started/self-description.md)
 
 - **2026-11-05**: Binding clarifies Cargo dependency setup, and Scope and alias defines corridors and states the host's responsibility for matching a clock to its time binding. Configuration now explains its loader's validation limits and walks through shared, app-scoped, and default banners in a temporary config home, with the pinned CLI's full scheduler output.
 
@@ -381,7 +385,7 @@ What has changed in The ikigai Book, most recent first: the date, what was added
 
 - **2026-10-28**: Four pages now say what the streams releases changed. "The REPL grammar" says when a pipe hands the next stage a body instead of a value (ikigai-engine 0.2.2), and that a stored plan still pipes by value. "Golden threads in practice" and "Twenty minutes, nothing compiled" say what the cache bound counts now: a one-shot body is never stored, a spilled one counts its full length, and a hit shares its bytes. "The file workspace" ends with files as bodies (ikigai-fs 0.2.3): seekable reads, a validator for ETag and ranges, sinks that stream, and the 64 MiB write ceiling per root.
 
-  Pages: [The REPL grammar](front-door/grammar.md), [Golden threads in practice](getting-started/golden-threads.md), [Twenty minutes with the CLI](front-door/cli.md), [The file workspace](getting-started/file-workspace.md)
+  Pages: [The REPL grammar](front-door/grammar.md), [Dependencies and golden threads](getting-started/golden-threads.md), [Twenty minutes with the CLI](front-door/cli.md), [The file workspace](getting-started/file-workspace.md)
 
 - **2026-10-27**: The book now builds against ikigai-core 0.2, the streams release, and every module it links moved with it. In "Tic-tac-toe, V", a game over a store in another process now caches nothing in the host: each read asks the store again, so a mark another client writes there is on the next board, and the store contract is run against the store's own answers. Status names core 0.2.2 and ikigai-module 0.5.1 and says what 0.2.0 changed. A plain `trace` no longer prints `defaulted=`; "A space that changes while it runs" asks for it with `trace --defaults`. The `list` in "The REPL grammar" shows the toolbox's new `urn:toolbox:path:{rest}`, and the grounding in "A sentence becomes a draft" counts 252 vocabulary terms.
 
@@ -557,7 +561,7 @@ What has changed in The ikigai Book, most recent first: the date, what was added
 
 - **2026-10-10**: The REPL now has an `exists` command, a single quoted token on a `sink` line is unquoted, and a content-less sink under `-c` waits two seconds for stdin; The file workspace and the REPL grammar replay each case. Who is asking and the glossary explain that a principal now travels with the request as a capability scope, Tracing a resolution draws a refused request as a tree, and Golden threads in practice says a write that ran and failed still cuts.
 
-  Pages: [The file workspace](getting-started/file-workspace.md), [The REPL grammar](front-door/grammar.md), [Who is asking](beyond/identity.md), [Tracing a resolution](beyond/tracing.md), [Golden threads in practice](getting-started/golden-threads.md), [Glossary](glossary.md), [Where this actually stands](modules/status.md)
+  Pages: [The file workspace](getting-started/file-workspace.md), [The REPL grammar](front-door/grammar.md), [Who is asking](beyond/identity.md), [Tracing a resolution](beyond/tracing.md), [Dependencies and golden threads](getting-started/golden-threads.md), [Glossary](glossary.md), [Where this actually stands](modules/status.md)
 
 - **2026-10-10**: Where this actually stands is brought up to date: a new rundown of every kernel release since its last stamp, each pointing to the chapter that teaches it, plus what a failed module callback now does and the answer deadline the XSLT module enforces.
 
@@ -589,7 +593,7 @@ What has changed in The ikigai Book, most recent first: the date, what was added
 
 - **2026-10-09**: Tracing a resolution gains a dry run that shows where a request would go and whether it would be let in without sending it, and Golden threads in practice shows how to ask what a cut would recompute before making it. Who is asking now explains that a mount carries your narrowed capability to the peer and shows a test that checks a module's published grant list against its declarations; the REPL grammar describes the sandboxed Lisp, and Configuration gives the passkey flags that replaced an environment variable.
 
-  Pages: [Tracing a resolution](beyond/tracing.md), [Golden threads in practice](getting-started/golden-threads.md), [Who is asking](beyond/identity.md), [The REPL grammar](front-door/grammar.md), [The editor as a client](beyond/emacs.md), [Configuration](getting-started/configuration.md)
+  Pages: [Tracing a resolution](beyond/tracing.md), [Dependencies and golden threads](getting-started/golden-threads.md), [Who is asking](beyond/identity.md), [The REPL grammar](front-door/grammar.md), [The editor as a client](beyond/emacs.md), [Configuration](getting-started/configuration.md)
 
 - **2026-10-09**: A new page, The aliases, day to day, is the practical half of the Emacs client: setting it up, how a resource name becomes a function, finding the functions you have, calling them, where results land, how refusals show up, and when to refresh.
 
@@ -635,7 +639,7 @@ What has changed in The ikigai Book, most recent first: the date, what was added
 
 - **2026-09-29**: A spreadsheet, I to V are now part of the book: cells as atoms, a formula as code that is itself a resource, recalculation that is nothing but golden threads, cells that read the clock, and a feed that something outside the sheet writes.
 
-  Pages: [Spreadsheet, I: cells are atoms](applied/spreadsheet-1.md), [Spreadsheet, II: a formula is code as a resource](applied/spreadsheet-2.md), [Spreadsheet, III: recalculation is golden threads](applied/spreadsheet-3.md), [Spreadsheet, IV: cells that read the clock](applied/spreadsheet-4.md), [Spreadsheet, V: data that changes outside the sheet](applied/spreadsheet-5.md), [Time is a resource](applied/time.md), [Introduction](introduction.md)
+  Pages: [Spreadsheet, I: cells are atoms](applied/spreadsheet-1.md), [Spreadsheet, II: a formula is code as a resource](applied/spreadsheet-2.md), [Spreadsheet, III: recalculation is dependencies](applied/spreadsheet-3.md), [Spreadsheet, IV: cells that read the clock](applied/spreadsheet-4.md), [Spreadsheet, V: data that changes outside the sheet](applied/spreadsheet-5.md), [Time is a resource](applied/time.md), [Introduction](introduction.md)
 
 - **2026-09-29**: In Time is a resource the clock view is now a template bound at a name, with no view code at all, and its marker escapes what it splices, the default to reach for whenever a value is text somebody else chose.
 
@@ -671,7 +675,7 @@ What has changed in The ikigai Book, most recent first: the date, what was added
 
 - **2026-09-27**: Golden threads in practice now shows both cache holes closed: a cacheable read hangs from its own name with no help from the endpoint, and a fallback hangs from the name that was missing. Scope and alias gains an "As of" section where a corridor pins time, Transreption explains lossy transreptors and the `lossy=allow` consent, and Where this actually stands lists what each recent kernel release changed.
 
-  Pages: [Golden threads in practice](getting-started/golden-threads.md), [Scope and alias](getting-started/scope-and-alias.md), [Transreption](building/transreption.md), [Where this actually stands](modules/status.md)
+  Pages: [Dependencies and golden threads](getting-started/golden-threads.md), [Scope and alias](getting-started/scope-and-alias.md), [Transreption](building/transreption.md), [Where this actually stands](modules/status.md)
 
 - **2026-09-26**: Where this actually stands and The wire session now cover typed errors, golden threads and endpoint descriptions crossing the module boundary; Contribute a module adds the conformance test and the rules for taking a piped value, and the repositories page gains four new repositories.
 
@@ -683,7 +687,7 @@ What has changed in The ikigai Book, most recent first: the date, what was added
 
 - **2026-09-26**: A new chapter, Golden threads in practice, shows the whole mechanism (declare, derive, cut), the cache's default bound and eviction policy, and the two rules worth stating as rules. Transreption now says plainly that a transreptor's claim to be lossless is not checked.
 
-  Pages: [Golden threads in practice](getting-started/golden-threads.md), [Transreption](building/transreption.md), [Twenty minutes with the CLI](front-door/cli.md), [What resolution buys you](getting-started/payoff.md)
+  Pages: [Dependencies and golden threads](getting-started/golden-threads.md), [Transreption](building/transreption.md), [Twenty minutes with the CLI](front-door/cli.md), [What resolution buys you](getting-started/payoff.md)
 
 - **2026-09-26**: A new chapter, Tracing a resolution, makes the trace the subject: what each event records, and what a denial, an alias hop and a miss inside a confinement look like, including events for things that never ran.
 

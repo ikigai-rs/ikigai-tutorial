@@ -156,13 +156,13 @@ both fast and right:
   library can say: caching is a promise that something will notice when the file changes,
   and a library cannot know whether its host is watching.
 - gonk is watching. It watches every root (FSEvents on macOS, inotify on Linux) and, when a
-  file changes, **cuts the golden thread** the root's reads hang from. So for a watched root,
+  file changes, **cuts the golden thread** the root's reads declare. So for a watched root,
   and only for one, it declares the plain reads cacheable: a read of an unchanged file is a
   cache hit, and the first read after a change recomputes. That is what `(watched)` on the
   banner promised. A root whose watcher cannot start is named as unwatched there, and its reads
   are served live, never cached and unwatched.
 - The cache is **gonk's**, behind the socket. The `[uncacheable]` this client prints is about
-  its own cache: golden threads live in one kernel and do not cross a wire, so an answer that
+  its own cache: threads live in one kernel and do not cross a wire, so an answer that
   left gonk cacheable would arrive with nothing that could ever cut it, and a long-lived client
   (an agent's `ikigai mcp`, say) would go on serving the old file. So gonk sends every answer
   across the socket and the QUIC door uncacheable, and keeps the cache entry, and the thread it

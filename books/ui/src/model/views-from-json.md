@@ -157,7 +157,7 @@ Every part of it is cached, so asking again computes nothing:
 
 ## A write is a cut, here too
 
-The JSON document is an atom, so writing it cuts its golden thread, and everything made from it
+The JSON document is an atom, so writing it cuts its thread, and everything made from it
 is recomputed on the next read: the records, each row, the view. Replace it with a one-record
 document:
 

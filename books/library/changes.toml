@@ -5,6 +5,12 @@
 # The same format as every book's (see books/ui/changes.toml for the fields).
 
 [[change]]
+date = "2026-12-04"
+summary = "The book descriptions name dependencies, The ikigai Book's term for what the kernel records about an answer, where they named golden threads."
+pages = ["index.md"]
+maintenance = true
+
+[[change]]
 date = "2026-11-27"
 summary = "The library lists a sixth book, The ikigai-learn Book: teaching with ikigai's open source pieces, courses and credentials as resources, with what is built and what is planned said plainly."
 pages = ["index.md"]

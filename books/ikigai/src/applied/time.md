@@ -2,11 +2,11 @@
 
 [Short names in a space](prefixes.md) changed a prefix table by writing its declaration.
 The tic-tac-toe game changes the same way: a `Sink` plays a mark, the kernel cuts the stored
-cell's golden thread, and whatever was computed from that cell is computed again the next
+cell's thread, and whatever was computed from that cell is computed again the next
 time somebody asks. Nothing in either example changes on its own.
 
 Time does. The answer to "what time is it?" goes out of date with nobody writing anything,
-so a golden thread cannot say when to let it go. The kernel has a second way to let an
+so no cut can say when to let it go. The kernel has a second way to let an
 answer go, and this chapter is about it: **expiry**. A representation can say *keep me
 until this instant*, and the kernel serves it from its cache until then and not a
 millisecond longer.
@@ -174,7 +174,7 @@ used to be cached for good, and it is cached for a minute from then on, with not
 code or its types to show for it. That is a performance change, even when it is not a
 correctness one, and the only way to see it is to measure the read.
 
-The event's golden thread still works as it always did. Move the event, and the countdown
+The event's thread, a dependency, still works as it always did. Move the event, and the countdown
 goes at once, in the middle of the minute, while `now` stays cached. The fixed instant below
 is thirty minutes ahead of the test clock. On the page, replace it with a future UTC instant
 of your own; a past instant gives a negative countdown:

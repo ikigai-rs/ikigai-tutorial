@@ -1,6 +1,6 @@
 # Presence and the audit axis
 
-In [Golden threads and the cost of a read](../economics/economics.md), you watched a write
+In [Dependencies and the cost of a read](../economics/economics.md), you watched a write
 invalidate a cached answer. Two patterns complete the account of that action: **presence** puts
 a person in the loop when the action needs confirmation, and **provenance** records who did what
 and when. Both are drawn here as pictures, because a real passkey ceremony and a real on-disk

@@ -132,7 +132,7 @@ the views are the code Parts I–V wrote, and they read `input:{ref}` as they al
 corridor, that name means "then". At eleven there was nothing to read, and an empty cell's value is
 empty.
 
-The answer is cached, and it hangs from the input's golden thread, as every value does. For an
+The answer is cached, and it hangs from the input's thread, a dependency, as every value does. For an
 instant in the past that is more than it needs: a write today cannot change what a cell held last
 Tuesday, but it cuts the thread, and the value as of Tuesday is computed again, the same. It is
 never less than it needs, which is the direction that matters.
@@ -211,7 +211,7 @@ source urn:iki:tutorial:sheet:input:A2'>
 </div>
 
 Still 500, and `A2` is still 10. But look at the verdict: the shared `B2` was *computed*, not
-cached, although nothing on the shared sheet changed. Alice's write cut it. A golden thread is a
+cached, although nothing on the shared sheet changed. Alice's write cut it. A thread is a
 name, `input:A2`, and a write in her corridor cuts that name's thread for everybody: for her
 values, which needed it, and for the shared sheet's, which did not. The shared value is computed
 again and comes out the same, so nothing is ever wrong. It is only work, and the next section

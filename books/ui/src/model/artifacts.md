@@ -16,7 +16,7 @@ open that address to use the inspector. A directory can contain just the files y
 override; the others stay compiled in.
 
 The chapter will also cover what a directory may not do (change the door's CSP or headers),
-and hot reload: a write to an artifact through the kernel cuts its golden thread, so the next
+and hot reload: a write to an artifact through the kernel cuts its thread, so the next
 read of a page over it recomputes that page. It waits on a file watcher for changes made
 outside the kernel; today the directory is read on every request instead, which is correct
 and not cached.

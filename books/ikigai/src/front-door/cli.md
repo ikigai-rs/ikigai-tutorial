@@ -157,8 +157,9 @@ file nor adds an answer to the cache.
 
 ## 6. Cut a thread
 
-Still in the REPL. A **golden thread** records a dependency that the kernel can invalidate.
-The cached file contents depend on the thread named `urn:file:notes.txt`. "Cutting" that
+Still in the REPL. A **thread** is a name a cached answer depends on, and the kernel can
+cut it. The cached file contents depend on the thread named `urn:file:notes.txt`, a
+**dependency** the kernel recorded when it read the file. "Cutting" that
 thread tells the kernel that answers depending on it are out of date. Use `sink` to send
 the thread's name to the kernel's cut endpoint:
 
@@ -201,7 +202,7 @@ no changing external dependency. Even so, the kernel automatically gives every c
 invalidates all cached reads through that name, including ones with different arguments.
 You can cut a name even if nothing currently depends on it.
 
-[Golden threads in practice](../getting-started/golden-threads.md#two-holes-closed)
+[Dependencies and golden threads](../getting-started/golden-threads.md#two-holes-closed)
 explains this rule's history. To see the entries the cuts left behind, read the cache:
 
 <!-- transcript: continues -->
@@ -223,8 +224,8 @@ cache
 The first two lines show the cache's limits: 4096 entries and 64 MiB by default. The
 default policy removes the least recently used entry when either limit is exceeded.
 `policy` names that policy and its limits; `evictions` counts entries removed by the policy.
-[Golden threads in
-practice](../getting-started/golden-threads.md) shows how a host configures the cache,
+[Dependencies and golden
+threads](../getting-started/golden-threads.md) shows how a host configures the cache,
 and what the size counts now that an answer can be a stream (core 0.2.0: a one-shot body
 is never stored, a spilled one counts its full length, a hit shares its bytes).
 Each row lists an entry's resource name, state, format, size, dependency count, and
@@ -248,7 +249,7 @@ a second (CLI 0.2 and later). Read the cache just as a minute turns and the row 
 
 ## 7. Which threads have been cut
 
-<!-- urn-gate: illustration urn:iki:space:dynamic:names — a golden thread's name in a `urn:kernel:threads` readout, not a resource: in 0.2.6 nothing resolves it (its `:status` child does). -->
+<!-- urn-gate: illustration urn:iki:space:dynamic:names — a thread's name (a live space's own, a dependency) in a `urn:kernel:threads` readout, not a resource: in 0.2.6 nothing resolves it (its `:status` child does). -->
 
 The relevant rows from this session are shown below. Other file threads may appear,
 including temporary files the CLI used while writing. `…` marks omitted rows.
@@ -301,7 +302,7 @@ its permissions, and the connection used. Here, `embedded` means the kernel runs
 CLI's own process.
 
 The result was `computed` because [Cut a thread](#6-cut-a-thread) invalidated the cached
-answer. `main` is the execution thread, not a golden thread. `0ms` is the duration displayed in whole
+answer. `main` is the execution thread, not a thread the cache depends on. `0ms` is the duration displayed in whole
 milliseconds, and `3b` is the size of `A B` in bytes. When an endpoint requests other
 resources, the trace shows those requests underneath it.
 

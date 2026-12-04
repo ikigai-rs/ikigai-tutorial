@@ -7,7 +7,7 @@ and the app into Python and TypeScript, in two different ways.
 **The atom in another language.** Only the stored cell holds a game. Part IV turned it
 into a seam, the store contract, which any space in any language can fill. Here a Python
 process and a TypeScript process each fill it. Everything above the atom stays in a Rust
-kernel: the platonic cell, the lines, the rules, the cache and the golden threads. The
+kernel: the platonic cell, the lines, the rules, the cache and the dependencies. The
 commands you ran in the earlier parts play the same game over marks in a Python dictionary.
 Their cache verdicts differ: a successful remote read is uncacheable in the host, because
 invalidations do not cross the wire.
@@ -504,7 +504,7 @@ Three limits, each of which the model predicts.
 ### A write the host does not see
 
 Writes through the host keep its cached answers correct. When its kernel issues a
-`Sink` or `Delete` to `stored:{x}:{y}`, it cuts that name's golden thread, and every cached
+`Sink` or `Delete` to `stored:{x}:{y}`, it cuts that name's thread, and every cached
 answer that read the square is recomputed on the next request. A write that goes to the
 store *directly*, from some other client of the Python process, is not seen:
 
@@ -544,7 +544,7 @@ $ ikigai --plain --override urn:iki:tutorial:ttt:stored:=/tmp/ttt6demo/py.sock -
 error: not found: nothing has been played at 2,2
 ```
 
-The general fix would be a golden thread over the wire: a way for a peer to tell the host
+The general fix would be a cut over the wire: a way for a peer to tell the host
 that a name it serves has changed. There is none today, so a peer that can be written
 behind the host's back is a correctness hazard, and the contract says so.
 
@@ -566,7 +566,7 @@ computed the answer itself, would make a request the host resolves as a new top-
 request from outside. The host would answer each cell correctly and learn nothing about
 what the Python answer depended on. The Python `winner` would then be a *traccessor*:
 something that accesses resources from across a boundary, in a fresh request, where
-dependency tracking cannot follow. Its answer could not hang from any golden thread, so it
+dependency tracking cannot follow. Its answer could carry no dependency on what it read, so it
 could never be cached safely or cut when a move changed it.
 
 So the peers hold state, and the kernel composes. The apps follow the same rule from the

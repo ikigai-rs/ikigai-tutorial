@@ -59,7 +59,7 @@ it binds the function library and files, but not `urn:json:query` or SPARQL. The
 is therefore prepared once in the REPL. Changing `week.geojson` later requires rerunning
 this command; its query dependencies do not cross into the server. The live composite
 below starts at `notable.json`, its row template, and the note files, all read by the
-server itself. Editing any of those sources reaches its page through golden threads.
+server itself. Editing any of those sources reaches its page through the dependencies the kernel records.
 
 Write one note, and the fallback for an earthquake with no note yet:
 
@@ -198,7 +198,7 @@ $ for attempt in $(seq 1 50); do curl -fsS http://127.0.0.1:51234/quakes > quake
 <ul><li>M7.5 2024 Noto Peninsula, Japan Earthquake: The shelves shook &amp; the lights went out.</li>
 ```
 
-The server's file watcher cuts the note's golden thread. The rows and the page that read
+The server's file watcher cuts the note's thread. The rows and the page that read
 it become stale; the next HTTP read recomputes them. `notable.json` has not changed, so its
 cached read can still be used. There is no refresh script, restart, or copy of a filled
 page to replace. Editing `notable.json`, `row.html`, or `page.html` follows the same

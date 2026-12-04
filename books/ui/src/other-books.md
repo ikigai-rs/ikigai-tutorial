@@ -1,7 +1,7 @@
 # The other books
 
 This book builds on [The ikigai Book](../index.html), which teaches resources, spaces,
-capabilities and golden threads from the first endpoint up.
+capabilities and dependencies from the first endpoint up.
 [The gonk Book](../gonk/index.html) teaches the work ledger and review host built from the same
 pieces. [The ikigai Architecture](../architecture/index.html) shows how those pieces fit.
 [Running ikigai](../operations/index.html) is the operator's book: the `ikigai` binary, and what it

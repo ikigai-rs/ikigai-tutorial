@@ -4,7 +4,7 @@
 //! a person typed into each cell. Everything else is a question about that, asked by name:
 //! what the formula in a cell compiles to, which cells it reads, what its value is. The
 //! kernel caches every answer and cuts it when what it was computed from changes, so a
-//! recalculation engine is never written: the golden threads are the dependency graph.
+//! recalculation engine is never written: the dependencies the kernel records are the dependency graph.
 //!
 //! The resources, designed as names before code:
 //!
@@ -863,7 +863,7 @@ async fn read_time(inv: &Invocation<'_>, name: &str) -> Result<Value> {
 /// `FEED(name)`: the latest value written to the feed, read through the kernel.
 ///
 /// A feed nothing has written to is `#N/A`. That fallback is safe to cache: the value that
-/// caught the `NotFound` hangs from the feed's golden thread, so the first write to the feed
+/// caught the `NotFound` hangs from the feed's thread (a miss is a dependency), so the first write to the feed
 /// cuts it. It catches the ATOM's own `NotFound`, which says exactly what is missing; before
 /// core 0.1.82 that was also the only safe choice, since a composite's `NotFound` hung the
 /// fallback from a thread nobody cuts.

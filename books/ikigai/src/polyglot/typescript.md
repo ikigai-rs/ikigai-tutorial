@@ -305,5 +305,5 @@ from TypeScript, under a Rust host that keeps everything else.
 The same limit as the [Python track](python.md), and it is a property of the wire, not of
 the language: a served peer has no back-channel into the kernel invoking it, so a
 TypeScript endpoint cannot `source` another resource mid-invocation and cannot inherit a
-golden thread. It is a leaf. Composition — pipes, maps, `compose` — happens in the host
+dependency. It is a leaf. Composition — pipes, maps, `compose` — happens in the host
 above it, as the pipe above showed.

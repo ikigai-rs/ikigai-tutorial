@@ -9,7 +9,7 @@ It changes when *they* change it, and the sheet is not told.
 This part gives the sheet a **feed**: a name that something outside the sheet writes, and a
 formula function, `FEED(name)`, that reads it. The claim is the one Part III made about
 recalculation, pushed one step further. The sheet needs no machinery for outside data either.
-A write to a feed is a `Sink` on a name, the kernel cuts that name's golden thread, and exactly
+A write to a feed is a `Sink` on a name, the kernel cuts that name's thread, and exactly
 the values that read the feed are computed again the next time somebody looks. What is new is
 the last four words. The page did not make the write, so the page does not know to look.
 
@@ -27,7 +27,7 @@ the last four words. The page did not make the write, so the page does not know 
 ```
 
 A feed's name is a lower-case letter, then lower-case letters and digits: `acme`, `fx2`. As
-with a cell, one spelling per feed, so one golden thread per feed. In a formula the name may
+with a cell, one spelling per feed, so one thread per feed. In a formula the name may
 be written any case, `FEED(Acme)`, and compiles to the one spelling, `(feed acme)`.
 
 ## The feed: an atom somebody else writes
@@ -264,8 +264,8 @@ worth saying exactly what they are, and which of them the kernel already provide
 **From the kernel: somebody to tell.** A cut moves a counter on, and by default tells nobody;
 that laziness is what makes an edit cost nothing until somebody reads (Part III). Push needs a host
 to be able to say "tell me when this thread is cut", for an exact name or for a prefix like
-`urn:iki:tutorial:sheet:feed:`, and to be told, with the thread's name, when it is. This is
-NetKernel's golden-thread listener, and since core 0.1.82 the kernel has one, `Kernel::listen`,
+`urn:iki:tutorial:sheet:feed:`, and to be told, with the thread's name, when it is. This is a cut
+listener (NetKernel's golden-thread listener), and since core 0.1.82 the kernel has one, `Kernel::listen`,
 built to the constraints a kernel with no runtime puts on it. It cannot call anyone back on a task
 of its own, and a cut runs inside the write that caused it, so it calls nobody: it appends the cut to
 a queue the host drains when it chooses, and issues no request from inside a cut. Listening is an
@@ -277,7 +277,7 @@ learns that it missed something rather than acting on half a history.
 changed, but the listener says that too: each cut comes with the cached answers it invalidated, the
 grid among them when the grid read the feed. So a host that hears a cut can push the views it has
 handed out that are on that list, or read them again straight away, so the recomputation is done
-before the reader asks: a recalculating golden thread, which NetKernel also had. The host half is
+before the reader asks: a recalculating cut listener, which NetKernel also had. The host half is
 [Part VII](spreadsheet-7.md): there the page registers a listener with its kernel and drains it.
 
 **From the page: a channel.** In this book the host is the page, so being told is a function

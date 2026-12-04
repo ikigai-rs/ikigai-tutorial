@@ -28,16 +28,37 @@ it when a request asks for a type the resource does not produce itself. A resour
 not have a format; it has whatever the kernel can reach. You write one in
 [Transreption](building/transreption.md).
 
-**Golden thread.** The dependency a cached answer hangs from — declared by the endpoint
-(`.depends_on(..)`), conventionally named after the resource whose state it tracks. A
-resolution derived from other resolutions inherits their threads; a write to a resource
-cuts the thread named after it, and every cached entry whose threads include that one —
-directly or transitively — stops being valid at that instant. Since core 0.1.73 every cacheable
-entry also hangs from the thread named after its own target. Even a cached answer from a
-pure function that declares no dependencies is invalidated when its target's thread is cut.
-Precise invalidation, not timeouts. You cut one in [What resolution buys
-you](getting-started/payoff.md) and again, on a file, in
-[Configuration](getting-started/configuration.md).
+**Dependency.** What the kernel records about an answer because resolving it examined a
+name: the thread named after the request's own target (every cacheable `Source` and
+`Exists` answer since core 0.1.73), the names its sub-requests read, the names a miss looked
+for, a live space's own thread (cut when the space is swapped), and `urn:kernel:bindings` for
+the faces derived from the binding set. No endpoint declares one. A write cuts its target's
+own thread automatically: a dependency the kernel cuts when a write goes through that name.
+That is why a composite that never named anything recomputes after a write to what it read,
+which you watch in [What resolution buys you](getting-started/payoff.md).
+
+**Golden thread.** A name the application or host chooses for state the kernel cannot see
+by resolving it: a table, a key region, "all surnames beginning with R". It names a set of
+possible facts, including ones that do not exist yet. An answer attaches to one by
+*declaring* it (`.depends_on(..)`), and only an explicit request cuts it (`Kernel::cut`, the
+REPL's `sink urn:kernel:cut`). You cut one by hand in [Dependencies and golden
+threads](getting-started/golden-threads.md), and a host cuts one per configuration file,
+including a file not written yet, in [Configuration](getting-started/configuration.md).
+
+**Dependency set.** What a cached answer carries: its dependencies and its golden threads
+together, with those of every answer it was composed from. A cut of any name in it makes the
+answer stale, directly or through composition. Precise invalidation, not timeouts.
+`urn:kernel:dependents` lists the live entries whose set holds a given name.
+
+**Cut.** The one operation on both kinds: it moves the named thread's generation on, so
+every entry whose dependency set holds that name is thrown away at its next lookup. The
+kernel cuts a write's target itself; every other cut is an explicit request.
+
+**Thread.** The mechanism the two kinds share, the `Thread` type in `ikigai-core`: a name
+with a generation. Said alone, it means the mechanism, not either kind;
+`urn:kernel:threads` lists every thread that has been cut. The same five terms, for the whole
+ecosystem, are in `ikigai-core`'s
+[glossary](https://github.com/ikigai-rs/ikigai-core/blob/main/docs/glossary.md).
 
 **Capability.** The authority a resolution runs under, carried with the invocation and
 narrowed — never widened — as it passes down a call chain. What an endpoint *declares*
@@ -65,7 +86,7 @@ cache key. [Scope and alias](getting-started/scope-and-alias.md).
 
 **Alias.** A logical name that resolves to a different backing resource without the
 caller knowing — a table of exact and prefix rules, installed on the kernel. The rewrite
-is *reported*, so the two names are one resource: one cache entry, one golden thread,
+is *reported*, so the two names are one resource: one cache entry, one thread,
 the floor checked against the backing name, the catalog listing the backing name once,
 cycles refused. Not the *alias mount* of Part III, which rewrites on the way out to
 another kernel and reports nothing. [Scope and alias](getting-started/scope-and-alias.md).

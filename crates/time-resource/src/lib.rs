@@ -1,7 +1,7 @@
 //! The code taught by the book's chapter **Time is a resource**.
 //!
 //! Until this chapter every answer in the book changed only when something wrote: a `Sink`
-//! cut a golden thread and whatever hung from it was computed again. Time changes with
+//! cut a thread and whatever hung from it was computed again. Time changes with
 //! nobody writing, so the kernel needs a second way to let an answer go, and it has one:
 //! **expiry**. A representation can say *cache me until this instant*, and the kernel, which
 //! has a clock only if its host gave it one, lets the answer go at that instant.
@@ -417,7 +417,7 @@ pub struct EventStore {
 // ANCHOR_END: store
 
 /// An event's name: a lower-case letter, then lower-case letters, digits and `-`. One
-/// spelling per event, so one golden thread per event.
+/// spelling per event, so one thread per event.
 fn event_binding(inv: &Invocation<'_>) -> Result<String> {
     let name = inv
         .bindings
@@ -548,7 +548,7 @@ fn minutes_ahead(text: &str) -> Result<i64> {
 /// `now`. It declares itself `.cacheable()`, with no deadline, and says nothing else about
 /// time. The kernel does the rest: a result is never fresher than its least fresh
 /// dependency, so this one is cached until `now`'s deadline, the next minute, and cut
-/// early by the event's golden thread when the event is moved.
+/// early by the event's thread, a dependency, when the event is moved.
 pub fn until() -> AsyncFnEndpoint {
     AsyncFnEndpoint::new("time-until", |inv: &Invocation<'_>| -> InvokeFuture<'_> {
         Box::pin(async move {

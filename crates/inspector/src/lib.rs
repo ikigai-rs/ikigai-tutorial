@@ -32,7 +32,7 @@
 //!
 //! `{view}` is `cache`, `threads`, `topology` or `catalog`, or a detail: `entry:{id}` (one cache
 //! entry and the threads it hangs from, `{id}` the hex of its `urn:ikigai:cache:entry:{id}`) and
-//! `thread:{name}` (one golden thread and the entries hanging from it).
+//! `thread:{name}` (one thread and the entries hanging from it).
 //!
 //! ⚠ **A detail page's name reaches its fragment percent-encoded.** `page:entry:8a03…` composes
 //! `fragment:entry%3A8a03…`, because compose encodes a template argument spliced into an IRI as
@@ -192,7 +192,8 @@ pub fn artifact(iri: &str) -> Option<&'static Artifact> {
 /// The same rule as ikigai-ui's own artifacts, written again here because ikigai-ui keeps its
 /// artifact endpoint private: the fallback is taken ONLY on the directory atom's own `NotFound`
 /// (or `Unresolved`, when no directory is bound), never on a denial or any other failure, so the
-/// answer hangs from that atom's golden thread and is cut when the file appears or changes.
+/// answer hangs from that atom's thread (a miss is a dependency) and is cut when the file
+/// appears or changes.
 fn artifact_endpoint(a: &'static Artifact) -> AsyncFnEndpoint {
     AsyncFnEndpoint::new(a.id, move |inv: &Invocation<'_>| -> InvokeFuture<'_> {
         Box::pin(async move {
@@ -235,7 +236,7 @@ pub enum View {
     List(&'static str),
     /// `entry:{id}`: one cache entry, and the threads it hangs from.
     Entry(String),
-    /// `thread:{name}`: one golden thread, and the entries hanging from it.
+    /// `thread:{name}`: one thread, and the entries hanging from it.
     Thread(String),
 }
 

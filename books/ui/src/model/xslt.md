@@ -18,11 +18,11 @@ sources](views-from-csv.md).
 
 This chapter builds the threads view, then reads the other kernel views. Run the cells in
 order: this page has a fresh kernel, so the first two cells read the card and write the note
-again to cut its golden thread.
+again to cut its thread.
 
 ## The input: a readout, as a graph
 
-Golden threads were introduced in [Golden threads in practice](../../getting-started/golden-threads.html):
+Threads were introduced in [Dependencies and golden threads](../../getting-started/golden-threads.html):
 a cached answer hangs from the threads of what it read, and a write cuts a thread. The kernel
 lists the threads that have been cut at `urn:kernel:threads`. So that there is one to see, read
 the card and write the note:

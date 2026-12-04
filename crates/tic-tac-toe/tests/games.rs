@@ -174,7 +174,7 @@ fn every_game_computes_its_own_checkset() -> Result<()> {
 // ANCHOR_END: partitions
 
 // ANCHOR: cut
-/// A golden thread is a NAME, not a name in a game. A move in A cuts `stored:0:0`, and every
+/// A thread is a NAME, not a name in a game. A move in A cuts `stored:0:0`, and every
 /// entry that hangs from that thread goes, in every game: B's corner cell is recomputed,
 /// although nothing in B changed. Sound — a cut can only over-invalidate — and a cost.
 #[test]

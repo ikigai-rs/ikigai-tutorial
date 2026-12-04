@@ -92,9 +92,10 @@ of its own:
 {{#include ../../../../crates/building-endpoints/src/config.rs:layers}}
 ```
 
-The last four lines of that test are the golden thread from [What resolution buys
-you](payoff.md), meeting a file. The endpoint declared `.depends_on(<path>)` for each
-candidate file, so the cached banner is valid until one of those threads is cut. Nothing
+The last four lines of that test are a **golden thread**: the cut from [What resolution buys
+you](payoff.md), on a name the endpoint chose rather than one the kernel recorded. The
+endpoint declared `.depends_on(<path>)` for each candidate file, including the override that
+does not exist yet, so the cached banner is valid until one of those threads is cut. Nothing
 in this host watches the directory — a real one would — so the test cuts it by hand, and
 the next read sees the override.
 

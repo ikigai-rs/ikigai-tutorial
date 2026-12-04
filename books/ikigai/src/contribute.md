@@ -118,7 +118,7 @@ it as a range you read in both directions. The worked crate uses `"0.11.0"`, whi
 means `>=0.11.0, <0.12.0` under Cargo's 0.x rules. A new minor release needs an explicit
 dependency update.
 
-Version 0.9 added `RECOMPUTE`: cut a never-expiring cached answer's golden threads
+Version 0.9 added `RECOMPUTE`: cut every thread a never-expiring cached answer hangs from
 and recompute it repeatedly, checking that its bytes agree. A cache hit alone cannot prove that the
 computation is repeatable. Version 0.10 added `FAILURES`, which compares observed
 failures with the action's declared classes. In 0.10 it is opt-in with

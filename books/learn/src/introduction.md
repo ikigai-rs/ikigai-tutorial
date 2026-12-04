@@ -15,7 +15,7 @@ do that, and only those, as their own repositories publish them:
   a kernel can query.
 
 It does not teach resources. What a resource is, how a kernel resolves one, what a capability or a
-golden thread is: [The ikigai Book](../index.html) teaches all of that from the first endpoint
+dependency is: [The ikigai Book](../index.html) teaches all of that from the first endpoint
 up, and this book links there rather than saying it twice.
 
 ## What is built today, and what is planned

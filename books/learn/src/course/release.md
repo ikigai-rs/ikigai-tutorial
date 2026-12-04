@@ -57,9 +57,9 @@ view reads them.
 A view answers the enrollment's learner, and anyone else only while a release naming them shares
 that view and has not expired. The decision is made on every call, from the release itself, read
 through the kernel: a session caches who you are, never what you may read. A view that is cached
-hangs from the release's golden thread and expires with it, so the Delete that revokes a release
-denies the very next read. (The ikigai Book's [Golden threads in
-practice](../../getting-started/golden-threads.html) teaches them.)
+hangs from the release's thread, a dependency the kernel records, and expires with it, so the Delete
+that revokes a release denies the very next read. (The ikigai Book's [Dependencies and golden
+threads](../../getting-started/golden-threads.html) teaches them.)
 
 ### Narrow, never widen
 

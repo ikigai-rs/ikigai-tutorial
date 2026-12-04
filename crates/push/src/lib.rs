@@ -2,7 +2,7 @@
 //!
 //! Part V's page found out about a write it did not make by asking again. This crate is what a
 //! host needs to be *told* instead, and it is small, because the kernel already does the hard
-//! part: since ikigai-core 0.1.82, [`Kernel::listen`] queues every cut of a golden thread a
+//! part: since ikigai-core 0.1.82, [`Kernel::listen`] queues every cut of a thread a
 //! listener asked about, with the cached answers the cut invalidated. What is left for the
 //! host is three things, designed as names before code:
 //!
@@ -13,7 +13,7 @@
 //!   registration without it too. The state is the kernel's queue; this crate holds only the
 //!   registration, by name.
 //! * `urn:iki:tutorial:push:carries?target=…` — what a read of `target` **carries**: its
-//!   golden threads, and when it expires. A question about another read, answered by making
+//!   threads, and when it expires. A question about another read, answered by making
 //!   the read. It is what the host consults to decide which views a cut makes stale.
 //! * [`Drawn`] — the host's memory of the views it has handed out: for each, the threads its
 //!   answer carried and its deadline. Not a resource: it is the host's own state, one per
@@ -38,7 +38,7 @@ use ikigai_core::{
 /// `Delete` to stop.
 pub const LISTENER: &str = "urn:iki:tutorial:push:listener:{name}";
 
-/// What a read of `target` carries: its golden threads and its deadline.
+/// What a read of `target` carries: its dependency set and its deadline.
 pub const CARRIES: &str = "urn:iki:tutorial:push:carries";
 // ANCHOR_END: names
 

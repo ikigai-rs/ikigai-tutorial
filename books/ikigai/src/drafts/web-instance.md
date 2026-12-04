@@ -40,7 +40,7 @@ alias table gives, a bound on hops, for the same reason.
 **Web caching tracks no dependencies.** It has two models of validity, a fixed lifetime
 (`max-age`) and a check at every observation (an ETag round trip that never serves stale
 data and never saves the trip), and neither knows *what an answer was derived from*.
-Dependency-driven invalidation — a golden thread cut by the write that changed the thing
+Dependency-driven invalidation — a dependency cut by the write that changed the thing
 — is what distinguishes the model's cache from both. It is the one row of the table where
 ikigai does not merely instantiate the Web's idea but does something the Web cannot, and
 it is the row [What resolution buys you](../getting-started/payoff.md) spends a chapter on.

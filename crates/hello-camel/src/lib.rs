@@ -7,7 +7,7 @@
 //!
 //! Three endpoints live here. `camel-case` is the book's hello-world. `title` and
 //! `camel-title` exist for "What resolution buys you": a mutable resource and a composite
-//! derived from it, which is the smallest pair that can show a cache hit, a golden thread
+//! derived from it, which is the smallest pair that can show a cache hit, a dependency
 //! being cut, a traced sub-resolution and a catalog with more than one entry in it. The
 //! demonstrations themselves are `tests/payoff.rs`.
 //!
@@ -172,7 +172,7 @@ pub fn title(state: Arc<TitleState>) -> FnEndpoint {
 /// This endpoint takes no arguments. It *resolves* `urn:iki:tutorial:title` through the
 /// kernel — `inv.source(..)` — and camel-cases the answer. That one call is what makes it
 /// a composite: the kernel records the sub-resolution as a dependency, so this result
-/// inherits `title`'s golden thread and is invalidated when `title` is written, even
+/// inherits `title`'s thread as a dependency and is invalidated when `title` is written, even
 /// though nothing here names the thread.
 ///
 /// `inv.source` is async, which is why this is an [`AsyncFnEndpoint`] rather than the

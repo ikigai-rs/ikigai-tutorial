@@ -7,7 +7,7 @@ unattended, watch it, and fix it when it is wrong. Each chapter takes one of tho
 the commands that do it, with what they print.
 
 It does not teach resources. What a resource is, how a kernel resolves one, what a capability or a
-golden thread is: [The ikigai Book](../index.html) teaches all of that from the first endpoint up,
+dependency is: [The ikigai Book](../index.html) teaches all of that from the first endpoint up,
 and this book links to it rather than saying it twice. gonk, the work ledger and review host, has
 [a book of its own](../gonk/index.html), doors and QUIC client included; [The ikigai
 Architecture](../architecture/index.html) is where the pieces are shown fitting together. Here the

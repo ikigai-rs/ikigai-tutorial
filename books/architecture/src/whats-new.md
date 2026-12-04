@@ -7,6 +7,10 @@ What has changed in The ikigai Architecture, most recent first: the date, what w
 
 ## 2026-12
 
+- **2026-12-04**: The economics chapter, now Dependencies and the cost of a read, separates what the kernel records about an answer, its dependencies, from the golden threads an application declares and cuts, as The ikigai Book now does.
+
+  Pages: [Dependencies and the cost of a read](economics/economics.md), [Introduction](introduction.md)
+
 - **2026-12-02**: The manifold lists the ledger's new actions (`wait:item:{id}`, `offers`, `sweep-replays`, `transition`), and each overlay picture's description now states every space and door in reading order.
 
   Pages: [The manifold, and the UI that falls out of it](spine/manifold.md), [Spaces that wrap spaces](overlays/overlays.md)
@@ -27,7 +31,7 @@ What has changed in The ikigai Architecture, most recent first: the date, what w
 
 - **2026-11-16**: The ledger cells run ikigai-ledger 0.23.0: listings say priorities in words (priority 0, no priority set), and the manifold lists the new ledger actions, among them stalled claims, the lapse sweep and dispatch notes; a reader's narrowed list keeps the stalled claims and an item's notes.
 
-  Pages: [One mechanism, read two ways](substrate/two-faces.md), [Golden threads and the cost of a read](economics/economics.md), [The manifold, and the UI that falls out of it](spine/manifold.md)
+  Pages: [One mechanism, read two ways](substrate/two-faces.md), [Dependencies and the cost of a read](economics/economics.md), [The manifold, and the UI that falls out of it](spine/manifold.md)
 
 - **2026-11-14**: The manifold listings match the upgraded store and ledger, and the harness reports typed retry exhaustion. Its retry clock and backoff are fixed so the walkthrough and stages replay deterministically.
 
@@ -35,7 +39,7 @@ What has changed in The ikigai Architecture, most recent first: the date, what w
 
 - **2026-11-06**: The caching and presence chapters now link back to the examples they build on, and the caching advice distinguishes diagnostics from measuring read cost. "The other books" links the dynamic-space example and distinguishes the ledger cells from the overlay harness.
 
-  Pages: [Golden threads and the cost of a read](economics/economics.md), [Presence and the audit axis](closing/closing.md), [The other books](other-books.md)
+  Pages: [Dependencies and the cost of a read](economics/economics.md), [Presence and the audit axis](closing/closing.md), [The other books](other-books.md)
 
 - **2026-11-06**: The manifold chapter distinguishes the family menu from exact authorization and shows the ledger's refusal. The door chapter links its prerequisites, and the overlay chapter clarifies governor behavior and the slow call's six-second wait.
 
@@ -101,4 +105,4 @@ What has changed in The ikigai Architecture, most recent first: the date, what w
 
 - **2026-10-23**: A new book. It teaches the ikigai architecture as one substrate read two ways: the patterns a person operates are the patterns that authorize and confine them. An introduction sets out resource-oriented computing and how it generalizes the Web, then six parts carry one worked resource, a ledger item, through the capability spine and the manifold-driven UI, the door, the overlay chain, the economics of golden threads and caching, and presence and the audit axis. The capability and economics chapters run in the page: you narrow your own authority and watch an action leave the manifold, and you cut a golden thread and watch a view recompute.
 
-  Pages: [Introduction](introduction.md), [One mechanism, read two ways](substrate/two-faces.md), [Resolve the viewer's authority once](spine/spine.md), [The manifold, and the UI that falls out of it](spine/manifold.md), [Golden threads and the cost of a read](economics/economics.md)
+  Pages: [Introduction](introduction.md), [One mechanism, read two ways](substrate/two-faces.md), [Resolve the viewer's authority once](spine/spine.md), [The manifold, and the UI that falls out of it](spine/manifold.md), [Dependencies and the cost of a read](economics/economics.md)

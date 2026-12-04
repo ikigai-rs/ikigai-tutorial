@@ -190,7 +190,7 @@ fn a_scenario_overrides_its_cells_and_the_shared_sheet_shows_through_the_rest() 
 }
 // ANCHOR_END: scenario_test
 
-/// ⚠ A scenario edit cuts the SHARED sheet's values too. A golden thread is a name, and an
+/// ⚠ A scenario edit cuts the SHARED sheet's values too. A thread is a name, and an
 /// override's write cuts the thread named `input:A2`, which the shared B2 hangs from as well
 /// (ledger item 581). Sound, since it only over-invalidates: the shared value is computed again
 /// and comes out the same. When this test fails, threads have learned which corridor answered,

@@ -1,14 +1,14 @@
 # Spreadsheet, IV: cells that read the clock
 
-[Spreadsheet, III: recalculation is golden threads](spreadsheet-3.md) gave the sheet cached
-values that are invalidated by a write: the kernel cuts a golden thread, and every value that
+[Spreadsheet, III: recalculation is dependencies](spreadsheet-3.md) gave the sheet cached
+values that are invalidated by a write: the kernel cuts the written name's thread, and every value that
 read what was written is computed again the next time somebody looks.
 [Time is a resource](time.md) showed the other way: an answer says how long it is good for, and
 the kernel lets it go at that instant, with nobody writing anything.
 
 A spreadsheet needs both. `=NOW()` is out of date a minute after it is computed, and so is
 every cell that reads it, however far down the chain. This part adds `NOW()` and `TODAY()` to
-the formula language and shows that nothing else changes: the recalculation that golden threads
+the formula language and shows that nothing else changes: the recalculation that dependencies
 gave the sheet in Part III, expiry gives it here, and a formula that never reads the time is
 never computed again because of it.
 
@@ -46,7 +46,7 @@ name through the kernel, exactly as reading a cell is:
 
 There is nothing here about expiry. The evaluator does not say how long a value that read the
 time is good for, any more than it said in Part III which cells a value depends on. It reads
-the name, and the kernel records what it read: a golden thread for every name, and a deadline
+the name, and the kernel records what it read: a dependency for every name, and a deadline
 for every name that had one.
 
 This page's kernel has a clock: the page carries a `data-clock` attribute, as the time

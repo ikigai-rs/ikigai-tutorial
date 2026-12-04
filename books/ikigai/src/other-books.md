@@ -5,7 +5,7 @@ Five more books build on this one. The first four run in the page as this one do
 - [The gonk Book](gonk/index.html): gonk, the work ledger and review host, composed from the pieces
   this book teaches. Start there for a ledger of your own, in the page and on your machine.
 - [Building ikigai UIs](ui/index.html): a view is a resource too. It builds a kernel inspector from
-  the cache, the golden threads and the arrangement this book prints as text.
+  the cache, its threads and the arrangement this book prints as text.
 - [The ikigai Architecture](architecture/index.html): how the pieces fit, carrying one ledger item
   through capabilities, the door, the overlay chain, caching and the audit axis. Read it after this
   book's [A space that changes while it runs](applied/live-space.md), where you build a

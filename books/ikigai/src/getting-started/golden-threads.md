@@ -1,28 +1,44 @@
-# Golden threads in practice
+# Dependencies and golden threads
 
-[What resolution buys you](payoff.md) cut one thread and watched one derived answer
-recompute. This chapter explains the mechanism — declare, derive, cut, recompute — then
-shows what bounds the cache and what makes an answer safe to keep.
+In [What resolution buys you](payoff.md) a write cut one dependency and one derived answer
+recomputed. This chapter explains the mechanism — record, declare, derive, cut, recompute —
+then shows what bounds the cache and what makes an answer safe to keep.
 
-## Declare, derive, cut
+<a id="declare-derive-cut"></a>
 
-A **golden thread** is a name. An endpoint declares that its answer hangs from one with
-`.depends_on(thread)`; by convention the thread is named after the resource whose state
-it tracks, which is why `title`'s thread is `urn:iki:tutorial:title`. Three things then
-happen without the endpoint's help:
+## Recorded and declared
+
+Every cached answer carries a **dependency set**: the names whose cut makes it stale. Two
+kinds of name go into it, and they get there in different ways:
+
+- A **dependency** is what the kernel *records* because resolving the answer examined it:
+  the name of the request's own target, the names its sub-requests read, a name a miss
+  looked for. No endpoint declares one. A write through a name cuts that name's own thread
+  automatically, so a dependency needs nobody's help to be cut.
+- A **golden thread** is a name the application or host *chooses* for state the kernel
+  cannot see by resolving it: below a "frame", elsewhere a table, a key region, "all
+  surnames beginning with R". Because it is a name and not a lookup, it can stand for
+  facts that do not exist yet. An endpoint attaches its answer to one by declaring it,
+  `.depends_on(thread)`, and only an explicit request cuts it: `Kernel::cut` from Rust,
+  `sink urn:kernel:cut` from the REPL.
+
+Both are **threads**, the one mechanism under them (the `Thread` type), and a **cut** is the
+same operation on either. `title` in Part I declares `.depends_on(TITLE)`, its own name:
+that line declares by hand the dependency the kernel now records anyway, and a thread
+declared twice is one thread. Three things then happen without the endpoint's help:
 
 - **Derive.** A composite — anything that resolves another resource from inside its own
-  invocation, `inv.source(..)` — inherits the threads of everything it resolved. Its
-  cache entry hangs from the union.
+  invocation, `inv.source(..)` — inherits the dependency set of everything it resolved,
+  golden threads included. Its cache entry hangs from the union.
 - **Cut.** After a `Sink` or `Delete` it dispatched, the kernel cuts the thread named after
   the write's canonical target. Since `ikigai-core` 0.1.95 that is whether the write returned
   success or an error, because an endpoint can change state and then fail (record a run,
   then report the run's error), and a cache that believed nothing changed would answer for
   the old state; a write refused *before* it ran (a capability the caller lacks, a name
   nothing binds) changed nothing and cuts nothing. A cut is cheap and blind: it bumps the thread's
-  generation and nothing else. `Kernel::cut` and the REPL's `sink urn:kernel:cut` do the
-  same by hand, which is what a filesystem watcher does when a file changes out from
-  under the kernel.
+  generation and nothing else. `Kernel::cut` and the REPL's `sink urn:kernel:cut` cut any
+  thread by hand: that is how a writer cuts a golden thread, and what a filesystem watcher
+  does when a file changes out from under the kernel.
 - **Recompute, lazily.** Nothing is evicted at the cut. An entry records the generation
   each of its threads held when it was stored; the next lookup compares, and an entry
   whose thread has moved is thrown away then. Readers never invalidate anything; only a
@@ -31,9 +47,9 @@ happen without the endpoint's help:
 The one-liner that falls out, and the reason the mechanism is cheap: **rebuilding a
 composite costs one lookup per dependency**, not one recompute per dependency. The
 dependency graph *is* the decomposition of a resource into the resources it needs, and
-recomputation stops at every part whose thread is still whole. Here a composite hangs
-from a thread of its own *and* from `title`'s; cutting its own thread rebuilds it and
-finds `title` still in the cache:
+recomputation stops at every part whose thread is still whole. Here a composite declares
+a golden thread of its own, a "frame", beside the dependency on `title` the kernel records
+when it reads it; cutting the frame rebuilds it and finds `title` still in the cache:
 
 <!-- urn-gate: illustration urn:iki:tutorial:framed-title — a composite bound only inside
      the block below. -->
@@ -52,7 +68,7 @@ use ikigai_core::{
     Verb,
 };
 
-// `framed-title` reads `title` and hangs from one more thread, its "frame".
+// `framed-title` reads `title` and declares one golden thread, its "frame".
 let framed = AsyncFnEndpoint::new("framed-title", |inv| {
     Box::pin(async move {
         let title = inv.source(&Iri::parse(hello_camel::TITLE).unwrap()).await?;
@@ -70,7 +86,7 @@ let kernel = Kernel::new(Arc::new(
 let root = Capability::root();
 let framed = || Request::new(Verb::Source, Iri::parse("urn:iki:tutorial:framed-title").unwrap());
 
-// Derive: one read of `title`, and the composite hangs from both threads.
+// Derive: one read of `title`, and the composite's dependency set holds both threads.
 let first = block_on(kernel.issue(framed(), &root)).unwrap();
 assert_eq!(String::from_utf8_lossy(&first.bytes), "[resource oriented computing]");
 assert_eq!(state.reads.load(Ordering::SeqCst), 1);
@@ -83,7 +99,7 @@ assert!(!kernel.is_cached(&framed(), &root));
 block_on(kernel.issue(framed(), &root)).unwrap();
 assert_eq!(state.reads.load(Ordering::SeqCst), 1);
 
-// Cut `title`'s thread instead and the recompute goes all the way down.
+// Cut `title`'s thread instead, the dependency, and the recompute goes all the way down.
 kernel.cut(hello_camel::TITLE);
 block_on(kernel.issue(framed(), &root)).unwrap();
 assert_eq!(state.reads.load(Ordering::SeqCst), 2);
@@ -201,7 +217,7 @@ assert!(kernel.is_cached(&upper("three"), &root));
 ```
 
 The line to carry away: **a policy decides what is worth keeping, never what is correct
-to serve.** Golden threads and expiry are evaluated on the serving path, where no policy
+to serve.** Cuts and expiry are evaluated on the serving path, where no policy
 is consulted, so no policy — including a hostile one — can hand back an entry whose
 thread was cut or whose deadline has passed. Eviction bounds what is *kept*; validity is
 somebody else's job. The REPL's `source urn:kernel:cache` shows both halves at once —
@@ -247,9 +263,9 @@ track them as one arc, ledger item 512), and the block that used to pin the *old
 behavior — it was written to fail the day the kernel closed the hole, and it did — now
 shows the new one.
 
-**A cacheable read hangs from its own name, whether or not it says so.** The kernel adds
-the thread named after the request's canonical target to every cacheable `Source` and
-`Exists` representation — the same name the `Sink`'s auto-cut fires on — so a write
+**A cacheable read hangs from its own name, whether or not it says so.** The kernel records
+the thread named after the request's canonical target as a dependency of every cacheable
+`Source` and `Exists` representation — the same name the `Sink`'s auto-cut fires on — so a write
 through a name evicts the cached read through that name with no help from the endpoint.
 Before 0.1.73 the kernel stored only the threads an endpoint *declared* plus those of its
 sub-requests, and every cacheable endpoint fronting mutable state was one forgotten
@@ -371,12 +387,12 @@ assert!(!kernel.is_cached(&read(), &root));
 Two things the kernel still does not do, and is not going to, stated so you do not wait
 for them.
 
-<!-- urn-gate: illustration urn:kernel:bindings — a golden thread's name, not a resource:
-     nothing is bound at it; `urn:kernel:cut` cuts it and derived faces hang from it. -->
+<!-- urn-gate: illustration urn:kernel:bindings — a thread's name, not a resource: nothing
+     is bound at it; `urn:kernel:cut` cuts it and derived faces record it as a dependency. -->
 
 **A stored read does not hang from `urn:kernel:bindings`.** That thread (0.1.74) means
 "the set of bindings this kernel resolves against changed", and every face *derived* from
-the bindings hangs from it — the catalog, `urn:kernel:actions`, validation, every `Meta`
+the bindings records it as a dependency — the catalog, `urn:kernel:actions`, validation, every `Meta`
 answer, `urn:kernel:topology`. A cached `Source` does not: the safe version would be one
 more edge on every entry and a cache only as warm as the binding set is stable. The kernel
 cannot cut the thread itself either — its root is fixed at construction and a space

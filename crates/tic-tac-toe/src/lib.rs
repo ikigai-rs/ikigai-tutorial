@@ -15,7 +15,7 @@
 //!   empty cell ([`EMPTY`]) instead of an error. Every cell of every board "already
 //!   exists"; nobody has to create a game before reading one.
 //!
-//! Neither endpoint cuts or declares a golden thread, and that is the point of the chapter:
+//! Neither endpoint cuts or declares a thread, and that is the point of the chapter:
 //! the kernel keeps both honest by itself.
 //!
 //! Increment 2 gathers cells into composites:
@@ -131,7 +131,7 @@ pub fn cell_name(x: i64, y: i64) -> String {
 /// application, not in the grammar of its atoms.
 ///
 /// But exactly one **spelling** per integer. `01`, `+1` and `-0` are refused, because two
-/// names for one cell would be two golden threads over one piece of state: a write
+/// names for one cell would be two threads over one piece of state: a write
 /// through one name would cut its own thread and leave a cached read under the other
 /// serving the old mark.
 fn coordinate(inv: &Invocation<'_>, name: &str) -> Result<i64> {
@@ -187,7 +187,7 @@ pub struct CellStore {
 // ANCHOR: stored
 /// `ttt-stored`: the mark at `(x, y)`, held in memory.
 ///
-/// `Source` answers the mark, `.cacheable()`, and says nothing about golden threads: the
+/// `Source` answers the mark, `.cacheable()`, and says nothing about threads: the
 /// kernel hangs every cacheable read from the thread named after the resource it read,
 /// and cuts that thread after every successful `Sink` or `Delete` to the same name. A
 /// cell nobody has played is [`Error::NotFound`] — the endpoint is bound, and there is
@@ -353,7 +353,7 @@ pub fn row_name(y: i64) -> String {
 /// is two integers in their plain form, joined by one `.`; members are joined by one `,`;
 /// nothing else — no spaces, no empty member, no trailing comma. A list has exactly one
 /// spelling, so a line has exactly one name, and one name is one cache entry and one
-/// golden thread. The model stays loose about *which* cells: any coordinates, any
+/// thread. The model stays loose about *which* cells: any coordinates, any
 /// length, repeats allowed.
 fn members(inv: &Invocation<'_>) -> Result<Vec<(i64, i64)>> {
     let list = inv

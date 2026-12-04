@@ -171,8 +171,8 @@ not cached
 
 The answer is the same, 178, because the recorded week did not really change. At a shell
 it can: write to the file and the write cuts the thread for you, or edit it with another
-program, and the CLI notices and cuts it. [Golden threads in
-practice](../getting-started/golden-threads.md) is the chapter on threads.
+program, and the CLI notices and cuts it. [Dependencies and golden
+threads](../getting-started/golden-threads.md) is the chapter on threads.
 
 ## 8. The same lab at a shell
 

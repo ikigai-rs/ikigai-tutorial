@@ -1,6 +1,6 @@
 # htmx: server-rendered HTML with push
 
-In [Live data and history](../model/live.md), you read the inspector's cache and golden threads
+In [Live data and history](../model/live.md), you read the inspector's cache and threads
 and saw how its views follow cuts. This chapter puts those views in a browser: a host that
 serves the inspector's pages over HTTP, with htmx swapping views in place and the push stream
 keeping them current. It is the first delivery target, and it is deliberately thin. Everything

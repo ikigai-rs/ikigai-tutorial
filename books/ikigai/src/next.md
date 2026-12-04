@@ -22,7 +22,7 @@ kernel's cuts while you watch: [Building ikigai UIs](ui/index.html).
 ## The ikigai Architecture
 
 How the pieces fit: one ledger item carried through the capability spine, the door, the overlay
-chain, the economics of golden threads and caching, and the audit axis, with the patterns that
+chain, the economics of dependencies and caching, and the audit axis, with the patterns that
 confine shown to be the patterns that serve. [A space that changes while it
 runs](applied/live-space.md) gave you a host whose routing changes while it runs; that dynamic
 space is the basis of the overlay chain: [The ikigai Architecture](architecture/index.html).
@@ -46,7 +46,7 @@ and where to start.
 ## The repositories
 
 - [`ikigai-core`](https://github.com/ikigai-rs/ikigai-core) — the kernel,
-  `Description`/`ArgSpec`, capabilities, golden threads
+  `Description`/`ArgSpec`, capabilities, dependencies and golden threads
 - [`ikigai-fn`](https://github.com/ikigai-rs/ikigai-fn) — the smallest complete example of
   a space, and the one this book chains onto
 - [`ikigai-cli`](https://github.com/ikigai-rs/ikigai-cli) — a real host: transports, the

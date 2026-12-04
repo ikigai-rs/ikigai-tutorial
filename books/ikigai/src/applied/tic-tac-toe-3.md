@@ -102,7 +102,7 @@ none is won and no line has an empty cell left, the board is full, and the answe
 `draw`. Otherwise it is `-`, for nobody yet.
 
 It is a pure function of the lines, so it is `.cacheable()`, and like the board in Part II
-it names no golden thread. Its dependencies are the eight lines it read. A move reaches it
+it declares no golden thread. Its dependencies are the eight lines it read. A move reaches it
 through the lines that pass through the move's square, and through nothing else.
 
 This is where the series puts the CheckSet to work. Checking for a win after a move, it

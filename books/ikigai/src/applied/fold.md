@@ -102,7 +102,7 @@ never goes back through every position.
 ```
 
 The head reads the log, then the position the log's head names. Reading the log is what
-hangs the head from the log's golden thread:
+hangs the head from the log's thread, a dependency the kernel records:
 
 ```rust,ignore
 {{#include ../../../../crates/event-fold/src/lib.rs:state}}

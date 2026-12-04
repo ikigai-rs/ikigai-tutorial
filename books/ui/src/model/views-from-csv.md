@@ -119,7 +119,7 @@ both pages, `Planets (JSON)` and `Planets (CSV)`, so a browser shows the same th
 
 ## Two sources, two threads
 
-The views share their templates, but each hangs from its own source's golden thread. Write the
+The views share their templates, but each hangs from its own source's thread. Write the
 JSON document, as the last chapter did:
 
 <div class="ikigai-run" data-cmd='sink urn:iki:tutorial:inspect:data:planets.json [{"name":"Ceres","kind":"dwarf planet","year":1682}]'>
@@ -199,7 +199,7 @@ needs, and the smallest step from the form the data has to that model.
 ## What was built, and what it rules out
 
 One view and one row template over two sources, a CSV table and a JSON document, each source one
-template naming where its records come from, and each with its own golden thread. Ruled out: a
+template naming where its records come from, and each with its own thread. Ruled out: a
 second view for a second format, and converting the data to RDF before it can be shown.
 
 Next: [Live data and history](live.md).

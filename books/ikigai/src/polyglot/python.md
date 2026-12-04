@@ -321,7 +321,7 @@ from Python, under a Rust host that keeps everything else.
 ## What an L0 peer cannot do
 
 `camel-title` in [What resolution buys you](../getting-started/payoff.md) resolved
-`title` from *inside* its own invocation, and inherited its golden thread. A Python
+`title` from *inside* its own invocation, and inherited its dependency on it. A Python
 endpoint cannot: there is no `inv.source` on this side of the wire, no back-channel from a
 served peer into the kernel that is invoking it. A Python endpoint is a leaf — it takes
 arguments and returns bytes — and composition happens in the kernel, above it. That is L0,

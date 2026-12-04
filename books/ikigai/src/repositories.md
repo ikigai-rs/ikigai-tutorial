@@ -10,7 +10,7 @@ resolve on GitHub, the list moved before this page did — the organization is t
 ## The kernel and the host
 
 - [`ikigai-core`](https://github.com/ikigai-rs/ikigai-core) — the kernel workspace:
-  `ikigai-core` (kernel, `Description`/`ArgSpec`, capabilities, golden threads, clocks),
+  `ikigai-core` (kernel, `Description`/`ArgSpec`, capabilities, dependencies and golden threads, clocks),
   `ikigai-vocab` (the vocabulary and the Turtle renderer). Those two are the whole
   workspace — every module crate that once lived here has moved to its own repository.
   Everything else depends on it.

@@ -50,12 +50,17 @@ routing question, not a serialization call.
 You return one in [Hello, resource](hello-resource.md) — bytes *and* their type — and ask
 for one as Turtle in [What resolution buys you](payoff.md).
 
-## Golden threads
+<a id="golden-threads"></a>
+
+## Dependencies and golden threads
 
 When a resolution is derived from other resolutions, the kernel records the dependency.
-Write to something upstream and everything that declared a dependency on it — directly,
-or by having resolved it — is invalidated: precisely, not by guesswork and not by expiry
-guessing. (A pure function of its arguments declares no dependency of its own; since core
+Write to something upstream and everything that depends on it — directly, or by having
+resolved something that resolved it — is invalidated: precisely, not by guesswork and not
+by expiry guessing. That is the **dependency**: what the kernel records because resolution
+examined it. Its declared counterpart is the **golden thread**, a name an application
+chooses for state the kernel cannot see (a table, a key region), which an answer declares
+and a writer cuts by an explicit request. (A pure function of its arguments declares no dependency of its own; since core
 0.1.73 the one thread it hangs from is the one the kernel names after it, so only a cut of its own
 name touches it, as the [front door](../front-door/cli.md#6-cut-a-thread) showed.)
 
@@ -69,8 +74,8 @@ until the thing it came from actually changes.
 > identical either way.
 
 You will cut one in [What resolution buys you](payoff.md), and watch a derived result
-recompute that never named the thread it depended on; [Golden threads in
-practice](golden-threads.md) is the whole mechanism, and what bounds the cache.
+recompute that never named the thread it depended on; [Dependencies and golden
+threads](golden-threads.md) is the whole mechanism, and what bounds the cache.
 
 ## Capabilities
 

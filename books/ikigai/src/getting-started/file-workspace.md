@@ -77,7 +77,7 @@ for.
 Two reasons, and the second is the one that catches people:
 
 1. `std::fs` bypasses the jail and the capability check entirely.
-2. A kernel read is **golden-threaded** — a filesystem watcher can cut that thread when the
+2. A kernel read records a **dependency** — a filesystem watcher can cut that thread when the
    file changes, so anything derived from it recomputes. A `std::fs` read is invisible to
    the kernel, so a cached result built on it goes stale silently.
 
