@@ -369,7 +369,9 @@ checks stay silent; without JavaScript no restart notice appears. Reload to get 
 you stay signed in, because a restart does not end a session ([below](#the-ceremony)). A change
 made elsewhere needs no reload: the ledgers index, a ledger's page, an item's page, a ledger's
 lifecycle, doctor and label pages, and the Dashboard's Stalled claims tab ask gonk every 15 seconds
-whether what they show has changed (gonk PRs 458, 459 and 461). When it has, the page redraws that
+whether what they show has changed (gonk PRs 458, 459 and 461). Since ledger-v0.27.0 so do a
+ledger's facet counts, the Harness pages, the views, the browse pages, the feed and the inquiry
+pages (gonk PR 463). When it has, the page redraws that
 part in place, keeps the scroll position, waits while you are typing or choosing in it, and says
 "This page was updated." once in its status region.
 
@@ -501,7 +503,7 @@ again:
 <!-- transcript: manual — the session comes from a passkey ceremony, which needs a browser and an authenticator; checked by hand over Chrome's virtual authenticator for ledger #3875 -->
 ```console
 $ curl -s -b 'gonk_session=…' http://localhost:1070/auth/session
-{"label":"laptop Touch ID","grant":"ada","grants":["ada"],"scopes":[…],"seconds":…,"writeSeconds":…,"restore":[…],"proofNonce":"…"}
+{"label":"laptop Touch ID","person":{"iri":"urn:iki:gonk:person:id:…","label":"ada"},"grant":"ada","grants":["ada"],"scopes":[…],"seconds":…,"writeSeconds":…,"restore":[…],"proofNonce":"…"}
 ```
 
 The page you reload says *Signed in as laptop Touch ID (grant ada)*, as it did before the restart.
@@ -530,15 +532,22 @@ over a single-use nonce from gonk; that is the `proofNonce` in the answer above.
 own is therefore a reader:
 
 - **Copied cookies read but never write.** Sent from `curl` or another browser, a cookie reads
-  what the session may read. Every write it carries is refused, because no signature comes with it.
+  what the session may read, except the Dashboard's Cache tab. Every write it carries is refused,
+  because no signature comes with it.
+- **The Cache tab is proof-bound too** (gonk PR 468). It names what other callers have read, so
+  its scope, `urn:cap:kernel:inspect`, is kept only by a signed request. Opened by navigation, the
+  tab shows a note and no readout; the readout appears when the page's own script asks for the
+  panel, signed like a write. Unlike every other tab, it never answers the cookie alone
+  ([The Dashboard](dashboard.md#cache)).
 - **Session tokens in a request body are refused over HTTP.** The session, sign-out and add-grant
   requests answer `403` with a sentence that names the cookie, whether or not a cookie came too.
   Only the owner's Unix socket still takes a token in the body.
 - **Scripts write with a certificate.** A script reaches gonk as a QUIC client ([A QUIC
   client](../machines/quic-client.md)) or at the owner's socket ([Over the
   socket](../agent/socket.md)), never with a person's cookie. Every scripted write in this book does.
-- **Forms need the page's script.** With script turned off you can read every page, but a form
-  that changes anything does not save, and each page says so in a note above its content.
+- **Forms need the page's script.** With script turned off you can read every page but the
+  Cache tab, and a form that changes anything does not save; each page says so in a note above
+  its content.
 
 The refusal of a body token, here from a shell with no session at all:
 
@@ -632,7 +641,9 @@ every passkey of one person signs in with the same authority, and a write, a cla
 cursor made from any of them is that person's. `gonk/clients.json` keeps a `people` section beside
 `passkeys`: each person is `urn:iki:gonk:person:id:<id>`, with a label and the grant list, and each
 passkey names its `person`. A signed-in write carries the person's IRI as its author, and the page
-shows the person's current label. `passkey list` prints each passkey's person.
+shows the person's current label. `passkey list` prints each passkey's person. Since
+ledger-v0.27.2 (gonk PR 476), `/auth/session` names it too, as `person` with its IRI and label, so a
+page can tell its viewer's own items from a second device; the field grants nothing.
 
 A second device joins a person that exists, so it starts from a passkey already enrolled, which
 takes a browser and an authenticator ([the ceremony](#the-ceremony)). Say the passkey `ada`

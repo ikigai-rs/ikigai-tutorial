@@ -93,10 +93,11 @@ The tag is in one file (`books/gonk/gonk.tag`) and the revision it names is in a
 (`books/gonk/gonk.rev`). The transcript check and CI install that revision, and they stop
 before installing anything if the tag has come to name a different one.
 
-The modules it links are published crates: `ikigai-core` 0.3.5, `ikigai-ledger` 0.23.0,
-`ikigai-store` 0.5.0, `ikigai-browse` 0.22.0, `ikigai-script` 0.5.0 and `ikigai-nl` 0.6.0. The
-book's own crates (the ones its Rust listings and in-page cells run) lock the same releases, so a
-cell, a listing and a `console` block all answer from one ledger. gonk serves
+At ledger-v0.27.2, the modules it links are published crates: `ikigai-core` 0.5.8, `ikigai-ledger`
+0.27.2, `ikigai-store` 0.7.2, `ikigai-browse` 0.25.0, `ikigai-script` 0.7.0 and `ikigai-nl` 0.8.0.
+The book's own crates (the ones its Rust listings and in-page cells run) lock the same minor
+releases (`ikigai-core` 0.5, `ikigai-ledger` 0.27, `ikigai-store` 0.7), so a cell, a listing and a
+`console` block all answer from one ledger. gonk serves
 scripts and drafting at `urn:script:*` and `urn:nl:*`.
 
 This gonk's HTTP door lets a caller with no identity read the ledgers and write nothing (gonk
