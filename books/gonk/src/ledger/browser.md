@@ -1032,7 +1032,9 @@ page would have shown had the grant reached `book`.
 
 `dur` is milliseconds, so `grep ' dur=[0-9]\{4,\} ' .config/ikigai/gonk/log/*.log` lists every request that took a
 second or more. The first page this gonk rendered is usually one of them: it compiled the
-stylesheet.
+stylesheet. Since ledger-v0.27.1 (gonk PR 467) a line that read the store also carries `wait=`,
+the milliseconds its store reads queued for a slot, so a slow line says whether it waited behind
+other work or did slow work itself. A cached read or a static page writes no `wait=`.
 
 ## What you have now
 
