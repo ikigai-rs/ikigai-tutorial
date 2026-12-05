@@ -20,6 +20,11 @@
 
 [[change]]
 date = "2026-12-05"
+summary = "The ledger in a browser says that gonk on Linux prints one glibc malloc arena line before its banner, and that macOS does not. The transcripts here show the banner alone."
+pages = ["ledger/browser.md"]
+
+[[change]]
+date = "2026-12-05"
 summary = "The pages run ikigai-cli 0.7.0, built on the same transports as the pinned gonk. Remote workers shows how a worker waits in line for a held item through gonk's door, with the fair claim queue gonk serves since ledger-v0.27.0."
 pages = ["introduction.md", "ways/workers.md", "project/model.md"]
 

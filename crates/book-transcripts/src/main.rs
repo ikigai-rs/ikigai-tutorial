@@ -437,10 +437,12 @@ fn run_page(
             tally.commands += 1;
             let actual = scratch.run(&options.paths, &command.text, block.exit);
             let expected = normalize(&command.expected);
-            match actual.map(|lines| {
-                let verdict = compare(&expected, &lines, &ns, &context, &mut bindings, false);
-                (lines, verdict)
-            }) {
+            match actual
+                .map(book_transcripts::without_leading_platform_notice)
+                .map(|lines| {
+                    let verdict = compare(&expected, &lines, &ns, &context, &mut bindings, false);
+                    (lines, verdict)
+                }) {
                 Ok((_, Ok(true))) => {}
                 Ok((lines, Ok(false))) => {
                     block_ok = false;
@@ -811,6 +813,8 @@ impl Server {
             }
             let left = deadline.saturating_duration_since(Instant::now());
             match lines.recv_timeout(left) {
+                // The Linux-only arena line leads the banner and is not part of it.
+                Ok(line) if seen.is_empty() && book_transcripts::is_platform_notice(&line) => {}
                 Ok(line) => seen.push(line),
                 Err(_) => {
                     let exited = child.try_wait().ok().flatten();

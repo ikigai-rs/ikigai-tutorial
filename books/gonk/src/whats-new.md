@@ -7,6 +7,10 @@ What has changed in The gonk Book, most recent first: the date, what was added o
 
 ## 2026-12
 
+- **2026-12-05**: The ledger in a browser says that gonk on Linux prints one glibc malloc arena line before its banner, and that macOS does not. The transcripts here show the banner alone.
+
+  Pages: [The ledger in a browser](ledger/browser.md)
+
 - **2026-12-05**: The pages run ikigai-cli 0.7.0, built on the same transports as the pinned gonk. Remote workers shows how a worker waits in line for a held item through gonk's door, with the fair claim queue gonk serves since ledger-v0.27.0.
 
   Pages: [Introduction](introduction.md), [Remote workers](ways/workers.md), [A model of your own](project/model.md)

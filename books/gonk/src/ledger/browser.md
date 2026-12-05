@@ -28,7 +28,10 @@ ikigai-gonk 0.1.3 — holding the store at …/.ikigai/store
 ```
 
 gonk writes its banner and fatal errors to standard error; `2>&1 | tee gonk.log` keeps
-those on screen and in a file. Access records go into hash-chained segments under
+those on screen and in a file. On Linux gonk first prints one more line, `gonk: set the glibc
+malloc arena limit to 2` (or, when you have set `MALLOC_ARENA_MAX` or `GLIBC_TUNABLES`, `gonk: leaving
+the glibc malloc arena limit to MALLOC_ARENA_MAX / GLIBC_TUNABLES`), before the banner; macOS prints
+neither, so the transcripts here show the banner alone. Access records go into hash-chained segments under
 `.config/ikigai/gonk/log/`, which this chapter reads at the end. These segments are outside
 the store and its backup. Leave gonk running, then open another terminal in the **same
 directory** for the remaining commands.
