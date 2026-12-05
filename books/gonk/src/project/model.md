@@ -265,7 +265,7 @@ $ cp mount-cert/client.crt gpu/ikigai/quic/clients/gonk.crt
 $ cp gpu/ikigai/quic/server.crt mount-cert/server.crt
 ```
 
-The peer must also **enroll** gonk's certificate. A trusted certificate is not enough: the pinned cli (0.5.3)
+The peer must also **enroll** gonk's certificate. A trusted certificate is not enough: the pinned cli (0.7.0)
 refuses to start `ikigai serve` without a `clients.json` that maps each client's SHA-256 fingerprint
 to a grant in `grants.json`. Without one, every trusted certificate would share one authority. The
 grant here is the one thing the peer lends, the net grant on the model's host:
@@ -391,10 +391,11 @@ $ ikigai --mount "urn:h:=$PWD/hosted.sock" -c 'source urn:h:llm:config'
 
 The key is masked in everything `ikigai` reports. Three things to decide before you use one:
 
-- **The key sits in that file in plain text.** The `ikigai` this book pins links `ikigai-llm` 0.17.1,
-  which reads only `api_key`, so `chmod 600` the file and keep it out of every repository. Later
-  releases of `ikigai-llm` replace it with `api_key_secret`, naming a secret. The pinned `ikigai` does
-  not know that field, says so on stderr, and falls back to its default registry.
+- **The key sits in that file in plain text.** The `ikigai` this book pins links `ikigai-llm` 0.22.0,
+  which still reads an inline `api_key` but logs a deprecation line naming the provider (never the
+  key), so `chmod 600` the file and keep it out of every repository. Its replacement is
+  `api_key_secret`, the name of an `ikigai-secret` secret holding the key; the read above shows it
+  as `null`.
 - **Your project leaves the machine.** A draft sends the vocabulary, your graphs' shape and worked
   examples. An explanation or a review sends your source files. Choose accordingly.
 - **It costs money per call.** gonk holds every caller together to `gonk.mount.calls_per_hour`, 2000 by

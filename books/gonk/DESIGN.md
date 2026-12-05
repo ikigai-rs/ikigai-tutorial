@@ -299,6 +299,47 @@ Architecture Book's ledger cells (One mechanism, read two ways; Golden threads),
 lists `stalled`, `lapse`, `note` and `item:{id}:notes`. `write_grant` stays four tokens: recording a
 session summary is the only write that needs the session graph's, and no page's Rust does it.
 
+**The move to ledger-v0.27.2** (ledger #4725 rework, 2026-12-05): `gonk.rev` moves on from f7ee457
+(ledger-v0.26.3) to 5bd4c91, the commit tagged ledger-v0.27.2, and this note covers ledger-v0.27.0
+(d3d06aa) and ledger-v0.27.1 (118c752) too. The move was needed: at f7ee457 the Dashboard's Cache
+tab refused its own operator in a browser, because `urn:cap:kernel:inspect` is one of the scopes a
+request without a proof of possession drops (PR 450), and every navigation is such a request; the
+Dashboard capture failed with "no stale entry to show". ledger-v0.27.0 is gonk PR 465 (ikigai-core
+0.5.7; ikigai-ledger 0.27.1's cross-ledger links), PR 463 (the facet, Harness, views, browse,
+feed and inquiry pages update themselves: a clause in the browser chapter's restart section) and
+PR 464 (`gonk.store.*` evaluation slots, not taught). ledger-v0.27.1 is PR 468 (the Cache tab's
+page draws a note and its script asks for the panel signed; the scope stays proof-bound, ledger
+#4731: taught in the Dashboard chapter's Cache section and the browser chapter's list, and
+`a11y/capture-dashboard.mjs` now waits for the signed panel and checks that the panel and its
+three parts answer the cookie alone `403`), PR 467 (`wait=` on door lines), PR 472 (two glibc
+malloc arenas by default), PR 473 (a release binary of `ikigai-gonk` on every `ledger-v*` tag, not
+taught: the book still installs from source), PR 474 (the Layers post form is offered on the unproven marker) and
+PR 466 (tests). ledger-v0.27.2 is PR 476 (`/auth/session` names the `person`: a sentence in One
+person, several devices, and the manual session line) and PR 475 (release signing). The
+introduction names the crates ledger-v0.27.2 links (core 0.5.8, ledger 0.27.2, store 0.7.2); the
+workspace keeps core 0.5.7, ledger 0.27.0 and store 0.7.1, the same minor releases, so the
+sentence says that rather than "the same releases".
+The pinned cli moves with it, from ikigai-cli 0.5.3 to 0.7.0 (`ikigai-cli.version`): at
+ledger-v0.27.2 gonk's lock has `ikigai-ipc`, `-wire` and `-web` at 0.7.0, and cli 0.7.0 is the
+release built on those same transports (0.5.3 was built on 0.5). ledger-v0.27.0 also serves
+ikigai-ledger's fair claim queue (`ledger-wait`) at gonk's doors, so Remote workers' waiting
+section names it instead of saying a door worker cannot wait. The model chapter's key bullet
+now names the `ikigai-llm` cli 0.7.0 links (0.22.0, which reads an inline `api_key` with a
+deprecation line).
+
+**The move to ledger-v0.26.3** (ledger #4725, 2026-12-03): `gonk.rev` moves from 2e27158
+(ledger-v0.26.2) to f7ee457, the commit tagged ledger-v0.26.3. The install line now prints the
+tag, from a new one-line file, `books/gonk/gonk.tag`; `scripts/test-transcripts.sh` still installs
+the revision and stops when the tag names any other (`git ls-remote`), and `gonk_pin.rs` checks the
+tag's shape and that no page spells it. gonk PRs 450, 452 and 456 bind a passkey session's writes
+to the browser that signed in: the browser chapter teaches the binding and the `sessions.json`
+upgrade, and the scripts chapter's cookie `curl` block, all of whose writes are now refused, is
+replaced by prose that sends `ann`'s scripted work through certificates (no gonk page drafts or
+publishes a script at this tag). gonk PR 462's two invite links and `/auth/site` join the public
+origin section, and gonk PR 460's named schedules get a worked section in Remote workers. PRs
+458, 459 and 461 (pages that update themselves) get a sentence where the Book says to reload.
+PR 463 is after the tag and is not described.
+
 **The move to ledger-v0.26.2** (ledger #4579, 2026-11-29): `gonk.rev` moves from ca4070f
 (ledger-v0.26.1) to 2e27158, the commit tagged ledger-v0.26.2. gonk PR 455 takes
 ikigai-store 0.6.5 and ikigai-throttle 0.6.3: a store read, dump, or count that runs past its

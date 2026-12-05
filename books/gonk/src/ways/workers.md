@@ -640,7 +640,7 @@ gonk init: …/library
   note     hook      the Claude Code claim hook is optional and off: merge hooks/claude/settings.sample.json into .claude/settings.json to turn it on
   note     hook      the commit-msg hook that refuses a bare #N is off: `git config core.hooksPath hooks/git` turns it on
   note     worker    no .gonk/worker.toml, so this machine runs no worker: a worker machine copies worker/worker.sample.toml there (`python3 tools/worker.py plan` checks it)
-  ok       ikigai    ikigai 0.5.3 at …/ikigai
+  ok       ikigai    ikigai 0.7.0 at …/ikigai
   ok       ledger    `default` (.gonk/gonk.toml)
   ok       holder    `worker-1` (.gonk/local.toml, this working tree only)
   ok       identity  urn:iki:host:gonk:client:… (from …/worker-1/gonk/client.crt)
@@ -966,6 +966,96 @@ waiter that wants to consider an expired lease sets a timer for it. The `lapse` 
 write, so it wakes waiters, but it releases nothing, and a plain claim after that wake-up is still
 refused. Waiting never becomes a takeover: that stays an explicit `takeover=true from=<holder>`.
 Every waiter wakes on a release and the first claim to land wins, with no first-come order. gonk
-ledger-v0.24.0 serves its clients no feed to wait on, so the pattern is for a host that embeds the
-ledger, as in [a kernel of your own](../embedding/own-kernel.md); a worker that reaches gonk through
-a door cannot wait this way yet.
+serves its clients no change feed to wait on, so the pattern is for a host that embeds the
+ledger, as in [a kernel of your own](../embedding/own-kernel.md). A worker that reaches gonk through
+a door can wait in line instead: since ledger-v0.27.0 gonk serves ikigai-ledger's fair claim queue
+(`ledger-wait`, at `urn:iki:ledger:{ledger}:wait:item:{id}`). A waiter joins with its holder's
+label and renews its place while it polls. A release offers the item to the first live waiter, and
+only that waiter may claim it until the offer ends. A place grants no authority, and one that is not
+renewed lapses.
+
+## Work filed on a schedule
+
+Some work comes around on a clock: check the backups every hour, rotate a key every week. Since
+ledger-v0.26.3 (gonk PR 460) gonk files that work itself, on a **named schedule**. A schedule only
+files an item. It never runs the work: a worker takes the item with `next` and a claim, as in the
+loop above.
+
+Each schedule is one `gonk.schedule.{name}` line in the config home, with four fields:
+
+- **`every=`** is the cadence, one minute at the least (`30m`, `1h`, `168h`).
+- **`ledger=`** names the ledger it files into. A ledger of its own keeps recurring work out of
+  everyone's queue: an hourly schedule can file about 8,700 items a year.
+- **`labels=`** lists the labels the item carries. gonk adds one more, `schedule:{name}`, which is
+  how it finds the items a schedule is responsible for.
+- **`when=`** (optional) names a published `harness-*` query. The schedule files only when the query
+  answers true or returns a row.
+
+This page declares two schedules, both filing into a ledger called `upkeep`. A person has already
+filed this week's key rotation by hand, with the `keys` schedule's label:
+
+<!-- transcript: run -->
+```console
+$ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'sink urn:gk:iki:ledger:upkeep:append labels=upkeep,keys,schedule:keys Rotate the deploy key'
+upkeep#1 urn:iki:ledger:upkeep:item:…
+
+[uncacheable]
+$ printf 'gonk.schedule.backups = "every=1h ledger=upkeep labels=upkeep,backups"\ngonk.schedule.keys = "every=168h ledger=upkeep labels=upkeep,keys"\n' >> .config/ikigai/config.toml
+```
+
+gonk reads its schedules when it starts, and a line it cannot read stops the start with a sentence
+that quotes the line. Restart it:
+
+<!-- transcript: restart -->
+```console
+$ ikigai-gonk --config-home "$PWD/.config/ikigai" --data-home "$PWD/.ikigai" --port 1070 --no-backup 2>&1 | tee gonk.log
+ikigai-gonk 0.1.3 — holding the store at …/.ikigai/store
+…
+```
+
+A new schedule is due at once. The page waits until the `backups` schedule has filed, then reads
+the status of both schedules over the socket:
+
+<!-- transcript: run -->
+```console
+$ for i in $(seq 40); do ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'source urn:gk:iki:gonk:schedule:status' 2>/dev/null | grep -q 'Last firing: 2' && break; sleep 0.5; done
+$ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'source urn:gk:iki:gonk:schedule:status'
+gonk.schedule.backups = "every=1h ledger=upkeep labels=upkeep,backups"
+  Last firing: …. Next due: …. Consecutive failures: 0. Open item: urn:iki:ledger:upkeep:item:….
+gonk.schedule.keys = "every=168h ledger=upkeep labels=upkeep,keys"
+  Last firing: none known. Next due: …. Consecutive failures: 0. Open item: urn:iki:ledger:upkeep:item:….
+
+[uncacheable]
+$ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'source urn:gk:iki:ledger:upkeep:items'
+upkeep#2  open    no priority set  Scheduled work: backups  [backups schedule:backups upkeep]
+upkeep#1  open    no priority set  Rotate the deploy key  [keys schedule:keys upkeep]
+
+2 item(s)
+
+[uncacheable]
+```
+
+`backups` filed `upkeep#2`, with its labels and its own. `keys` filed nothing:
+
+- **Open items hold back the next one.** While any item labeled `schedule:keys` is open in
+  `upkeep`, the `keys` schedule files nothing, whoever filed that item. `upkeep#2` holds back
+  `backups` the same way, until a worker closes it.
+- **Missed slots are not backfilled.** A schedule's slots follow from its last filing. After gonk
+  has been down for several slots, the schedule tries only the current one, and never files a
+  backlog.
+- **Slots file at most once.** Each filing carries the ledger key `{name}:{slot}`, and the
+  ledger never files two items under one key, so a restart in the middle of a slot cannot file
+  it twice.
+
+<!-- transcript: run -->
+```console
+$ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'source urn:gk:iki:ledger:upkeep:item:2' 2>/dev/null | grep -E '^  (key|filed):'
+  key:      backups:…
+  filed:    …
+```
+
+gonk keeps no state file for schedules: the ledger is the record. The next check time and the
+count of failures in a row live only in the running gonk, and the status resource says both.
+`urn:iki:gonk:schedule` lists the declarations, and `urn:iki:gonk:schedule:name:{name}` answers
+for one schedule. All three need the operator's read grant (`urn:cap:gonk:system:read`), which the
+owner's socket holds, and answer plain text or JSON (`as=application/json`).

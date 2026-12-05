@@ -76,6 +76,12 @@ try {
     url.searchParams.set("theme", theme);
     await page.goto(url.href);
     await page.waitForLoadState("networkidle");
+    // The Cache tab is proof-bound (gonk PR 468): its navigation draws a note, and the page's own
+    // script then asks for the panel with a signed request. Wait for that panel's three readouts.
+    if (path === "/dashboard/cache") {
+      await page.locator("#dashboard-panel-cache section.readout h3").nth(2).waitFor({ timeout: 15000 });
+      await page.waitForLoadState("networkidle");
+    }
   };
   const whole = page.locator("main");
 
@@ -128,6 +134,18 @@ try {
   await open("/dashboard/ledgers", "light");
   // A read the hub computes and does not keep, for "Reads not cached", and the System tab's backup.
   owner("source urn:gk:iki:gonk:backup");
+  // The readout is the signed panel's: the same asks with the session cookie alone are refused.
+  const bare = await page.evaluate(async () => {
+    const out = {};
+    for (const path of ["/dashboard/panel/cache", "/dashboard/part/entries", "/dashboard/part/threads", "/dashboard/part/uncached"]) {
+      out[path] = (await fetch(path, { headers: { Accept: "text/html" } })).status;
+    }
+    return out;
+  });
+  if (!Object.values(bare).every((status) => status === 403)) {
+    throw new Error(`the Cache readout answered the cookie alone: ${JSON.stringify(bare)}`);
+  }
+  console.log(`  the cookie alone: ${JSON.stringify(bare)}`);
   for (const theme of ["light", "dark"]) {
     await open("/dashboard/cache", theme);
     await shots.take(page, `cache-${theme}`);

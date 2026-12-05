@@ -283,7 +283,8 @@ denied: capability does not grant `urn:cap:store:write:graph:*` (declared by `ur
 
 Anonymous, the action is refused by the grant: the anonymous caller holds no write token at all
 (gonk PR 186, ledger #1687; before it this request filed the item). Signed in under a grant that
-writes `default`, the same request files the item, and the answer is the fragment of the page
+writes `default`, the same request files the item when the page sends it, signed by the browser that
+signed in ([below](#a-signed-in-write-comes-from-the-browser-that-signed-in)), and the answer is the fragment of the page
 that changed (`_then=items`), which the page swaps in place with [htmx](https://htmx.org). There
 is no single-page application and no build step: the server renders, the browser shows.
 
@@ -365,7 +366,14 @@ returns from the browser's back/forward cache. When the id differs, it shows “
 since this page loaded, so what it shows may be out of date. Reload this page” and announces it
 once through the page's status region. It stops polling and leaves focus where it was. Failed
 checks stay silent; without JavaScript no restart notice appears. Reload to get the new page;
-you stay signed in, because a restart does not end a session ([below](#the-ceremony)).
+you stay signed in, because a restart does not end a session ([below](#the-ceremony)). A change
+made elsewhere needs no reload: the ledgers index, a ledger's page, an item's page, a ledger's
+lifecycle, doctor and label pages, and the Dashboard's Stalled claims tab ask gonk every 15 seconds
+whether what they show has changed (gonk PRs 458, 459 and 461). Since ledger-v0.27.0 so do a
+ledger's facet counts, the Harness pages, the views, the browse pages, the feed and the inquiry
+pages (gonk PR 463). When it has, the page redraws that
+part in place, keeps the scroll position, waits while you are typing or choosing in it, and says
+"This page was updated." once in its status region.
 
 A page does not give up the moment gonk goes away, either. While gonk restarts, or its store is
 briefly unavailable, a page's requests try again with backoff, and a page that came back `502`,
@@ -495,7 +503,7 @@ again:
 <!-- transcript: manual — the session comes from a passkey ceremony, which needs a browser and an authenticator; checked by hand over Chrome's virtual authenticator for ledger #3875 -->
 ```console
 $ curl -s -b 'gonk_session=…' http://localhost:1070/auth/session
-{"label":"laptop Touch ID","grant":"ada","grants":["ada"],"scopes":[…],"seconds":…,"writeSeconds":…,"restore":[]}
+{"label":"laptop Touch ID","person":{"iri":"urn:iki:gonk:person:id:…","label":"ada"},"grant":"ada","grants":["ada"],"scopes":[…],"seconds":…,"writeSeconds":…,"restore":[…],"proofNonce":"…"}
 ```
 
 The page you reload says *Signed in as laptop Touch ID (grant ada)*, as it did before the restart.
@@ -503,14 +511,58 @@ The page you reload says *Signed in as laptop Touch ID (grant ada)*, as it did b
 The server sets the session cookie itself, in its answer to the sign-in:
 `Set-Cookie: gonk_session=…; HttpOnly; SameSite=Strict`. `HttpOnly` means no script, gonk's own
 included, can read it, so a script injected into a page cannot steal the session. (Since gonk PR
-394; before it, gonk's page script wrote the cookie.) The session, sign-out and add-grant requests still accept
-a token in the request body.
+394; before it, gonk's page script wrote the cookie.) The sign-in's answer names the session only
+by `sessionId`, the SHA-256 of its token, which authorizes nothing (gonk PR 452), so the token
+itself is in no response body.
 
 The second click is deliberate: when the creation sheet closes it still holds the window's
 focus, and a browser refuses a sign-in prompt from a page without it. The invite is
 single-use and expires; gonk stores only its hash, and it is the whole trust anchor of the
 registration, so no attestation is parsed. After signing in, `/l/book` is a ledger page
 rather than a refusal, and every write `ada` makes carries her passkey as its author.
+
+<a id="a-signed-in-write-comes-from-the-browser-that-signed-in"></a>
+
+### Writes come from the browser that signed in
+
+**A session writes only from the browser that opened it** (gonk PRs 450, 452 and 456). At the
+sign-in, the page's script makes a key pair that the browser will not let any script export, and
+gonk binds its public half to the session. Every write the page sends is signed with that key,
+over a single-use nonce from gonk; that is the `proofNonce` in the answer above. The cookie on its
+own is therefore a reader:
+
+- **Copied cookies read but never write.** Sent from `curl` or another browser, a cookie reads
+  what the session may read, except the Dashboard's Cache tab. Every write it carries is refused,
+  because no signature comes with it.
+- **The Cache tab is proof-bound too** (gonk PR 468). It names what other callers have read, so
+  its scope, `urn:cap:kernel:inspect`, is kept only by a signed request. Opened by navigation, the
+  tab shows a note and no readout; the readout appears when the page's own script asks for the
+  panel, signed like a write. Unlike every other tab, it never answers the cookie alone
+  ([The Dashboard](dashboard.md#cache)).
+- **Session tokens in a request body are refused over HTTP.** The session, sign-out and add-grant
+  requests answer `403` with a sentence that names the cookie, whether or not a cookie came too.
+  Only the owner's Unix socket still takes a token in the body.
+- **Scripts write with a certificate.** A script reaches gonk as a QUIC client ([A QUIC
+  client](../machines/quic-client.md)) or at the owner's socket ([Over the
+  socket](../agent/socket.md)), never with a person's cookie. Every scripted write in this book does.
+- **Forms need the page's script.** With script turned off you can read every page but the
+  Cache tab, and a form that changes anything does not save; each page says so in a note above
+  its content.
+
+The refusal of a body token, here from a shell with no session at all:
+
+<!-- transcript: run -->
+```console
+$ curl -s -w '\n%{http_code}\n' -X POST --data-binary 'a-token-copied-from-somewhere' http://localhost:1070/auth/session
+denied: `session` over HTTP takes no session token in its body: the session is the `gonk_session` cookie your browser holds since it signed in, which this request sends when it comes from that browser. Sign in again if it has none; a token in the body is answered only on the owner's Unix socket
+403
+```
+
+**Upgrading from an older gonk** (before ledger-v0.26.3) changes one file and one click. On its
+first start, gonk migrates `gonk/sessions.json` to the new format once, and keeps the old file
+beside it as `sessions.json.format-1.bak`. A browser session opened before the upgrade has no key
+bound, so it still reads but saves nothing. Click **Reopen writes with passkey** in the page's
+header and approve with the same passkey: the page binds a key, and its writes save again.
 
 ### Write lapses; reading goes on
 
@@ -589,7 +641,9 @@ every passkey of one person signs in with the same authority, and a write, a cla
 cursor made from any of them is that person's. `gonk/clients.json` keeps a `people` section beside
 `passkeys`: each person is `urn:iki:gonk:person:id:<id>`, with a label and the grant list, and each
 passkey names its `person`. A signed-in write carries the person's IRI as its author, and the page
-shows the person's current label. `passkey list` prints each passkey's person.
+shows the person's current label. `passkey list` prints each passkey's person. Since
+ledger-v0.27.2 (gonk PR 476), `/auth/session` names it too, as `person` with its IRI and label, so a
+page can tell its viewer's own items from a second device; the field grants nothing.
 
 A second device joins a person that exists, so it starts from a passkey already enrolled, which
 takes a browser and an authenticator ([the ceremony](#the-ceremony)). Say the passkey `ada`
@@ -686,10 +740,39 @@ $ curl -s -o /dev/null -w '%{http_code}\n' -H 'Host: localhost' http://127.0.0.1
 The relying party there is the origin's full host, `box.tail1.ts.net` (never a parent domain:
 `ts.net` is a public suffix), and each passkey's stored `rp_id` decides where it may sign in: the
 local listener takes only `localhost` passkeys and the public one only passkeys registered at
-`box.tail1.ts.net`. The session cookie there carries `Secure`. So a phone's passkey is enrolled at
-the public origin, and it joins the person who already signs in on the laptop:
-`ikigai-gonk passkey invite --person <person>` makes the invite, opened on the phone at
-`https://box.tail1.ts.net/…`, and the phone's writes, claims and cursors are that person's.
+`box.tail1.ts.net`. The session cookie there carries `Secure`.
+
+**Each listener tells its page where to sign in** (since ledger-v0.26.3, gonk PR 462). A page served
+over `https` at a name other than `localhost` asks `/auth/site`, and runs every passkey ceremony
+for the relying party the answer names. So at the public origin the header offers **Sign in with
+passkey**, and an `#invite=` link opens the **Create passkey** panel, where before the page only
+said that passkeys need `localhost`. On the local port the page asks nothing new:
+
+<!-- transcript: run -->
+```console
+$ curl -s http://localhost:1071/auth/site
+{"rpId":"localhost","origin":"http://localhost:1071"}
+$ curl -s -H 'Host: box.tail1.ts.net' http://127.0.0.1:1072/auth/site
+{"rpId":"box.tail1.ts.net","origin":"https://box.tail1.ts.net"}
+```
+
+With a public origin set, `passkey invite` prints two links with the same code, one per origin. A
+passkey signs in only at the origin it was made at, so send the public link to a phone:
+
+<!-- transcript: run -->
+```console
+$ ikigai-gonk passkey invite phone --ledger default=write --port 1071 --config-home "$PWD/phone/config"
+passkey invite for `phone` — grant `phone` (7 scopes) in …/phone/config/gonk/grants.json
+  valid for 30 minutes, once
+  open  http://localhost:1071/#invite=…
+  in a browser on this machine (localhost, not 127.0.0.1); the passkey is enrolled in …/phone/config/gonk/clients.json
+  or    https://box.tail1.ts.net/#invite=…
+  (the public link enrolls a passkey for https://box.tail1.ts.net, the local one for localhost; each signs in only where it was made)
+```
+
+A phone's passkey usually joins a person who already signs in on the laptop:
+`ikigai-gonk passkey invite --person <person>` prints the same two links, and once the phone opens
+the public one, its writes, claims and cursors are that person's.
 
 A malformed or non-`https://` origin, a bind that is not loopback or is the HTTP door's own port,
 or one setting without the other stops gonk at start with a sentence saying why. gonk does not
@@ -949,7 +1032,9 @@ page would have shown had the grant reached `book`.
 
 `dur` is milliseconds, so `grep ' dur=[0-9]\{4,\} ' .config/ikigai/gonk/log/*.log` lists every request that took a
 second or more. The first page this gonk rendered is usually one of them: it compiled the
-stylesheet.
+stylesheet. Since ledger-v0.27.1 (gonk PR 467) a line that read the store also carries `wait=`,
+the milliseconds its store reads queued for a slot, so a slow line says whether it waited behind
+other work or did slow work itself. A cached read or a static page writes no `wait=`.
 
 ## What you have now
 
