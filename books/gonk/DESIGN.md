@@ -312,12 +312,20 @@ page draws a note and its script asks for the panel signed; the scope stays proo
 #4731: taught in the Dashboard chapter's Cache section and the browser chapter's list, and
 `a11y/capture-dashboard.mjs` now waits for the signed panel and checks that the panel and its
 three parts answer the cookie alone `403`), PR 467 (`wait=` on door lines), PR 472 (two glibc
-malloc arenas by default), PR 474 (the Layers post form is offered on the unproven marker) and
+malloc arenas by default), PR 473 (a release binary of `ikigai-gonk` on every `ledger-v*` tag, not
+taught: the book still installs from source), PR 474 (the Layers post form is offered on the unproven marker) and
 PR 466 (tests). ledger-v0.27.2 is PR 476 (`/auth/session` names the `person`: a sentence in One
 person, several devices, and the manual session line) and PR 475 (release signing). The
 introduction names the crates ledger-v0.27.2 links (core 0.5.8, ledger 0.27.2, store 0.7.2); the
 workspace keeps core 0.5.7, ledger 0.27.0 and store 0.7.1, the same minor releases, so the
 sentence says that rather than "the same releases".
+The pinned cli moves with it, from ikigai-cli 0.5.3 to 0.7.0 (`ikigai-cli.version`): at
+ledger-v0.27.2 gonk's lock has `ikigai-ipc`, `-wire` and `-web` at 0.7.0, and cli 0.7.0 is the
+release built on those same transports (0.5.3 was built on 0.5). ledger-v0.27.0 also serves
+ikigai-ledger's fair claim queue (`ledger-wait`) at gonk's doors, so Remote workers' waiting
+section names it instead of saying a door worker cannot wait. The model chapter's key bullet
+now names the `ikigai-llm` cli 0.7.0 links (0.22.0, which reads an inline `api_key` with a
+deprecation line).
 
 **The move to ledger-v0.26.3** (ledger #4725, 2026-12-03): `gonk.rev` moves from 2e27158
 (ledger-v0.26.2) to f7ee457, the commit tagged ledger-v0.26.3. The install line now prints the

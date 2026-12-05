@@ -640,7 +640,7 @@ gonk init: …/library
   note     hook      the Claude Code claim hook is optional and off: merge hooks/claude/settings.sample.json into .claude/settings.json to turn it on
   note     hook      the commit-msg hook that refuses a bare #N is off: `git config core.hooksPath hooks/git` turns it on
   note     worker    no .gonk/worker.toml, so this machine runs no worker: a worker machine copies worker/worker.sample.toml there (`python3 tools/worker.py plan` checks it)
-  ok       ikigai    ikigai 0.5.3 at …/ikigai
+  ok       ikigai    ikigai 0.7.0 at …/ikigai
   ok       ledger    `default` (.gonk/gonk.toml)
   ok       holder    `worker-1` (.gonk/local.toml, this working tree only)
   ok       identity  urn:iki:host:gonk:client:… (from …/worker-1/gonk/client.crt)
@@ -966,13 +966,17 @@ waiter that wants to consider an expired lease sets a timer for it. The `lapse` 
 write, so it wakes waiters, but it releases nothing, and a plain claim after that wake-up is still
 refused. Waiting never becomes a takeover: that stays an explicit `takeover=true from=<holder>`.
 Every waiter wakes on a release and the first claim to land wins, with no first-come order. gonk
-ledger-v0.24.0 serves its clients no feed to wait on, so the pattern is for a host that embeds the
-ledger, as in [a kernel of your own](../embedding/own-kernel.md); a worker that reaches gonk through
-a door cannot wait this way yet.
+serves its clients no change feed to wait on, so the pattern is for a host that embeds the
+ledger, as in [a kernel of your own](../embedding/own-kernel.md). A worker that reaches gonk through
+a door can wait in line instead: since ledger-v0.27.0 gonk serves ikigai-ledger's fair claim queue
+(`ledger-wait`, at `urn:iki:ledger:{ledger}:wait:item:{id}`). A waiter joins with its holder's
+label and renews its place while it polls. A release offers the item to the first live waiter, and
+only that waiter may claim it until the offer ends. A place grants no authority, and one that is not
+renewed lapses.
 
 ## Work filed on a schedule
 
-Some work comes round on a clock: check the backups every hour, rotate a key every week. Since
+Some work comes around on a clock: check the backups every hour, rotate a key every week. Since
 ledger-v0.26.3 (gonk PR 460) gonk files that work itself, on a **named schedule**. A schedule only
 files an item. It never runs the work: a worker takes the item with `next` and a claim, as in the
 loop above.

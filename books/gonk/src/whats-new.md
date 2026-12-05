@@ -7,6 +7,10 @@ What has changed in The gonk Book, most recent first: the date, what was added o
 
 ## 2026-12
 
+- **2026-12-05**: The pages run ikigai-cli 0.7.0, built on the same transports as the pinned gonk. Remote workers shows how a worker waits in line for a held item through gonk's door, with the fair claim queue gonk serves since ledger-v0.27.0.
+
+  Pages: [Introduction](introduction.md), [Remote workers](ways/workers.md), [A model of your own](project/model.md)
+
 - **2026-12-05**: gonk installs by its release tag, ledger-v0.27.2, and a signed-in session writes only from its own browser, so scripts write with a certificate and the Dashboard's Cache tab loads only for signed requests. Passkeys work at a public origin, Remote workers files on a named schedule, and more pages update themselves.
 
   Pages: [Introduction](introduction.md), [The ledger in a browser](ledger/browser.md), [The Dashboard](ledger/dashboard.md), [Scripts and sentences in gonk](scripts/in-gonk.md), [Two teams, one gonk](teams/two-teams.md), [What gonk keeps secret](machines/secrets.md), [Remote workers](ways/workers.md), [A board for an epic](faces/board.md), [Plans, projects and who has what](faces/plans.md)

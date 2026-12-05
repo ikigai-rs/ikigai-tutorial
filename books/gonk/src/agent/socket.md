@@ -14,7 +14,7 @@ the version this book pins, beside gonk ([Which gonk](../introduction.md#which-g
 <!-- transcript: run -->
 ```console
 $ ikigai --version
-ikigai 0.5.3
+ikigai 0.7.0
 ```
 
 ## Start a gonk, and find its socket
