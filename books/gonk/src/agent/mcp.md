@@ -168,15 +168,21 @@ ikigai mcp: mount   override urn:iki:ledger: -> quic://127.0.0.1:1070  [certs ag
 "name":"ledger-link__sink"
 "name":"ledger-next__source"
 "name":"ledger-note__sink"
+"name":"ledger-offers__sink"
 "name":"ledger-policy__exists"
 "name":"ledger-policy__source"
 "name":"ledger-reopen__sink"
 "name":"ledger-sessions__sink"
 "name":"ledger-sessions__source"
 "name":"ledger-stalled__source"
+"name":"ledger-sweep-replays__sink"
+"name":"ledger-transition__source"
+"name":"ledger-wait__delete"
+"name":"ledger-wait__sink"
+"name":"ledger-wait__source"
 ```
 
-Thirty-five tools, each an endpoint and a verb: `ledger-append__sink` is a `sink` to
+Fifty-one tools, each an endpoint and a verb: `ledger-append__sink` is a `sink` to
 `urn:iki:ledger:append`, `ledger-next__source` a `source` of `urn:iki:ledger:next`. Eight of
 them arrived with `ikigai-ledger` 0.5.0, and [A lifecycle for your
 ledger](../ledger/lifecycle.md) uses most of them over the socket: an item's lifecycle
@@ -199,6 +205,10 @@ summaries of the agent sessions that worked an item ([Remote workers](../ways/wo
 records one), and `ledger-sessions__source`, every summary in the ledger.
 And one with 0.26: `ledger-decision__sink`, a comment that records who decided and when ([A
 ledger of your own](../ledger/your-own.md#finding-items) records one).
+And three with ledger-v0.27: `ledger-wait__sink`, `__source` and `__delete`, the fair claim queue
+a worker waits in ([Remote workers](../ways/workers.md) shows it). The list also holds
+`ledger-offers__sink`, `ledger-sweep-replays__sink` and `ledger-transition__source`, which the
+same release brought to the door; this page only lists them.
 A `__delete` tool is here only where the ledger's writer may delete (a label, a claim, a link, a
 deferral, an item's `about`).
 `ledger-item__delete` is not: deleting an item takes the ledger's delete token, and purging
@@ -265,13 +275,13 @@ whatever order they finished:
 <!-- transcript: run -->
 ```console
 $ env XDG_CONFIG_HOME="$PWD/agent/.config" ikigai mcp --override urn:iki:ledger:=quic://127.0.0.1:1070 --cert-dir agent/gonk --grant agent < agent/file.jsonl 2>/dev/null
-{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"ikigai","version":"0.5.3"}}}
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"ikigai","version":"0.7.0"}}}
 {"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"#1 urn:iki:ledger:default:item:…\n"}],"isError":false}}
 $ env XDG_CONFIG_HOME="$PWD/agent/.config" ikigai mcp --override urn:iki:ledger:=quic://127.0.0.1:1070 --cert-dir agent/gonk --grant agent < agent/retry.jsonl 2>/dev/null
-{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"ikigai","version":"0.5.3"}}}
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"ikigai","version":"0.7.0"}}}
 {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"#1 urn:iki:ledger:default:item:… existing open\n"}],"isError":false}}
 $ env XDG_CONFIG_HOME="$PWD/agent/.config" ikigai mcp --override urn:iki:ledger:=quic://127.0.0.1:1070 --cert-dir agent/gonk --grant agent < agent/check.jsonl 2>/dev/null | LC_ALL=C sort
-{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"ikigai","version":"0.5.3"}}}
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"ikigai","version":"0.7.0"}}}
 {"jsonrpc":"2.0","id":4,"result":{"content":[{"type":"text","text":"   #1  open    no priority set  Read the notes\n  iri:      urn:iki:ledger:default:item:…\n  key:      agent-task-1\n  filed:    … by urn:iki:host:gonk:client:…\n  updated:  …\n  author:   urn:iki:host:gonk:client:… (verified)\n  committer: urn:iki:host:gonk:client:… at …\n"}],"isError":false}}
 {"jsonrpc":"2.0","id":5,"result":{"content":[{"type":"text","text":"denied: `author=urn:iki:gonk:passkey:ada` refused for committer urn:iki:host:gonk:client:…: it is not the committer, the participants graph <urn:collab:participants> does not enroll the committer to act for it (prov:actedOnBehalfOf), and the committer is not an import principal (ledger:Importer). To write anyway, send no author to be the author yourself, or have the host enroll you to act for that principal\nkind: denied; class: denied"}],"isError":true}}
 {"jsonrpc":"2.0","id":6,"result":{"content":[{"type":"text","text":"tool `ledger-item__delete` is not available under this capability"}],"isError":true}}

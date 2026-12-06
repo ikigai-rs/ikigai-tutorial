@@ -65,9 +65,9 @@ door grants it to no one, and a QUIC client's grant cannot name it.
 ```console
 $ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'source urn:gk:iki:gonk:backup'
 backup gonk-store-….nq.gz
-  43 quads in 2 graph(s), … bytes of N-Quads -> … bytes gzipped
-        34  urn:iki:ledger:graph:default
-         9  urn:iki:ledger:graph:ops
+  79 quads in 2 graph(s), … bytes of N-Quads -> … bytes gzipped
+        62  urn:iki:ledger:graph:default
+        17  urn:iki:ledger:graph:ops
   sha256 (n-quads) …
   sha256 (archive) …
   scripts gonk-scripts-….json.gz: 0 script(s), 0 file(s), … bytes gzipped
@@ -92,11 +92,11 @@ backups in …/.ikigai/backups
   schedule  OFF (gonk.backup.every = "off") — keep 5
   newest    gonk-store-….nq.gz
     taken_at       …
-    quads          43
+    quads          79
     nquads_bytes   …
     archive_bytes  …
     nquads_sha256  …
-    graphs         "urn:iki:ledger:graph:default" 34, "urn:iki:ledger:graph:ops" 9
+    graphs         "urn:iki:ledger:graph:default" 62, "urn:iki:ledger:graph:ops" 17
     scripts        gonk-scripts-….json.gz: 0 script(s), 0 file(s)
   rotation  1 archive(s)
 …
@@ -114,9 +114,9 @@ into `restore`:
 <!-- transcript: run -->
 ```console
 $ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c "source urn:gk:iki:gonk:backup:archive:$(cd .ikigai/backups && ls gonk-store-*.nq.gz) | sink urn:gk:iki:gonk:restore into=$PWD/restored"
-restored 43 quads into …/restored (gzip, sha256 …)
-        34  urn:iki:ledger:graph:default
-         9  urn:iki:ledger:graph:ops
+restored 79 quads into …/restored (gzip, sha256 …)
+        62  urn:iki:ledger:graph:default
+        17  urn:iki:ledger:graph:ops
   graph set and per-graph counts match the archive exactly
   this server still holds the LIVE store; to adopt this one, stop gonk and swap the directories
 [2 uncacheable]
@@ -143,7 +143,7 @@ snapshot in pieces directly at any size, so you can see one here:
 ```console
 $ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'source urn:gk:iki:gonk:backup:chunks'
 backup gonk-chunks-…
-  43 quads in 2 graph(s), 2 bounded pieces
+  79 quads in 2 graph(s), 2 bounded pieces
   manifest sha256 …
 [uncacheable]
 $ ls .ikigai/backups/gonk-chunks-*
@@ -153,9 +153,9 @@ manifest.json
 scripts.json.gz
 $ jq -c '.format, (.pieces[] | {bytes, graphs}), .graphs' .ikigai/backups/gonk-chunks-*/manifest.json
 "gonk-chunks/1"
-{"bytes":…,"graphs":{"urn:iki:ledger:graph:default":34}}
-{"bytes":…,"graphs":{"urn:iki:ledger:graph:ops":9}}
-{"urn:iki:ledger:graph:default":34,"urn:iki:ledger:graph:ops":9}
+{"bytes":…,"graphs":{"urn:iki:ledger:graph:default":62}}
+{"bytes":…,"graphs":{"urn:iki:ledger:graph:ops":17}}
+{"urn:iki:ledger:graph:default":62,"urn:iki:ledger:graph:ops":17}
 ```
 
 The snapshot is one directory. Each piece is gzipped N-Quads from a single graph, at most 64 MiB
@@ -169,7 +169,7 @@ Restore it by name, into a new directory again:
 <!-- transcript: run -->
 ```console
 $ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c "sink urn:gk:iki:gonk:restore:chunks content=$(cd .ikigai/backups && ls -d gonk-chunks-*) into=$PWD/restored-pieces"
-restored 43 quads in 2 graph(s) into …/restored-pieces
+restored 79 quads in 2 graph(s) into …/restored-pieces
   every piece digest and graph count verified
   graph set and per-graph counts match the snapshot exactly
   this server still holds the LIVE store; stop gonk before swapping directories

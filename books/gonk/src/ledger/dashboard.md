@@ -123,17 +123,17 @@ which dates it was told:
 $ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'source urn:gk:iki:ledger:app:item:1:history' 2>/dev/null
 app#1: 4 event(s)
 … (claimed)  imported claim alpha-claude  by urn:iki:host:gonk:client:…
-…  closed done  by urn:iki:host:gonk:client:…
 …  claim alpha-claude  by urn:iki:host:gonk:client:…
+… (claimed)  closed done  by urn:iki:host:gonk:client:…
 …  release alpha-claude (closed)  by urn:iki:host:gonk:client:…
 ```
 
-`(claimed)` marks a date an importer named. Each write the seed makes takes its date in its own way:
+`(claimed)` marks a date an importer named. Imported and live events are interleaved in the order the ledger recorded them, not grouped by where they came from. Each write the seed makes takes its date in its own way:
 `append` takes `created=`, `comment` takes `created=`, `close` takes `closed-at=`, and past claims and
 releases go in as a batch of Turtle to `urn:iki:ledger:{name}:history`, which records them and changes
 nothing about the item. ⚠ One step has no date to claim. A hand-back names whoever holds the item at
-that moment, so the seed takes a live claim first, and that claim and its release say today, as the last
-two lines do. The Agents questions below are not moved by them: a release because of a close is not
+that moment, so the seed takes a live claim first, and that claim and its release say today, as the two
+lines without `(claimed)` do. The Agents questions below are not moved by them: a release because of a close is not
 letting go, and a hand-back is measured from the latest claim before it.
 
 ## Ledgers
@@ -439,8 +439,17 @@ $ open "http://localhost:1070/#invite=…"
 | Cache | `urn:cap:kernel:inspect` |
 | System | `urn:cap:gonk:system:read` |
 
+**The Cache tab opens only for this browser's signed requests** (since ledger-v0.27.1, gonk PR 468).
+It names what other callers have read, so `urn:cap:kernel:inspect` is one of the scopes a session
+cookie on its own does not keep ([Writes come from the browser that
+signed in](browser.md#writes-come-from-the-browser-that-signed-in)). A navigation carries no
+signature, so the page you open at first shows a note where the readout goes and no readout. The page's
+own script then asks for the panel with the same proof of possession it signs writes with, and the
+readout below takes the note's place, under one line that says why the tab needs this browser. The panel asked with the cookie alone, from `curl` or another browser,
+is refused, and with script turned off the tab cannot load: its note says so.
+
 <figure class="gonk-shot">
-<a class="gonk-scheme-light" href="dashboard/img/cache-light.webp"><img src="dashboard/img/cache-light.webp" loading="lazy" alt="The Dashboard's Cache tab under the heading Cache entries: totals for Entries, Live, Stale, Size, Evictions, and Hits and misses, which says not counted by this kernel, with far more entries stale than live; a note saying a stale entry stays until a read replaces it; and the start of a table with the columns Name, State, Type, Size, Depends on and Chain, listing urn:iki:gonk:render entries as live."></a><a class="gonk-scheme-dark" href="dashboard/img/cache-dark.webp"><img src="dashboard/img/cache-dark.webp" loading="lazy" alt="The Dashboard's Cache tab under the heading Cache entries: totals for Entries, Live, Stale, Size, Evictions, and Hits and misses, which says not counted by this kernel, with far more entries stale than live; a note saying a stale entry stays until a read replaces it; and the start of a table with the columns Name, State, Type, Size, Depends on and Chain, listing urn:iki:gonk:render entries as live."></a>
+<a class="gonk-scheme-light" href="dashboard/img/cache-light.webp"><img src="dashboard/img/cache-light.webp" loading="lazy" alt="The Dashboard's Cache tab: a note saying the tab needs this browser's sign-in, because it names what other callers have read, then the heading Cache entries: totals for Entries, Live, Stale, Size, Evictions, and Hits and misses, which says not counted by this kernel, with far more entries stale than live; a note saying a stale entry stays until a read replaces it; and the start of a table with the columns Name, State, Type, Size, Depends on and Chain, listing urn:iki:gonk:render entries as live."></a><a class="gonk-scheme-dark" href="dashboard/img/cache-dark.webp"><img src="dashboard/img/cache-dark.webp" loading="lazy" alt="The Dashboard's Cache tab: a note saying the tab needs this browser's sign-in, because it names what other callers have read, then the heading Cache entries: totals for Entries, Live, Stale, Size, Evictions, and Hits and misses, which says not counted by this kernel, with far more entries stale than live; a note saying a stale entry stays until a read replaces it; and the start of a table with the columns Name, State, Type, Size, Depends on and Chain, listing urn:iki:gonk:render entries as live."></a>
 <figcaption>The Cache tab's first screen: the totals, and the table of entries beginning.</figcaption>
 </figure>
 

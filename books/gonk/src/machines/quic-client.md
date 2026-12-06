@@ -270,7 +270,7 @@ added with `--scope` stays only if the next `--force` names it again.
 ikigai-repo 0.6.0 split its exec scopes by verb. The git facades now need `urn:cap:exec:read:git`
 and the `gh` facades need `urn:cap:exec:read:gh`; `urn:cap:exec:write:git` is reserved for a
 future write facade, and the old `urn:cap:exec:git` and `urn:cap:exec:gh` grant nothing. gonk
-moved in PR 401 (in ledger-v0.24.2, which this book pins), so its grants spell the read scopes,
+moved in PR 401 (ledger-v0.24.2 and later), so its grants spell the read scopes,
 as above. A gonk started over a `grants.json` that still names an old spelling rewrites
 each one in place, once, after backing the file up beside itself
 (`grants.json.bak-<UTC stamp>-exec-split`), says so on standard error, and writes one audit

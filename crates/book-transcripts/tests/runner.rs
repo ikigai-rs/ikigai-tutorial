@@ -205,6 +205,29 @@ fn have(tool: &str) {
     assert!(found, "this test drives `{tool}`, which is not on PATH");
 }
 
+/// gonk on Linux prints one platform line before its banner; the page shows the banner alone, and
+/// a server still has to start. Any other line ahead of the banner is still a failure.
+#[test]
+fn a_leading_glibc_arena_line_is_not_part_of_a_servers_banner() {
+    let banner = "echo 'gonk: set the glibc malloc arena limit to 2' >&2; echo 'hello banner' >&2; exec sleep 30";
+    let ok = console("serve", &[&format!("$ sh -c \"{banner}\""), "hello banner"]);
+    let out = Book::new("arena-ok", &page(&[&ok])).run();
+    assert!(
+        out.status.success(),
+        "{}\n{}",
+        text(&out.stdout),
+        text(&out.stderr)
+    );
+
+    let other = "echo 'gonk: something else' >&2; echo 'hello banner' >&2; exec sleep 30";
+    let bad = console("serve", &[&format!("$ sh -c \"{other}\""), "hello banner"]);
+    let out = Book::new("arena-other", &page(&[&bad])).run();
+    assert!(
+        !out.status.success(),
+        "another leading line must still fail"
+    );
+}
+
 /// The serving fixture: a server binds port 0 and prints the port it chose; the page shows the
 /// port it chose when the page was written; the next command, written with that port, reaches
 /// this run's server; and the page may not claim a second port for the same server.

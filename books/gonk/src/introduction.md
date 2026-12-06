@@ -81,19 +81,23 @@ and the check reads `…` as "anything here".
 
 ## Which gonk
 
-gonk is not on crates.io yet. This book pins it to one git revision, held in one place
-(`books/gonk/gonk.rev`) that the book, the transcript check and CI all read, and installs it
-from there:
+gonk is not on crates.io yet. This book pins it to one release and installs it by that release's
+tag:
 
-<!-- transcript: manual — the check installs this revision itself (scripts/test-transcripts.sh), reading the same file -->
+<!-- transcript: manual — the check installs the tag's revision itself (scripts/test-transcripts.sh), reading the same files -->
 ```console
-$ cargo install --locked --git https://github.com/ikigai-rs/ikigai-gonk --rev {{#include ../gonk.rev}}
+$ cargo install --locked --git https://github.com/ikigai-rs/ikigai-gonk --tag {{#include ../gonk.tag}}
 ```
 
-The modules it links are published crates: `ikigai-core` 0.3.5, `ikigai-ledger` 0.23.0,
-`ikigai-store` 0.5.0, `ikigai-browse` 0.22.0, `ikigai-script` 0.5.0 and `ikigai-nl` 0.6.0. The
-book's own crates (the ones its Rust listings and in-page cells run) lock the same releases, so a
-cell, a listing and a `console` block all answer from one ledger. gonk serves
+The tag is in one file (`books/gonk/gonk.tag`) and the revision it names is in another
+(`books/gonk/gonk.rev`). The transcript check and CI install that revision, and they stop
+before installing anything if the tag has come to name a different one.
+
+At ledger-v0.27.2, the modules it links are published crates: `ikigai-core` 0.5.8, `ikigai-ledger`
+0.27.2, `ikigai-store` 0.7.2, `ikigai-browse` 0.25.0, `ikigai-script` 0.7.0 and `ikigai-nl` 0.8.0.
+The book's own crates (the ones its Rust listings and in-page cells run) lock the same minor
+releases (`ikigai-core` 0.5, `ikigai-ledger` 0.27, `ikigai-store` 0.7), so a cell, a listing and a
+`console` block all answer from one ledger. gonk serves
 scripts and drafting at `urn:script:*` and `urn:nl:*`.
 
 This gonk's HTTP door lets a caller with no identity read the ledgers and write nothing (gonk
@@ -120,8 +124,8 @@ $ cargo install --locked --git https://github.com/ikigai-rs/ikigai-tutorial mode
 From [A ledger of your own](ledger/your-own.md) on, a page also runs `ikigai`, the command-line host,
 as the other process that reaches gonk. It IS on crates.io, so it is pinned to one exact
 version, in one file (`books/gonk/ikigai-cli.version`) that the check and CI read the same
-way. It is 0.5.3, a patch release of the 0.5 line whose transports (`ikigai-ipc`, `-wire` and `-web`
-0.5.0) the pinned gonk was built with, so the two speak the same wire. The book's own crates take the in-page kernel's grammar from `ikigai-engine`; that is a
+way. It is 0.7.0, the release built on the same transports (`ikigai-ipc`, `-wire` and `-web` 0.7.0) as
+the pinned gonk, so the two speak the same wire. The book's own crates take the in-page kernel's grammar from `ikigai-engine`; that is a
 different program and no page runs it as `ikigai`. The QUIC keep-alive a client
 sends since 0.1.56 is answered by this gonk's door, so a call that is silent for a while (a real
 model drafting or explaining) is not lost over `quic://`.

@@ -109,6 +109,17 @@ if [ "${#rev}" -ne 40 ]; then
     exit 2
 fi
 
+# The book's install line names gonk's release tag (`books/gonk/gonk.tag`), which a reader can
+# remember; the check installs the revision, which cannot move. A tag can be moved, so the two
+# must still agree: the tag's commit is asked of GitHub, and a tag that names any other revision
+# (or no longer exists) stops the check before anything is installed.
+tag="$(tr -d '[:space:]' < books/gonk/gonk.tag)"
+tagged="$(git ls-remote https://github.com/ikigai-rs/ikigai-gonk "refs/tags/$tag^{}" "refs/tags/$tag" | sort -k2 -r | head -n 1 | cut -f1)"
+if [ "$tagged" != "$rev" ]; then
+    echo "books/gonk/gonk.tag names '$tag', which is '${tagged:-not a tag}' in ikigai-gonk, not books/gonk/gonk.rev ($rev)" >&2
+    exit 2
+fi
+
 root="target/gonk/$rev"
 if [ ! -x "$root/bin/ikigai-gonk" ]; then
     echo "installing ikigai-gonk at $rev into $root (once per revision)"

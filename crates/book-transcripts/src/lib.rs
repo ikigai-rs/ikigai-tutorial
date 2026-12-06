@@ -541,6 +541,20 @@ fn collect(dir: &Path, out: &mut Vec<PathBuf>) -> std::io::Result<()> {
     Ok(())
 }
 
+/// The one platform line gonk prints first on Linux, before anything else it says: it sets, or
+/// leaves alone, the glibc malloc arena limit (`gonk: set the glibc malloc arena limit to 2`,
+/// `gonk: leaving the glibc malloc arena limit to MALLOC_ARENA_MAX / GLIBC_TUNABLES`). macOS
+/// prints nothing like it, so a page cannot show it without being wrong on one of the two.
+pub fn is_platform_notice(line: &str) -> bool {
+    line.trim_start().starts_with("gonk: ") && line.contains("glibc malloc arena limit")
+}
+
+/// Drop that line where it leads the output, and only there: a copy anywhere else still counts.
+pub fn without_leading_platform_notice(lines: Vec<String>) -> Vec<String> {
+    let skip = lines.iter().take_while(|l| is_platform_notice(l)).count();
+    lines.into_iter().skip(skip).collect()
+}
+
 /// Drop what legitimately differs and means nothing: blank lines and trailing whitespace.
 pub fn normalize<I, S>(lines: I) -> Vec<String>
 where
@@ -714,6 +728,34 @@ mod tests {
 
     fn s(v: &[&str]) -> Vec<String> {
         v.iter().map(|x| x.to_string()).collect()
+    }
+
+    #[test]
+    fn only_gonks_glibc_arena_line_is_a_platform_notice_and_only_when_it_leads() {
+        for line in [
+            "gonk: set the glibc malloc arena limit to 2",
+            "gonk: leaving the glibc malloc arena limit to MALLOC_ARENA_MAX / GLIBC_TUNABLES",
+        ] {
+            assert!(is_platform_notice(line), "{line}");
+        }
+        assert!(!is_platform_notice("gonk: something else went wrong"));
+        assert!(!is_platform_notice(
+            "ikigai-gonk 0.1.3 — holding the store at …"
+        ));
+        let lead = s(&[
+            "gonk: set the glibc malloc arena limit to 2",
+            "ikigai-gonk 0.1.3 — holding the store at /x",
+            "gonk: set the glibc malloc arena limit to 2",
+        ]);
+        assert_eq!(
+            without_leading_platform_notice(lead),
+            s(&[
+                "ikigai-gonk 0.1.3 — holding the store at /x",
+                "gonk: set the glibc malloc arena limit to 2"
+            ])
+        );
+        let none = s(&["ikigai-gonk 0.1.3 — holding the store at /x"]);
+        assert_eq!(without_leading_platform_notice(none.clone()), none);
     }
 
     #[test]

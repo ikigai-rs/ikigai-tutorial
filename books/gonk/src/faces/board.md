@@ -201,7 +201,8 @@ In flight (1)
 ```
 
 The board does not update itself. It reads when the page loads or its form is sent, so reload it to
-see a change. The [next chapter](plans.md) says what gonk's push stream will add.
+see a change; gonk's own ledger and item pages, unlike a face, [update
+themselves](../ledger/browser.md#when-gonk-restarts). The [next chapter](plans.md) says what gonk's push stream will add.
 
 ## The label tally
 
