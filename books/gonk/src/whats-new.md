@@ -7,6 +7,10 @@ What has changed in The gonk Book, most recent first: the date, what was added o
 
 ## 2026-12
 
+- **2026-12-05**: Scripts and sentences in gonk repairs a first draft that leaves out a PREFIX line, which the check refuses. At this gonk, a predicate the grounding does not list only gets a warning.
+
+  Pages: [Scripts and sentences in gonk](scripts/in-gonk.md)
+
 - **2026-12-05**: The ledger in a browser says that gonk on Linux prints one glibc malloc arena line before its banner, and that macOS does not. The transcripts here show the banner alone.
 
   Pages: [The ledger in a browser](ledger/browser.md)

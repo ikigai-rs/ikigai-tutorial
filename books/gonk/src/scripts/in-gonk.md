@@ -393,17 +393,25 @@ test](../../code/sentence.html#a-draft-the-check-passed-and-should-not-have) pin
 ### The attempts, and where the draft came from
 
 `as=` picks the face of the answer. `as=application/json` is every attempt with what the check
-said of it — here for an ask whose first draft the check refuses, so the drafter repairs it:
+said of it — here for an ask whose first draft the check refuses, so the drafter repairs it (the
+`sub` only shortens the parser's list of what it expected):
 
 <!-- transcript: run -->
 ```console
-$ printf 'the titles of the open items' | ikigai --connect quic://127.0.0.1:1070 --cert-dir .config/ikigai/gonk/quic/clients/bot -c 'sink urn:nl:sparql save=team-titles focus=urn:iki:ledger:graph:default as=application/json' 2>/dev/null | jq -r '.status, .script, (.attempts[] | "attempt \(.n) by \(.model): valid=\(.valid) \(.errors | join("; "))"), "preview: \(.check.preview.rows | length) row(s)"'
+$ printf 'the titles of the open items' | ikigai --connect quic://127.0.0.1:1070 --cert-dir .config/ikigai/gonk/quic/clients/bot -c 'sink urn:nl:sparql save=team-titles focus=urn:iki:ledger:graph:default as=application/json' 2>/dev/null | jq -r '.status, .script, (.attempts[] | "attempt \(.n) by \(.model): valid=\(.valid) \(.errors | join("; ") | sub(", \\[(.|\\n)*"; ", …"))"), "preview: \(.check.preview.rows | length) row(s)"'
 saved
 urn:script:team-titles
-attempt 1 by stub: valid=false the predicate <https://ikigai-rs.dev/ns/ledger#isOpen> is used by none of the graphs this query reads and is not in the vocabulary
+attempt 1 by stub: valid=false not a SPARQL query (error at 3:89: expected one of Prefix not found, …
 attempt 2 by stub: valid=true
 preview: 3 row(s)
 ```
+
+Attempt 1 refers to `dcterms:title` but never declares the prefix: it has no `PREFIX dcterms:`
+line, so it does not parse (`Prefix not found` at line 3), and the check refuses any draft that
+does not parse. The drafter sends the model that refusal and asks again. Attempt 2 declares the
+prefix, passes, and its preview finds the three open items. A predicate the ledger does not use
+is not such a refusal on this page's gonk: the grounding lists only a graph's first predicates,
+so the check only warns that the predicate is unknown "as far as the grounding shows".
 
 `as=text/turtle` is the drafting's provenance in PROV-O: the activity, the grounding and prompts
 it used (each by digest), every attempt as an entity with its model, its text and its verdict, and
