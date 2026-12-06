@@ -62,11 +62,13 @@ ORDER BY ?number";
 /// An ask whose first draft the check refuses and whose repair it passes.
 pub const ASK_TITLES: &str = "the titles of the open items";
 
-/// The first draft for [`ASK_TITLES`]: `ledger:state` is no predicate the ledger graph uses.
+/// The first draft for [`ASK_TITLES`]: `ledger:isOpen` is no predicate the ledger graph uses, and
+/// the vocabulary does not know it. (`ledger:state` was the first draft until gonk's ledger graph
+/// held lifecycle states, which made it a predicate in use.)
 pub const TITLES_FIRST: &str = "PREFIX ledger: <https://ikigai-rs.dev/ns/ledger#>
 PREFIX dcterms: <http://purl.org/dc/terms/>
 SELECT ?title WHERE {
-  GRAPH <urn:iki:ledger:graph:default> { ?item ledger:state ledger:open ; dcterms:title ?title }
+  GRAPH <urn:iki:ledger:graph:default> { ?item ledger:isOpen true ; dcterms:title ?title }
 } ORDER BY ?title";
 
 /// Its repair, once the prompt carries what the check refused.

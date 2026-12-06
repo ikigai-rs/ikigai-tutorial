@@ -92,6 +92,7 @@ $ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'describe urn:gk:iki:ledger
 <urn:ikigai:contract:ledger-append:sink:b3:…:input:modified> ik:inputName "modified" ;
 <urn:ikigai:contract:ledger-append:sink:b3:…:input:key> ik:inputName "key" ;
 <urn:ikigai:contract:ledger-append:sink:b3:…:input:as> ik:inputName "as" ;
+<urn:ikigai:contract:ledger-append:sink:b3:…:input:idempotency-key> ik:inputName "idempotency-key" ;
 ```
 
 (`[computed]` comes first because the cli writes its status line to standard error, which does
@@ -102,7 +103,9 @@ different IRI; the page writes `…` where the digest goes. Each input is declar
 type; `content` is the one a value or a pipe lands in. `key` is the caller's own name for the
 item: an append whose key is already taken files nothing and answers the item that holds it,
 which is how [part 5's sync](../spec/ledger.md) and the [bridges](../bridges/roborev.md) file
-each thing once. `as=application/json` asks for the answer in the ledger's JSON face. An agent's tool schema is this graph,
+each thing once. `idempotency-key` is the token for retrying a write safely: a repeat under the same token
+from the same caller within 24 hours gets the first answer again and writes nothing
+([A ledger of your own](../ledger/your-own.md) shows it on `comment`). `as=application/json` asks for the answer in the ledger's JSON face. An agent's tool schema is this graph,
 read from the ledger itself, so it cannot drift from what the ledger accepts.
 
 ## The same names, from the config home

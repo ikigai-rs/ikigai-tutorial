@@ -538,7 +538,9 @@ urn:iki:ledger:{ledger}:label
 urn:iki:ledger:{ledger}:lapse
 urn:iki:ledger:{ledger}:link
 urn:iki:ledger:{ledger}:note
+urn:iki:ledger:{ledger}:offers
 urn:iki:ledger:{ledger}:reopen
+urn:iki:ledger:{ledger}:sweep-replays
 urn:iki:store:graph-update
 urn:iki:store:graph-written:{graph}
 $ LC_ALL=C comm -13 alpha.tools manager.tools | grep -c '^urn:repo:shop:'

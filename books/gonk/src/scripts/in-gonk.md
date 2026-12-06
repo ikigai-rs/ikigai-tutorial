@@ -328,17 +328,17 @@ This page's gonk shows the same shape at its own size. The actions are counted a
 <!-- transcript: run -->
 ```console
 $ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'source urn:gk:nl:grounding parts=vocabulary,graphs,examples as=application/json' 2>/dev/null | jq -r '.actions.note, (.vocabulary, .graphs, .examples | "\(.source): \(.shown) of \(.of)")'
-left out: parts= did not ask for it (158 offered)
-urn:ikigai:vocab: 275 of 275
+left out: parts= did not ask for it (165 offered)
+urn:ikigai:vocab: 329 of 329
 urn:iki:store:graphs: 1 of 1
 urn:script:catalog: 1 of 1
 $ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'source urn:gk:nl:grounding parts=vocabulary,graphs,examples focus=urn:iki:ledger:graph:default as=application/json' 2>/dev/null | jq -r '.vocabulary, .graphs, .examples | "\(.source): \(.shown) of \(.of)"'
-urn:ikigai:vocab: 0 of 275
+urn:ikigai:vocab: 0 of 329
 urn:iki:store:graphs: 1 of 1
 urn:script:catalog: 1 of 1
 ```
 
-Unfocused, the model would be shown all 275 terms of the vocabulary; focused on the ledger graph,
+Unfocused, the model would be shown all 329 terms of the vocabulary; focused on the ledger graph,
 the graph's own shape and the example that reads it, and no term, since none mentions the graph.
 
 Every draft on this page passes `focus=` all the same: what the model is not shown, it cannot
@@ -400,7 +400,7 @@ said of it — here for an ask whose first draft the check refuses, so the draft
 $ printf 'the titles of the open items' | ikigai --connect quic://127.0.0.1:1070 --cert-dir .config/ikigai/gonk/quic/clients/bot -c 'sink urn:nl:sparql save=team-titles focus=urn:iki:ledger:graph:default as=application/json' 2>/dev/null | jq -r '.status, .script, (.attempts[] | "attempt \(.n) by \(.model): valid=\(.valid) \(.errors | join("; "))"), "preview: \(.check.preview.rows | length) row(s)"'
 saved
 urn:script:team-titles
-attempt 1 by stub: valid=false the predicate <https://ikigai-rs.dev/ns/ledger#state> is used by none of the graphs this query reads and is not in the vocabulary
+attempt 1 by stub: valid=false the predicate <https://ikigai-rs.dev/ns/ledger#isOpen> is used by none of the graphs this query reads and is not in the vocabulary
 attempt 2 by stub: valid=true
 preview: 3 row(s)
 ```

@@ -123,17 +123,17 @@ which dates it was told:
 $ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'source urn:gk:iki:ledger:app:item:1:history' 2>/dev/null
 app#1: 4 event(s)
 … (claimed)  imported claim alpha-claude  by urn:iki:host:gonk:client:…
-…  closed done  by urn:iki:host:gonk:client:…
 …  claim alpha-claude  by urn:iki:host:gonk:client:…
+… (claimed)  closed done  by urn:iki:host:gonk:client:…
 …  release alpha-claude (closed)  by urn:iki:host:gonk:client:…
 ```
 
-`(claimed)` marks a date an importer named. Each write the seed makes takes its date in its own way:
+`(claimed)` marks a date an importer named. Imported and live events are interleaved in the order the ledger recorded them, not grouped by where they came from. Each write the seed makes takes its date in its own way:
 `append` takes `created=`, `comment` takes `created=`, `close` takes `closed-at=`, and past claims and
 releases go in as a batch of Turtle to `urn:iki:ledger:{name}:history`, which records them and changes
 nothing about the item. ⚠ One step has no date to claim. A hand-back names whoever holds the item at
-that moment, so the seed takes a live claim first, and that claim and its release say today, as the last
-two lines do. The Agents questions below are not moved by them: a release because of a close is not
+that moment, so the seed takes a live claim first, and that claim and its release say today, as the two
+lines without `(claimed)` do. The Agents questions below are not moved by them: a release because of a close is not
 letting go, and a hand-back is measured from the latest claim before it.
 
 ## Ledgers
