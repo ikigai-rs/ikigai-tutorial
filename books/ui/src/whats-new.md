@@ -5,6 +5,12 @@
 
 What has changed in Building ikigai UIs, most recent first: the date, what was added or changed, and the pages to read for it. Smaller upkeep (moving to a newer release when nothing a reader does changes, a corrected link, a typo) is not listed.
 
+## 2026-12
+
+- **2026-12-09**: Live data's cache readouts now show the hit and miss counts ikigai-core 0.5.11 prints under the eviction count.
+
+  Pages: [Live data and history](model/live.md)
+
 ## 2026-11
 
 - **2026-11-27**: The other books now links The ikigai-learn Book, about teaching with ikigai, and says the library lists all six books.

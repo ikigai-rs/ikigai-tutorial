@@ -18,6 +18,11 @@
 # A chapter that is still a stub gets no entry; it gets one when it is written.
 
 [[change]]
+date = "2026-12-09"
+summary = "Live data's cache readouts now show the hit and miss counts ikigai-core 0.5.11 prints under the eviction count."
+pages = ["model/live.md"]
+
+[[change]]
 date = "2026-12-04"
 summary = "Pages that said golden thread now say thread or dependency, in The ikigai Book's terms: a write cuts the thread named after what it wrote, and every view that read it is computed again."
 pages = ["model/composed.md", "model/xslt.md", "introduction.md"]
