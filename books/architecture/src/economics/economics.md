@@ -79,6 +79,30 @@ the next read. A view that depended on something the close did *not* touch would
 from cache. This is cache invalidation that is neither a guess nor a manual chore — it is a
 consequence of naming dependencies honestly.
 
+## A swap, and what it recomputes
+
+A write changes what a name answers. A **swap** changes which doors answer at all, while the
+kernel runs. Two kinds of space do it, and *The ikigai Book* teaches both in [A space that
+changes while it runs](../../applied/live-space.html#a-swappable-space-doors-built-in-rust):
+
+- **A swappable space** (`Swappable`, `SpaceKind::Swappable`): a space with a fixed name whose
+  doors a host builds in Rust and replaces in one call. The topology graph shows it as
+  `ik:SwappableSpace`, with `ik:space` pointing at the arrangement in force.
+- **A dynamic space** (`DynamicSpace`, `ik:DynamicSpace`): a swappable space whose new arrangement
+  comes from a declaration, a resource someone writes.
+
+For the accounting, a swap is two operations the kernel already has:
+
+- **A cut of the space's own thread.** Every answer whose resolution reached the space (a hit, a
+  miss that fell through to a later space, or a frame the space built) carries that thread as a
+  dependency the kernel recorded. Nobody declares it. The cut recomputes all of them, including
+  the answers of doors the swap kept: the cut is coarse.
+- **A bindings change.** It cuts `urn:kernel:bindings`, so the catalog, the manifold and every
+  description recompute.
+
+So a swap costs one recompute of each answer the space had served, and of the faces derived from
+the bindings. An answer that never reached the space is still served from the cache.
+
 ## Cacheability is only as good as the least-cacheable dependency
 
 Here is the trap, and it is the one thing from this chapter to carry away. Effective cacheability

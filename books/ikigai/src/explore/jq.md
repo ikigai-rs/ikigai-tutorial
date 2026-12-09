@@ -98,8 +98,8 @@ trace  urn:json:query
   client      ikigai repl  ·  capability: root (full authority)
   transport   embedded · in-process
 &#32;
-urn:json:query   json-query · computed · ThreadId(1) · — · answered-by=urn:iki:space:json   → 95b  [&quot;M 4.9 - 8 km SE of Seldovia Village, A…
-└─ urn:file:quakes-2024-01-01.geojson   quakes-window · cached · ThreadId(1) · —</pre>
+urn:json:query   json-query · computed · ThreadId(1) · — · answered-by=urn:iki:space:json verb=source   → 95b  ["M 4.9 - 8 km SE of Seldovia Village, A…
+└─ urn:file:quakes-2024-01-01.geojson   quakes-window · cached · ThreadId(1) · — · verb=source</pre>
 </div>
 
 `tsunami` is a flag USGS sets to 1 on larger earthquakes in oceanic regions; it does not

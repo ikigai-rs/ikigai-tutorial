@@ -86,22 +86,22 @@ trace  urn:iki:tutorial:sheet:cell:A3
   client      ikigai repl  ·  capability: root (full authority)
   transport   embedded · in-process
 &#32;
-urn:iki:tutorial:sheet:cell:A3   sheet-cell · computed · ThreadId(1) · —   → 2b  17
-├─ urn:iki:tutorial:sheet:input:A3   sheet-input · cached · ThreadId(1) · —
-├─ urn:iki:tutorial:sheet:precedents:A3   sheet-precedents · computed · ThreadId(1) · —
-│  ├─ urn:iki:tutorial:sheet:refs:A3   sheet-refs · cached · ThreadId(1) · —
-│  ├─ urn:iki:tutorial:sheet:refs:A2   sheet-refs · cached · ThreadId(1) · —
-│  └─ urn:iki:tutorial:sheet:refs:A1   sheet-refs · computed · ThreadId(1) · —
-│     └─ urn:iki:tutorial:sheet:input:A1   sheet-input · computed · ThreadId(1) · —
-├─ urn:iki:tutorial:sheet:formula:A3   sheet-formula · cached · ThreadId(1) · —
-└─ urn:iki:tutorial:sheet:cell:A2   sheet-cell · computed · ThreadId(1) · —
-   ├─ urn:iki:tutorial:sheet:input:A2   sheet-input · cached · ThreadId(1) · —
-   ├─ urn:iki:tutorial:sheet:precedents:A2   sheet-precedents · computed · ThreadId(1) · —
-   │  ├─ urn:iki:tutorial:sheet:refs:A2   sheet-refs · cached · ThreadId(1) · —
-   │  └─ urn:iki:tutorial:sheet:refs:A1   sheet-refs · cached · ThreadId(1) · —
-   ├─ urn:iki:tutorial:sheet:formula:A2   sheet-formula · cached · ThreadId(1) · —
-   └─ urn:iki:tutorial:sheet:cell:A1   sheet-cell · computed · ThreadId(1) · —
-      └─ urn:iki:tutorial:sheet:input:A1   sheet-input · cached · ThreadId(1) · —</pre>
+urn:iki:tutorial:sheet:cell:A3   sheet-cell · computed · ThreadId(1) · — · verb=source   → 2b  17
+├─ urn:iki:tutorial:sheet:input:A3   sheet-input · cached · ThreadId(1) · — · verb=source
+├─ urn:iki:tutorial:sheet:precedents:A3   sheet-precedents · computed · ThreadId(1) · — · verb=source
+│  ├─ urn:iki:tutorial:sheet:refs:A3   sheet-refs · cached · ThreadId(1) · — · verb=source
+│  ├─ urn:iki:tutorial:sheet:refs:A2   sheet-refs · cached · ThreadId(1) · — · verb=source
+│  └─ urn:iki:tutorial:sheet:refs:A1   sheet-refs · computed · ThreadId(1) · — · verb=source
+│     └─ urn:iki:tutorial:sheet:input:A1   sheet-input · computed · ThreadId(1) · — · verb=source
+├─ urn:iki:tutorial:sheet:formula:A3   sheet-formula · cached · ThreadId(1) · — · verb=source
+└─ urn:iki:tutorial:sheet:cell:A2   sheet-cell · computed · ThreadId(1) · — · verb=source
+   ├─ urn:iki:tutorial:sheet:input:A2   sheet-input · cached · ThreadId(1) · — · verb=source
+   ├─ urn:iki:tutorial:sheet:precedents:A2   sheet-precedents · computed · ThreadId(1) · — · verb=source
+   │  ├─ urn:iki:tutorial:sheet:refs:A2   sheet-refs · cached · ThreadId(1) · — · verb=source
+   │  └─ urn:iki:tutorial:sheet:refs:A1   sheet-refs · cached · ThreadId(1) · — · verb=source
+   ├─ urn:iki:tutorial:sheet:formula:A2   sheet-formula · cached · ThreadId(1) · — · verb=source
+   └─ urn:iki:tutorial:sheet:cell:A1   sheet-cell · computed · ThreadId(1) · — · verb=source
+      └─ urn:iki:tutorial:sheet:input:A1   sheet-input · cached · ThreadId(1) · — · verb=source</pre>
 </div>
 
 Read it from the bottom. `A1`'s value was computed, because its input changed. `A2`'s was

@@ -129,7 +129,9 @@ lto = true
 # 0.2.12 is the floor (set 2026-11-02, ledger #2853): the newest release, which the books' cells
 # print (`source urn:kernel:cache` names its policy and evictions) and the status chapter names.
 # 0.5.7: the core 0.5 cascade, 0.5.7 = clean reuse on by default (ledger item 4676; was "0.4.3", on core 0.4).
-ikigai-core = "0.5.7"
+# 0.5.11 is the floor (set 2026-12-09, ledger item 4842): `Swappable`, the swap observer and
+# `SpaceKind::Swappable`, which "A space that changes while it runs" teaches (crates/live-space/src/swap.rs).
+ikigai-core = "0.5.11"
 # `TurtleRenderer`: the projection of a `Description` to Turtle, injected into the
 # kernel so `urn:kernel:catalog` and `Meta` answer in the book's own host. 0.1.109 is the pin, paired
 # with core 0.1.109 (set 2026-10-21): since 0.1.105 it renders the ArgSpec shape (input groups,
@@ -400,7 +402,10 @@ oxrdf = "0.3"
 # already held, so only the ledger moved in it. The old pin "0.22.0" was a ceiling below 0.23.0.
 # A 0.x caret: also a ceiling (<0.24.0).
 # 0.27.0: the core 0.5 cascade (ledger item 4676; was "0.26.3", on core 0.4).
-ikigai-ledger = "0.27.0"
+# 0.27.3 is the floor (set 2026-12-09, ledger item 4842): core 0.5.9 and later recompute every
+# answer that reads `Invocation::now`, and 0.27.3 computes `next`, `stalled`, `counts` and the
+# doctor at `pinned_now` or `operational_now` instead, so they stay cacheable (ledger #4762).
+ikigai-ledger = "0.27.3"
 # The store the ledger is written in. In-memory only here (`persistent`, the RocksDB backend,
 # stays off): a book's kernel holds nothing past the process, and the page's kernel cannot link
 # RocksDB at all. 0.2.25 is the pin (set 2026-10-23), because it changes what a page prints: since
@@ -445,7 +450,11 @@ ikigai-ledger = "0.27.0"
 # one on ikigai-core 0.2, the streams release (ledger #2261); the old pin "0.2.25" was a ceiling
 # below 0.3.0 that held it on core 0.1. A 0.x caret: also a ceiling (<0.4.0).
 # 0.7.1: the core 0.5 cascade (ledger item 4676; was "0.6.2", on core 0.4).
-ikigai-store = { version = "0.7.1", default-features = false }
+# 0.7.2 is the floor (set 2026-12-09, ledger item 4842): from core 0.5.10 an answer that read
+# `Invocation::now` is not cached, and 0.7.1's SPARQL doors read it on every query, so the
+# ledger's `next` stopped caching; 0.7.2 reads the clock only for a query that may call NOW()
+# (ledger #4684).
+ikigai-store = { version = "0.7.2", default-features = false }
 # The repository browser and its model-derived layers (explain, review, findings), for The gonk
 # Book's "Explain, with a mounted model" and "One-off review". 0.19.0 is the pin (set 2026-10-20;
 # later 0.19.x releases are inside the caret): the review pass and the judge loop stop at the first `Refused` or `RetryAfter`

@@ -19,6 +19,11 @@
 # The entries before 2026-10-15 were written from the repository's history, one per change.
 
 [[change]]
+date = "2026-12-09"
+summary = "A swappable space, for doors a host builds in Rust, is now in A space that changes while it runs: when to pick it over a dynamic space, one swap that recomputes what read through the old doors, and the swap's status and observer. The book builds against ikigai-core 0.5.11."
+pages = ["applied/live-space.md", "modules/status.md"]
+
+[[change]]
 date = "2026-12-04"
 summary = "The book now names two kinds of thread: a dependency, which the kernel records because a resolution examined a name, and a golden thread, which an application declares and cuts itself. The glossary defines both, with dependency set, cut and thread, and two chapters are renamed to match."
 pages = ["glossary.md", "getting-started/golden-threads.md", "getting-started/payoff.md", "getting-started/resolution.md", "getting-started/configuration.md", "applied/spreadsheet-3.md"]

@@ -387,9 +387,9 @@ trace  urn:iki:tutorial:live:picture
   client      ikigai repl  ·  capability: root (full authority)
   transport   embedded · in-process
 &#32;
-urn:iki:tutorial:live:picture   alias-view · computed · ThreadId(1) · — · answered-by=urn:iki:space:dynamic:workshop   → 10512b  &lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; …
-└─ urn:diagram:kernel   diagram-kernel · computed · ThreadId(1) · — · answered-by=urn:iki:space:diagram defaulted=scheme
-   └─ urn:kernel:topology   kernel-topology · computed · ThreadId(1) · — · defaulted=as
+urn:iki:tutorial:live:picture   alias-view · computed · ThreadId(1) · — · answered-by=urn:iki:space:dynamic:workshop verb=source   → 10512b  &lt;svg xmlns="http://www.w3.org/2000/svg" …
+└─ urn:diagram:kernel   diagram-kernel · computed · ThreadId(1) · — · answered-by=urn:iki:space:diagram defaulted=scheme verb=source
+   └─ urn:kernel:topology   kernel-topology · computed · ThreadId(1) · — · defaulted=as verb=source
 narrowed — capability: urn:cap:kernel:listen
 error: denied: capability does not grant `urn:cap:kernel:inspect` (declared by `urn:diagram:kernel`)
 error: denied: capability does not grant `urn:cap:kernel:inspect` (declared by `urn:diagram:kernel`)
@@ -702,6 +702,99 @@ it. The view's answer is a cache entry of its own that depends on the target's: 
 `urn:kernel:bindings` redraws both. Inside a dynamic space it also hangs from the space's
 thread, so the next change to the declaration cuts it, like everything else the space served.
 
+## A swappable space: doors built in Rust
+
+<!-- urn-gate: illustration urn:iki:space:swappable:titles — the swappable space's name, and its
+     thread's. A space and a thread, not a resource. -->
+
+A dynamic space rebuilds its doors from data. Some hosts build their doors in Rust instead: a
+mount per configured root, an endpoint over a connection the host just opened. For them,
+`ikigai-core` 0.5.11 has `Swappable`, a space with a fixed name whose doors the host replaces
+in one call. Pick by where the next set of doors comes from:
+
+| the next doors come from | use | how they change |
+|---|---|---|
+| a declaration someone edits | `DynamicSpace`, this chapter | a write to the declaration, which the host's loop reads, checks and binds |
+| code the host runs | `Swappable` | `space.swap(&kernel, next)`, with a space the host built |
+
+The two are one mechanism: since 0.5.11 a `DynamicSpace` is a swappable space whose next doors
+come from its declaration. What is in force is still swapped in by one call, and the cut is the
+same coarse cut.
+
+The doors here are one `title` door, built from a string:
+
+```rust,ignore
+{{#include ../../../../crates/live-space/src/swap.rs:titles}}
+```
+
+The host puts the swappable space behind a fixed layer that holds Part I's `camel-title`, the
+composite that reads `title` through the kernel. It also installs the kernel's **swap
+observer**, which a host uses to log each swap:
+
+```rust,ignore
+{{#include ../../../../crates/live-space/src/swap.rs:start}}
+```
+
+One swap, and what it changes:
+
+```rust
+# extern crate live_space;
+# extern crate ikigai_core;
+use ikigai_core::Time;
+use live_space::swap::{titles, SwapHost, CAMEL_TITLE, NOW, TITLE};
+
+let host = SwapHost::start("titles", titles("resource oriented computing"));
+assert_eq!(host.read(CAMEL_TITLE).unwrap(), "resourceOrientedComputing");
+assert!(host.is_cached(CAMEL_TITLE));
+
+// Replace the doors: one call, with a space the host built.
+host.space.swap(&host.kernel, titles("a space swapped while it runs"));
+
+// `camel-title` read `title` through the old doors, so its cached answer is gone,
+// and the next read computes it from the new ones.
+assert!(!host.is_cached(CAMEL_TITLE));
+assert_eq!(host.read(TITLE).unwrap(), "a space swapped while it runs");
+assert_eq!(host.read(CAMEL_TITLE).unwrap(), "aSpaceSwappedWhileItRuns");
+
+// The space counts and times its swaps, and the observer heard this one.
+let status = host.space.status();
+assert_eq!(status.space.as_str(), "urn:iki:space:swappable:titles");
+assert_eq!(status.swaps, 1);
+assert_eq!(status.swapped_at, Some(Time::from_millis(NOW)));
+assert_eq!(*host.heard.lock().unwrap(), vec![status]);
+```
+
+`camel-title` lives in the fixed layer, and the swap still cut its answer. That is the same
+rule as a dynamic space's: every answer whose resolution reached the swappable space hangs
+from the space's own thread, a dependency the kernel records. One call to `swap`:
+
+- **Replaces the doors** and hands back the old space.
+- **Cuts the space's own thread**, `urn:iki:space:swappable:titles`, so every cached answer
+  that read through the old doors is recomputed.
+- **Reports the changed bindings** (`Kernel::bindings_changed`), so the catalog and
+  everything else derived from the binding set recompute too.
+- **Tells the kernel's swap observer**, after the cut and outside every lock.
+
+**The status** is `SwapStatus`: the space's name, the number of swaps, and the instant of the
+last one. The instant comes from the space's own clock (`with_clock`), else from the kernel's,
+else it is `None`; this host's kernel has a clock stopped at `NOW`.
+
+**The observer** is one per kernel, set with `Kernel::set_swap_observer`, and called after
+each swap. It must not block. Two swaps at once may reach it out of order, so order its
+reports by `swaps`. A refused swap is not reported. A dynamic space refuses a bad
+declaration before it swaps, so the observer hears only the binds that went through.
+
+**The topology** names the kind. `urn:kernel:topology` describes the space as
+`ik:SwappableSpace`, with `ik:space` pointing at the arrangement in force, and in Rust its kind
+is `SpaceKind::Swappable`. A declaration can name a swappable space, which must be named, but
+cannot build one, because its doors come from the running host.
+
+**There is no capability for a swap.** Whoever holds the `Arc<Swappable>` can swap it, and
+nothing on the wire can. The design note,
+[`swappable-space.md` in ikigai-core](https://github.com/ikigai-rs/ikigai-core/blob/main/docs/design/swappable-space.md),
+covers the rest: frames built inside the space, a space mounted in two kernels, and why the
+swap is one call.
+
 ## What it does not do yet
 
 - **The cut is coarse.** Any successful change cuts everything the space served, including
@@ -738,6 +831,7 @@ shows it.
 | the picture | `urn:diagram:kernel` | ikigai-diagram 0.2.4: the host's arrangement, cached and redrawn when a bind cuts `urn:kernel:bindings`; `focus=` draws one space of it |
 | the words | `urn:iki:tutorial:live:arrangement` | a composition: the dynamic space in words, read from the same topology, cached and cut with the picture |
 | a view | `view.ttl` | data: an alias rule that resolves at the root, and grants nothing |
+| a swappable space | `urn:iki:space:swappable:titles` | core's `Swappable`, in `live_space::swap`: doors built in Rust, replaced by one `swap` that cuts and reports |
 
 Tic-tac-toe VII moved where the endpoints are bound out of the code. This chapter makes that
 data live: the host's arrangement now changes the way any other resource does, by a write,

@@ -7,6 +7,10 @@ What has changed in The ikigai Architecture, most recent first: the date, what w
 
 ## 2026-12
 
+- **2026-12-09**: A swap is now in Dependencies and the cost of a read: the swappable space, the dynamic space built on it, and what a swap costs, a cut of the space's own thread plus a bindings change. Spaces that wrap spaces shows an open breaker's state computed on every read.
+
+  Pages: [Dependencies and the cost of a read](economics/economics.md), [Spaces that wrap spaces](overlays/overlays.md)
+
 - **2026-12-04**: The economics chapter, now Dependencies and the cost of a read, separates what the kernel records about an answer, its dependencies, from the golden threads an application declares and cuts, as The ikigai Book now does.
 
   Pages: [Dependencies and the cost of a read](economics/economics.md), [Introduction](introduction.md)
