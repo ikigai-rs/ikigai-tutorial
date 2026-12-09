@@ -1847,9 +1847,9 @@ dependencies = [
 
 [[package]]
 name = "ikigai-core"
-version = "0.5.7"
+version = "0.5.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2d3269b51d4c31ec7e8d44af3ce9dee5f0dbc34940080475729c1e1eae01a10f"
+checksum = "d07567184bc9a9cf06e913f59d119cb09a6a571c00f8b6a22fd4cbc497daaea8"
 dependencies = [
  "async-trait",
  "blake3",
@@ -2043,13 +2043,14 @@ dependencies = [
 
 [[package]]
 name = "ikigai-log"
-version = "0.15.0"
+version = "0.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "924679899a280bc57eacce42a9608a84f5d17af40494fed1f4b5e77d83b586c5"
+checksum = "6b7762bed247240d49bf688925cb40f6419a5d39d06f12f5a324533433a48aea"
 dependencies = [
  "async-trait",
  "futures-util",
  "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "ikigai-core",
  "ikigai-sign",
  "oxrdf",
