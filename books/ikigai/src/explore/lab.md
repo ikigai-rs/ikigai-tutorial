@@ -118,8 +118,8 @@ not asked yet, the earliest earthquake of the week (the last in the file):
   client      ikigai repl  ·  capability: root (full authority)
   transport   embedded · in-process
 &#32;
-urn:json:query   json-query · computed · ThreadId(1) · — · answered-by=urn:iki:space:json   → 54b  &quot;M 4.7 - 272 km N of Saipan, Northern Ma…
-└─ urn:file:quakes-2024-01-01.geojson   quakes-window · cached · ThreadId(1) · —</pre>
+urn:json:query   json-query · computed · ThreadId(1) · — · answered-by=urn:iki:space:json verb=source   → 54b  "M 4.7 - 272 km N of Saipan, Northern Ma…
+└─ urn:file:quakes-2024-01-01.geojson   quakes-window · cached · ThreadId(1) · — · verb=source</pre>
 </div>
 
 The query was computed, and the line under it is the recorded week, which the query read

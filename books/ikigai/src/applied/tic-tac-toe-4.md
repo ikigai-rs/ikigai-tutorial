@@ -287,8 +287,8 @@ trace  urn:iki:tutorial:ttt:cell:0:0
   client      ikigai repl  ·  capability: root (full authority)
   transport   embedded · in-process · chain urn:iki:tutorial:ttt:game:b root
 &#32;
-urn:iki:tutorial:ttt:cell:0:0   ttt-cell · computed · ThreadId(1) · — · scope=urn:iki:tutorial:ttt:game:b root   → 1b  X
-└─ urn:iki:tutorial:ttt:stored:0:0   ttt-stored · computed · ThreadId(1) · — · answered-by=urn:iki:tutorial:ttt:game:b scope=urn:iki:tutorial:ttt:game:b root</pre>
+urn:iki:tutorial:ttt:cell:0:0   ttt-cell · computed · ThreadId(1) · — · scope=urn:iki:tutorial:ttt:game:b root verb=source   → 1b  X
+└─ urn:iki:tutorial:ttt:stored:0:0   ttt-stored · computed · ThreadId(1) · — · answered-by=urn:iki:tutorial:ttt:game:b scope=urn:iki:tutorial:ttt:game:b root verb=source</pre>
 </div>
 
 Read the two nodes. Both ran in game `b`'s chain (`scope=`). The platonic cell was answered

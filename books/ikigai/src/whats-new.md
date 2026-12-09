@@ -7,6 +7,10 @@ What has changed in The ikigai Book, most recent first: the date, what was added
 
 ## 2026-12
 
+- **2026-12-09**: A swappable space, for doors a host builds in Rust, is now in A space that changes while it runs: when to pick it over a dynamic space, one swap that recomputes what read through the old doors, and the swap's status and observer. The book builds against ikigai-core 0.5.11.
+
+  Pages: [A space that changes while it runs](applied/live-space.md), [Where this actually stands](modules/status.md)
+
 - **2026-12-04**: The book now names two kinds of thread: a dependency, which the kernel records because a resolution examined a name, and a golden thread, which an application declares and cuts itself. The glossary defines both, with dependency set, cut and thread, and two chapters are renamed to match.
 
   Pages: [Glossary](glossary.md), [Dependencies and golden threads](getting-started/golden-threads.md), [What resolution buys you](getting-started/payoff.md), [Resolution](getting-started/resolution.md), [Configuration](getting-started/configuration.md), [Spreadsheet, III: recalculation is dependencies](applied/spreadsheet-3.md)

@@ -16,6 +16,11 @@
 #   commit      the commit an entry was written from; for tooling only, never shown (optional)
 
 [[change]]
+date = "2026-12-09"
+summary = "A swap is now in Dependencies and the cost of a read: the swappable space, the dynamic space built on it, and what a swap costs, a cut of the space's own thread plus a bindings change. Spaces that wrap spaces shows an open breaker's state computed on every read."
+pages = ["economics/economics.md", "overlays/overlays.md"]
+
+[[change]]
 date = "2026-12-04"
 summary = "The economics chapter, now Dependencies and the cost of a read, separates what the kernel records about an answer, its dependencies, from the golden threads an application declares and cuts, as The ikigai Book now does."
 pages = ["economics/economics.md", "introduction.md"]

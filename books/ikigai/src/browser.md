@@ -148,7 +148,7 @@ durations to print.
   client      ikigai repl  ·  capability: root (full authority)
   transport   embedded · in-process
 &#32;
-urn:iki:tutorial:title   title · computed · ThreadId(1) · —   → 27b  resource oriented computing</pre>
+urn:iki:tutorial:title   title · computed · ThreadId(1) · — · verb=source   → 27b  resource oriented computing</pre>
 </div>
 
 The `—` in the trace is where a duration would go. With no clock, the kernel does not
