@@ -7,7 +7,7 @@ What has changed in Running ikigai, most recent first: the date, what was added 
 
 ## 2026-12
 
-- **2026-12-09**: Logging's example entries end in the request's verb (`verb=source`), as hosts on ikigai-core 0.5.11 write them.
+- **2026-12-09**: Logging's example entries end in the request's verb (`verb=source`), as hosts on ikigai-core 0.5.11 write them. Under Retention, verify on ikigai-log 0.16.0 notes a chain whose oldest segments were removed by hand, and the page says so.
 
   Pages: [Logging](running/logging.md)
 

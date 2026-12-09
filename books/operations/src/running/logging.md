@@ -465,9 +465,11 @@ appended one: entries past the last seal of a segment that never ended are only 
 
 ### Retention
 
-`ikigai-log` has no retention of its own and no tombstone yet, so removing old segments is `rm`,
-and verify cannot tell that from a segment that was never there. It reads the oldest one it has as
-the start of the chain, without checking the predecessor its `@prev` names:
+This host sets no retention policy, so removing old segments is `rm`. (`ikigai-log` 0.16.0 can
+retire them itself, through a `[retention]` table in `log.toml`; this chapter does not set one.)
+Verify reads the oldest segment it has as the start of the chain. It finds no segment that holds
+the predecessor its `@prev` names, and no retention record that accounts for it, so it says so in
+a `noted` line, but the chain still verifies:
 
 <!-- transcript: run -->
 ```console
@@ -476,6 +478,7 @@ $ rm restored/log/shop-2026-11-02T09-00-00Z.log
 $ ikigai --connect restored.sock -c 'source urn:log:verify' < /dev/null 2>/dev/null | sed -E 's/ (entries|seals|level|prev|signed|head)=[^ ]*//g; s/ states .* — / — /'
 segment urn:log:shop:… OK
 verified 1 segment(s), 0 broken
+noted retention: the first remaining segment of urn:ikigai:instance:shop chains from sha256:…, which no segment here holds, and no retention record accounts for it: older segments were removed by hand or lost
 ```
 
 So removing from the old end, and only from there, keeps verify green, and it also means that an

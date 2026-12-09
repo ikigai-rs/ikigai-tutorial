@@ -17,7 +17,7 @@
 
 [[change]]
 date = "2026-12-09"
-summary = "Logging's example entries end in the request's verb (`verb=source`), as hosts on ikigai-core 0.5.11 write them."
+summary = "Logging's example entries end in the request's verb (`verb=source`), as hosts on ikigai-core 0.5.11 write them. Under Retention, verify on ikigai-log 0.16.0 notes a chain whose oldest segments were removed by hand, and the page says so."
 pages = ["running/logging.md"]
 
 [[change]]
