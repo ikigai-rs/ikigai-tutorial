@@ -206,7 +206,9 @@ ikigai-json = "0.6.0"
 # chapter needs a host. 0.9.2 is the floor: its escaping of control and bidirectional characters
 # (ledger #2732, #2917) is what the chapter shows. A 0.x caret: also a ceiling (<0.10.0).
 # 0.15.0: the core 0.5 cascade (ledger item 4676; was "0.14.2", on core 0.4).
-ikigai-log = "0.15.0"
+# 0.16.0 (set 2026-12-09, ledger item 4849): retention for closed segments and a `log:Swap`
+# entry per kernel swap; it needs ikigai-core 0.5.11, which moves the lock's core with it.
+ikigai-log = "0.16.0"
 # Bytes transrepted, for "Streams, I: bytes are a representation" (ledger #2253): `urn:compress:gzip`
 # and `urn:decompress:gzip` (and zlib), each also a registered transreptor, with a decompression
 # bound (`max-bytes`) that refuses rather than truncates. 0.2.0 is the published head and the floor;

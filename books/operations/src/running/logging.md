@@ -168,9 +168,9 @@ refused: missing required argument `in`
 $ log-host ask --door door.sock urn:agent:bob urn:log:segments
 refused: denied: capability does not grant `urn:cap:log:read` (declared by `urn:log:segments`)
 $ grep principal= home/log/shop-2026-11-02T09-00-00Z.log
-2026-11-02T09:00:01.000Z log:Resolution urn:iki:fn:toUpper seq=2 principal=urn:agent:alice worker=main span=0 dur=… answered-by=urn:iki:space:fn
-2026-11-02T09:00:06.000Z log:Resolution urn:iki:fn:toUpper seq=3 principal=urn:agent:bob worker=main span=0 dur=… failed=missing-argument answered-by=urn:iki:space:fn
-2026-11-02T09:00:10.000Z log:CapabilityDenied urn:log:segments seq=4 principal=urn:agent:bob worker=main span=0 denied=urn:cap:log:read
+2026-11-02T09:00:01.000Z log:Resolution urn:iki:fn:toUpper seq=2 principal=urn:agent:alice worker=main span=0 dur=… answered-by=urn:iki:space:fn verb=source
+2026-11-02T09:00:06.000Z log:Resolution urn:iki:fn:toUpper seq=3 principal=urn:agent:bob worker=main span=0 dur=… failed=missing-argument answered-by=urn:iki:space:fn verb=source
+2026-11-02T09:00:10.000Z log:CapabilityDenied urn:log:segments seq=4 principal=urn:agent:bob worker=main span=0 denied=urn:cap:log:read verb=source
 ```
 
 A principal is recorded, not authenticated: the log writes down the name the host gave it.
@@ -267,7 +267,7 @@ open one is changing under you, so `cat` is the way to look at that. Here is one
 <!-- transcript: run -->
 ```console
 $ ikigai --connect log.sock -c 'source urn:log:shop:2026-11-02T09-00-00Z as=text/x-ikigai-log' < /dev/null 2>/dev/null | grep ' seq=2 '
-2026-11-02T09:00:01.000Z log:Resolution urn:iki:fn:toUpper seq=2 principal=urn:agent:alice worker=main span=0 dur=… answered-by=urn:iki:space:fn
+2026-11-02T09:00:01.000Z log:Resolution urn:iki:fn:toUpper seq=2 principal=urn:agent:alice worker=main span=0 dur=… answered-by=urn:iki:space:fn verb=source
 ```
 
 The default face makes a sealed segment a graph you can ask things of, even from the host still
@@ -465,9 +465,11 @@ appended one: entries past the last seal of a segment that never ended are only 
 
 ### Retention
 
-`ikigai-log` has no retention of its own and no tombstone yet, so removing old segments is `rm`,
-and verify cannot tell that from a segment that was never there. It reads the oldest one it has as
-the start of the chain, without checking the predecessor its `@prev` names:
+This host sets no retention policy, so removing old segments is `rm`. (`ikigai-log` 0.16.0 can
+retire them itself, through a `[retention]` table in `log.toml`; this chapter does not set one.)
+Verify reads the oldest segment it has as the start of the chain. It finds no segment that holds
+the predecessor its `@prev` names, and no retention record that accounts for it, so it says so in
+a `noted` line, but the chain still verifies:
 
 <!-- transcript: run -->
 ```console
@@ -476,6 +478,7 @@ $ rm restored/log/shop-2026-11-02T09-00-00Z.log
 $ ikigai --connect restored.sock -c 'source urn:log:verify' < /dev/null 2>/dev/null | sed -E 's/ (entries|seals|level|prev|signed|head)=[^ ]*//g; s/ states .* — / — /'
 segment urn:log:shop:… OK
 verified 1 segment(s), 0 broken
+noted retention: the first remaining segment of urn:ikigai:instance:shop chains from sha256:…, which no segment here holds, and no retention record accounts for it: older segments were removed by hand or lost
 ```
 
 So removing from the old end, and only from there, keeps verify green, and it also means that an
@@ -513,7 +516,7 @@ prefix is a window. The class is the second column and the subject the third:
 <!-- transcript: run -->
 ```console
 $ grep -h ' log:CapabilityDenied ' home/log/*.log | cut -d' ' -f2-
-log:CapabilityDenied urn:log:segments seq=4 principal=urn:agent:bob worker=main span=0 denied=urn:cap:log:read
+log:CapabilityDenied urn:log:segments seq=4 principal=urn:agent:bob worker=main span=0 denied=urn:cap:log:read verb=source
 $ grep -h 'principal=urn:agent:alice' home/log/*.log | wc -l | tr -d ' '
 4
 $ grep -h '^2026-11-02T09:00:1' home/log/*.log | cut -d' ' -f2 | sort -u

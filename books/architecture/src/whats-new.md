@@ -7,6 +7,10 @@ What has changed in The ikigai Architecture, most recent first: the date, what w
 
 ## 2026-12
 
+- **2026-12-09**: Spaces that wrap spaces shows an open circuit breaker's state as computed on every read: it reads the live clock to say when the cooldown ends, and ikigai-core 0.5.9 and later never cache such an answer. Its trace lines end in the request's verb (`verb=source`).
+
+  Pages: [Spaces that wrap spaces](overlays/overlays.md)
+
 - **2026-12-04**: The economics chapter, now Dependencies and the cost of a read, separates what the kernel records about an answer, its dependencies, from the golden threads an application declares and cuts, as The ikigai Book now does.
 
   Pages: [Dependencies and the cost of a read](economics/economics.md), [Introduction](introduction.md)

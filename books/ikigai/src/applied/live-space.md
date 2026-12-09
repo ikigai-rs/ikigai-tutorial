@@ -387,9 +387,9 @@ trace  urn:iki:tutorial:live:picture
   client      ikigai repl  ·  capability: root (full authority)
   transport   embedded · in-process
 &#32;
-urn:iki:tutorial:live:picture   alias-view · computed · ThreadId(1) · — · answered-by=urn:iki:space:dynamic:workshop   → 10512b  &lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; …
-└─ urn:diagram:kernel   diagram-kernel · computed · ThreadId(1) · — · answered-by=urn:iki:space:diagram defaulted=scheme
-   └─ urn:kernel:topology   kernel-topology · computed · ThreadId(1) · — · defaulted=as
+urn:iki:tutorial:live:picture   alias-view · computed · ThreadId(1) · — · answered-by=urn:iki:space:dynamic:workshop verb=source   → 10512b  &lt;svg xmlns="http://www.w3.org/2000/svg" …
+└─ urn:diagram:kernel   diagram-kernel · computed · ThreadId(1) · — · answered-by=urn:iki:space:diagram defaulted=scheme verb=source
+   └─ urn:kernel:topology   kernel-topology · computed · ThreadId(1) · — · defaulted=as verb=source
 narrowed — capability: urn:cap:kernel:listen
 error: denied: capability does not grant `urn:cap:kernel:inspect` (declared by `urn:diagram:kernel`)
 error: denied: capability does not grant `urn:cap:kernel:inspect` (declared by `urn:diagram:kernel`)

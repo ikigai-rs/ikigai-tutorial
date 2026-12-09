@@ -16,6 +16,11 @@
 #   commit      the commit an entry was written from; for tooling only, never shown (optional)
 
 [[change]]
+date = "2026-12-09"
+summary = "Spaces that wrap spaces shows an open circuit breaker's state as computed on every read: it reads the live clock to say when the cooldown ends, and ikigai-core 0.5.9 and later never cache such an answer. Its trace lines end in the request's verb (`verb=source`)."
+pages = ["overlays/overlays.md"]
+
+[[change]]
 date = "2026-12-04"
 summary = "The economics chapter, now Dependencies and the cost of a read, separates what the kernel records about an answer, its dependencies, from the golden threads an application declares and cuts, as The ikigai Book now does."
 pages = ["economics/economics.md", "introduction.md"]

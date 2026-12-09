@@ -121,16 +121,16 @@ trace  urn:iki:tutorial:sheet:cell:A3
   client      ikigai repl  ·  capability: root (full authority)
   transport   embedded · in-process
 &#32;
-urn:iki:tutorial:sheet:cell:A3   sheet-cell · computed · ThreadId(1) · —   → 6b  1003.4
-├─ urn:iki:tutorial:sheet:input:A3   sheet-input · cached · ThreadId(1) · —
-├─ urn:iki:tutorial:sheet:precedents:A3   sheet-precedents · cached · ThreadId(1) · —
-├─ urn:iki:tutorial:sheet:formula:A3   sheet-formula · cached · ThreadId(1) · —
-├─ urn:iki:tutorial:sheet:cell:A1   sheet-cell · computed · ThreadId(1) · —
-│  ├─ urn:iki:tutorial:sheet:input:A1   sheet-input · cached · ThreadId(1) · —
-│  ├─ urn:iki:tutorial:sheet:precedents:A1   sheet-precedents · cached · ThreadId(1) · —
-│  ├─ urn:iki:tutorial:sheet:formula:A1   sheet-formula · cached · ThreadId(1) · —
-│  └─ urn:iki:tutorial:sheet:feed:acme   sheet-feed · computed · ThreadId(1) · —
-└─ urn:iki:tutorial:sheet:cell:A2   sheet-cell · cached · ThreadId(1) · —</pre>
+urn:iki:tutorial:sheet:cell:A3   sheet-cell · computed · ThreadId(1) · — · verb=source   → 6b  1003.4
+├─ urn:iki:tutorial:sheet:input:A3   sheet-input · cached · ThreadId(1) · — · verb=source
+├─ urn:iki:tutorial:sheet:precedents:A3   sheet-precedents · cached · ThreadId(1) · — · verb=source
+├─ urn:iki:tutorial:sheet:formula:A3   sheet-formula · cached · ThreadId(1) · — · verb=source
+├─ urn:iki:tutorial:sheet:cell:A1   sheet-cell · computed · ThreadId(1) · — · verb=source
+│  ├─ urn:iki:tutorial:sheet:input:A1   sheet-input · cached · ThreadId(1) · — · verb=source
+│  ├─ urn:iki:tutorial:sheet:precedents:A1   sheet-precedents · cached · ThreadId(1) · — · verb=source
+│  ├─ urn:iki:tutorial:sheet:formula:A1   sheet-formula · cached · ThreadId(1) · — · verb=source
+│  └─ urn:iki:tutorial:sheet:feed:acme   sheet-feed · computed · ThreadId(1) · — · verb=source
+└─ urn:iki:tutorial:sheet:cell:A2   sheet-cell · cached · ThreadId(1) · — · verb=source</pre>
 </div>
 
 The feed was read and computed again, because the market wrote it. `A1`'s value read the feed,

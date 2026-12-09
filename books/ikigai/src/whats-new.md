@@ -7,6 +7,10 @@ What has changed in The ikigai Book, most recent first: the date, what was added
 
 ## 2026-12
 
+- **2026-12-09**: Trace lines in the applied chapters, the browser appendix and the Explore pages end in each step's verb (`verb=source`), as ikigai-core 0.5.11 prints them. The status chapter names 0.5.11 as the core this book builds against.
+
+  Pages: [Tic-tac-toe, II: lines, aliases and the board](applied/tic-tac-toe-2.md), [Tic-tac-toe, III: the rules as resources](applied/tic-tac-toe-3.md), [Tic-tac-toe, IV: many games, and where the game belongs](applied/tic-tac-toe-4.md), [Tic-tac-toe, V: a board you can play](applied/tic-tac-toe-5.md), [Tic-tac-toe, VI: the same game in Python and TypeScript](applied/tic-tac-toe-6.md), [Tic-tac-toe, VII: the game's space is a file](applied/tic-tac-toe-7.md), [Spreadsheet, III: recalculation is dependencies](applied/spreadsheet-3.md), [Spreadsheet, IV: cells that read the clock](applied/spreadsheet-4.md), [Spreadsheet, V: data that changes outside the sheet](applied/spreadsheet-5.md), [A space that changes while it runs](applied/live-space.md), [What resolution buys you](getting-started/payoff.md), [Appendix: the kernel in the browser](browser.md), [Reshaping JSON with jq](explore/jq.md), [A lab with names in it](explore/lab.md), [Where this actually stands](modules/status.md)
+
 - **2026-12-04**: The book now names two kinds of thread: a dependency, which the kernel records because a resolution examined a name, and a golden thread, which an application declares and cuts itself. The glossary defines both, with dependency set, cut and thread, and two chapters are renamed to match.
 
   Pages: [Glossary](glossary.md), [Dependencies and golden threads](getting-started/golden-threads.md), [What resolution buys you](getting-started/payoff.md), [Resolution](getting-started/resolution.md), [Configuration](getting-started/configuration.md), [Spreadsheet, III: recalculation is dependencies](applied/spreadsheet-3.md)

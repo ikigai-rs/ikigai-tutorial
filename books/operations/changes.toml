@@ -16,6 +16,11 @@
 #   commit      the commit an entry was written from; for tooling only, never shown (optional)
 
 [[change]]
+date = "2026-12-09"
+summary = "Logging's example entries end in the request's verb (`verb=source`), as hosts on ikigai-core 0.5.11 write them. Under Retention, verify on ikigai-log 0.16.0 notes a chain whose oldest segments were removed by hand, and the page says so."
+pages = ["running/logging.md"]
+
+[[change]]
 date = "2026-12-04"
 summary = "The introduction names dependencies, The ikigai Book's term for what the kernel records about an answer, among what this book does not teach again."
 pages = ["introduction.md"]
