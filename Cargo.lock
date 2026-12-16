@@ -5144,6 +5144,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "ui-faces"
+version = "0.1.0"
+dependencies = [
+ "futures",
+ "ikigai-core",
+ "ikigai-ui",
+ "ikigai-vocab",
+ "serde_json",
+]
+
+[[package]]
 name = "unicase"
 version = "2.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

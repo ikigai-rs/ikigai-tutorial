@@ -1,0 +1,5 @@
+# A region that tries to read past what it allows: the roster is readable by every caller, but
+# the region allows only the inbox, so the face refuses the screen.
+group label="Desk"
+  region label="Inbox" allow=urn:iki:tutorial:faces:inbox
+    reference resource=urn:iki:tutorial:faces:roster fallback="The roster is withheld."
