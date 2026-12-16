@@ -33,6 +33,7 @@ fn the_manifold_and_the_page_agree_under_each_grant() {
     for (cap, reads) in [(ui_faces::visitor(), false), (ui_faces::staff(), true)] {
         let listed = actions(&kernel, &cap);
         assert!(listed.iter().any(|a| a == ui_faces::CONTACT));
+        assert!(listed.iter().any(|a| a == ui_faces::ROSTER));
         assert_eq!(listed.iter().any(|a| a == ui_faces::INBOX), reads);
         assert_eq!(listed.iter().any(|a| a == ui_faces::SECRET), reads);
         let page = ask(

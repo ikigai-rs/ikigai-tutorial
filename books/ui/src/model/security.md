@@ -24,12 +24,12 @@ The contact screen's reference to the inbox is the example. A visitor sees the f
 staff see the latest message in the same place.
 
 <figure class="gonk-shot">
-<a class="gonk-scheme-light" href="../images/contact-visitor-light.webp"><img src="../images/contact-visitor-light.webp" loading="lazy" alt="The contact page under the visitor's grant, in the light theme: the generated form with a name field, a message field and a Submit button, and below it the withheld rung, one line of text reading Recent messages are withheld: reading them needs the inbox read grant. No sender or message appears."></a><a class="gonk-scheme-dark" href="../images/contact-visitor-dark.webp"><img src="../images/contact-visitor-dark.webp" loading="lazy" alt="The contact page under the visitor's grant, in the dark theme: the generated form with a name field, a message field and a Submit button, and below it the withheld rung, one line of text reading Recent messages are withheld: reading them needs the inbox read grant. No sender or message appears."></a>
+<a class="gonk-scheme-light" href="../images/contact-visitor-light.webp"><img src="../images/contact-visitor-light.webp" loading="lazy" alt="The contact page under the visitor's grant, in the light theme: the generated form under its heading Contact, with a description that reads: Leave a message. Generated from a model, not written by hand: a resource's contract, or an OpenAPI document (one projection of it); a SHACL shape or a JSON Schema would serve the same way. The form has a name field, a message field and a Submit button. Below it is the withheld rung, one line of text reading Recent messages are withheld: reading them needs the inbox read grant. No sender or message appears."></a><a class="gonk-scheme-dark" href="../images/contact-visitor-dark.webp"><img src="../images/contact-visitor-dark.webp" loading="lazy" alt="The contact page under the visitor's grant, in the dark theme: the generated form under its heading Contact, with a description that reads: Leave a message. Generated from a model, not written by hand: a resource's contract, or an OpenAPI document (one projection of it); a SHACL shape or a JSON Schema would serve the same way. The form has a name field, a message field and a Submit button. Below it is the withheld rung, one line of text reading Recent messages are withheld: reading them needs the inbox read grant. No sender or message appears."></a>
 <figcaption>The visitor's contact screen: the inbox reference withheld.</figcaption>
 </figure>
 
 <figure class="gonk-shot">
-<a class="gonk-scheme-light" href="../images/contact-staff-light.webp"><img src="../images/contact-staff-light.webp" loading="lazy" alt="The same contact page under the staff grant, in the light theme: the same generated form, and below it, where the visitor saw the fallback, the line Latest message from Ada: Is the desk open on Saturday?"></a><a class="gonk-scheme-dark" href="../images/contact-staff-dark.webp"><img src="../images/contact-staff-dark.webp" loading="lazy" alt="The same contact page under the staff grant, in the dark theme: the same generated form, and below it, where the visitor saw the fallback, the line Latest message from Ada: Is the desk open on Saturday?"></a>
+<a class="gonk-scheme-light" href="../images/contact-staff-light.webp"><img src="../images/contact-staff-light.webp" loading="lazy" alt="The same contact page under the staff grant, in the light theme: the same generated form, with the same heading Contact and the same description paragraph that begins Leave a message. Generated from a model, not written by hand. Below the form, where the visitor saw the fallback, the line Latest message from Ada: Is the desk open on Saturday?"></a><a class="gonk-scheme-dark" href="../images/contact-staff-dark.webp"><img src="../images/contact-staff-dark.webp" loading="lazy" alt="The same contact page under the staff grant, in the dark theme: the same generated form, with the same heading Contact and the same description paragraph that begins Leave a message. Generated from a model, not written by hand. Below the form, where the visitor saw the fallback, the line Latest message from Ada: Is the desk open on Saturday?"></a>
 <figcaption>The staff contact screen: the inbox reference read.</figcaption>
 </figure>
 
@@ -187,7 +187,8 @@ assert!(ikigai_ui::model::parse(carried).is_err());
 rendered for any caller, including one who may not write it: a visitor who opens the webhook
 secret page sees the same empty form. Saving it is refused by the secret itself, which declares
 the `secret:write` scope. The refusal is the same whichever face sent the write, a form, an
-agent or a script.
+agent or a script. Showing such a control read-only to a caller who cannot write it is the
+introduction's second rule, and it is planned, not shipped.
 
 ```rust
 # extern crate ikigai_core;

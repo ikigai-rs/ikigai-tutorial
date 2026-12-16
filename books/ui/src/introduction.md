@@ -29,13 +29,16 @@ find the button, click it. That suits a program whose only interface is a screen
 the best an agent can do there. For software we build ourselves, the model comes first. An
 agent reads the same model a page is rendered from, and never has to guess at a screen.
 
-Four rules follow from that, and the chapters hold every example to them:
+Four rules follow from that. They are the position the chapters build toward, and each
+chapter says which parts ikigai-ui ships today:
 
 - **One projection per capability.** A person and an agent who hold the same grant see the same
   model. The agent's actions are the kernel's action manifold, `urn:kernel:actions`, under that
   grant.
 - **No grant, no element.** What a caller cannot read is not in the model. What a caller can
-  read but not write is shown read-only.
+  read but not write should be shown read-only. That half is planned: in ikigai-ui 0.7.0 a
+  write control still appears for a caller who cannot write, and the resource refuses the
+  write.
 - **Hiding is presentation; refusal is at the resource.** A face may leave a control out, but
   only the resource itself refuses an action, whichever face asked.
 - **Composition produces data.** A composed screen is a tree of nodes, never code that runs in
