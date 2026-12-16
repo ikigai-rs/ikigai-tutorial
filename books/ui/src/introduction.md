@@ -18,6 +18,36 @@ Here they become pages that update while you watch.
 This is the third book in [the library](../library/index.html), which lists every book with who
 it is for and where to start.
 
+## The model is the application
+
+**This book's thesis is that the model is the application, and every interface is a face of
+it.** An HTML page, a native window, a terminal, a 3D scene, speech and an agent's list of tools
+are each a projection of one model. None of them is where the application lives.
+
+Software built only for people pushes agents to work like a humanoid robot: read the pixels,
+find the button, click it. That suits a program whose only interface is a screen, and it is
+the best an agent can do there. For software we build ourselves, the model comes first. An
+agent reads the same model a page is rendered from, and never has to guess at a screen.
+
+Four rules follow from that. They are the position the chapters build toward, and each
+chapter says which parts ikigai-ui ships today:
+
+- **One projection per capability.** A person and an agent who hold the same grant see the same
+  model. The agent's actions are the kernel's action manifold, `urn:kernel:actions`, under that
+  grant.
+- **No grant, no element.** What a caller cannot read is not in the model. What a caller can
+  read but not write should be shown read-only. That half is planned: in ikigai-ui 0.7.0 a
+  write control still appears for a caller who cannot write, and the resource refuses the
+  write.
+- **Hiding is presentation; refusal is at the resource.** A face may leave a control out, but
+  only the resource itself refuses an action, whichever face asked.
+- **Composition produces data.** A composed screen is a tree of nodes, never code that runs in
+  the renderer.
+
+[One model, many faces](model/faces.md) puts an agent and a page side by side under one grant.
+[Security defaults](model/security.md) shows what ikigai-ui withholds, confines and never reads
+back.
+
 ## What you need
 
 - The ikigai Book's Getting started chapters, beginning with [Resolution](../getting-started/resolution.html),

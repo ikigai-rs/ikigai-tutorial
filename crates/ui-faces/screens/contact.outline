@@ -1,0 +1,6 @@
+# The contact screen: the form ikigai-ui generates from the contact desk's own contract, and a
+# reference to the inbox. The face reads the inbox under the CALLER's grant: without the inbox
+# read grant it shows the fallback text, never a sender.
+group label="Contact"
+  urn:iki:ui:form:resource:urn:iki:tutorial:faces:contact
+  reference resource=urn:iki:tutorial:faces:inbox fallback="Recent messages are withheld: reading them needs the inbox read grant."

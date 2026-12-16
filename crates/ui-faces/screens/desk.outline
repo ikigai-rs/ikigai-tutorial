@@ -1,0 +1,4 @@
+# The desk: the inbox inside a region that may read the inbox and nothing else.
+group label="Desk"
+  region label="Inbox" allow=urn:iki:tutorial:faces:inbox
+    reference resource=urn:iki:tutorial:faces:inbox fallback="The inbox is withheld."

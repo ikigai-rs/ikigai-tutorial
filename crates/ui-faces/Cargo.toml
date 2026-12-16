@@ -1,0 +1,25 @@
+[package]
+name = "ui-faces"
+version = "0.1.0"
+description = "Building ikigai UIs' small contact desk: one model read by a person through its HTML face and by an agent through its contract and the action manifold, with ikigai-ui's reference, region and write-only field."
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "ui_faces"
+path = "src/lib.rs"
+
+[dependencies]
+ikigai-core.workspace = true
+# The Meta renderer, so a contract reads as Turtle (the inspector links the same release).
+ikigai-vocab.workspace = true
+# The release the inspector links (crates/inspector/Cargo.toml says why): one copy in the build.
+ikigai-ui = "0.7.0"
+serde_json = "1"
+
+[dev-dependencies]
+# The example and the tests block on the kernel's answers.
+futures.workspace = true

@@ -15,7 +15,7 @@ git-repository-url = "https://github.com/ikigai-rs/ikigai-tutorial"
 edit-url-template = "https://github.com/ikigai-rs/ikigai-tutorial/edit/main/books/ui/{path}"
 # The SAME files as The ikigai Book's, by symlink: one contrast repair and one runnable-cell
 # script for every book. `crates/book-a11y` measures the cascade this book really loads.
-additional-css = ["css/a11y.css", "css/layout.css", "css/run.css"]
+additional-css = ["css/a11y.css", "css/layout.css", "css/run.css", "css/shots.css"]
 # run.js loads `wasm/book_wasm.js` beside this book's root: for this book that is
 # `crates/ui-book-wasm`, the kernel inspector the book builds, bound under the same file name.
 additional-js = ["js/a11y.js", "js/run.js"]
