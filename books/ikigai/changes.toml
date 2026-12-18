@@ -20,7 +20,7 @@
 
 [[change]]
 date = "2026-12-18"
-summary = "The CLI installation steps now show how to verify the prebuilt macOS archive, install the C++ tools RocksDB needs on Linux and macOS, and fix missing standard library headers."
+summary = "The CLI installation steps now show how to verify the prebuilt macOS archive, install the C++ tools and libclang RocksDB needs, and fix missing dependencies."
 pages = ["front-door/cli.md", "getting-started/running-it.md", "explore/index.md", "explore/serving.md", "beyond/identity.md"]
 
 [[change]]

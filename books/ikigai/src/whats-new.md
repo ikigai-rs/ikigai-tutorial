@@ -7,7 +7,7 @@ What has changed in The ikigai Book, most recent first: the date, what was added
 
 ## 2026-12
 
-- **2026-12-18**: The CLI installation steps now show how to verify the prebuilt macOS archive, install the C++ tools RocksDB needs on Linux and macOS, and fix missing standard library headers.
+- **2026-12-18**: The CLI installation steps now show how to verify the prebuilt macOS archive, install the C++ tools and libclang RocksDB needs, and fix missing dependencies.
 
   Pages: [Twenty minutes with the CLI](front-door/cli.md), [Running it](getting-started/running-it.md), [A week of earthquakes](explore/index.md), [A live page over HTTP](explore/serving.md), [Who is asking](beyond/identity.md)
 
