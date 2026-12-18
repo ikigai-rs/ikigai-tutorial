@@ -57,11 +57,19 @@ page at `earthquake.usgs.gov`. Any name this part makes up for itself goes under
 
 ## What you need
 
-For the Run buttons, nothing. For the shell steps, use `ikigai-cli`
-{{#include ../../ikigai-cli.version}}, the release the book is checked against. If you
+For the Run buttons, nothing. For the shell steps, you need the `ikigai` command. The book
+tests these steps with `ikigai-cli` {{#include ../../ikigai-cli.version}}. If you
 installed it in [Twenty minutes with the CLI](../front-door/cli.md), check your version
-with `ikigai --version`; otherwise, that chapter has the installation steps. To install
-the version used here:
+with `ikigai --version`.
+
+{{#include ../../cli-archive.md}}
+
+The macOS archive contains a newer release. To match the book's transcripts exactly,
+build the version below from source.
+
+{{#include ../../cli-source.md}}
+
+To install the version the book tests, run
 
 ```bash
 cargo install ikigai-cli --locked --version '={{#include ../../ikigai-cli.version}}'

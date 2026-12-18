@@ -7,6 +7,10 @@ What has changed in The ikigai Book, most recent first: the date, what was added
 
 ## 2026-12
 
+- **2026-12-18**: The CLI installation steps now show how to verify the prebuilt macOS archive, install the C++ tools and libclang RocksDB needs, and fix missing dependencies.
+
+  Pages: [Twenty minutes with the CLI](front-door/cli.md), [Running it](getting-started/running-it.md), [A week of earthquakes](explore/index.md), [A live page over HTTP](explore/serving.md), [Who is asking](beyond/identity.md)
+
 - **2026-12-04**: The book now names two kinds of thread: a dependency, which the kernel records because a resolution examined a name, and a golden thread, which an application declares and cuts itself. The glossary defines both, with dependency set, cut and thread, and two chapters are renamed to match.
 
   Pages: [Glossary](glossary.md), [Dependencies and golden threads](getting-started/golden-threads.md), [What resolution buys you](getting-started/payoff.md), [Resolution](getting-started/resolution.md), [Configuration](getting-started/configuration.md), [Spreadsheet, III: recalculation is dependencies](applied/spreadsheet-3.md)

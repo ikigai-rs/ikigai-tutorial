@@ -12,15 +12,21 @@ You do not need to write Rust.
 
 ## 0. Install
 
-You need Rust and Cargo, Rust's package manager. If `cargo --version` reports
-`command not found`, install the toolchain with [rustup](https://rustup.rs/), then open
-a new terminal. You do not need to know Rust to follow this walkthrough.
+Allow about twenty minutes for the walkthrough after installation.
 
-Cargo compiles the CLI from source, which can take several minutes on the first
-installation. Allow about twenty minutes for the walkthrough after installation.
+{{#include ../../cli-archive.md}}
+
+{{#include ../../cli-source.md}}
+
+If you just installed Rust with rustup, open a new terminal. To build the CLI, run
 
 ```bash
 cargo install ikigai-cli --locked
+```
+
+Check your version after either installation.
+
+```bash
 ikigai --version
 ```
 
