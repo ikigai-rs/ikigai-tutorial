@@ -4,7 +4,7 @@
 [Naming a composition](naming.md) removed copies between layers. This chapter puts the
 Quakes notes composite behind the CLI's HTTP door: the browser asks for the page, and the
 kernel reads its sources. Edit a note, reload, and the page changes without restarting the
-server. No Rust is needed.
+server. You do not need to write Rust.
 
 ## 1. A config home of your own
 
@@ -13,9 +13,17 @@ Use a shell in `~/quakes`, with the recorded `quakes-2024-01-01.geojson` downloa
 `quakes-http` inside that directory: your own config home, with its own `config.toml`,
 `names`, and `ws/` file workspace. They do not use your usual CLI configuration.
 
-Install `ikigai-cli` {{#include ../../ikigai-cli.version}} with its optional `web` feature
-if your installation lacks HTTP support:
-`cargo install ikigai-cli --locked --version '={{#include ../../ikigai-cli.version}}' --features web`.
+The HTTP server needs the optional `web` feature. The macOS archive for 0.7.0 lacks
+it. If your CLI already supports `serve --http`, skip the build.
+
+{{#include ../../cli-source.md}}
+
+To install the version the book tests with HTTP support, run
+
+```bash
+cargo install ikigai-cli --locked --version '={{#include ../../ikigai-cli.version}}' --features web
+```
+
 The book's transcript runner installs that build before replaying every `$` line below.
 File listings are written into the scratch config home by the same check. The recorded
 week makes the answers repeatable; no live feed is fetched here.

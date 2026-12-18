@@ -18,12 +18,20 @@ call — with **mutual certificate pinning and no certificate authority**. Each 
 self-signed identity and the exact peer certificate it will accept: the client pins the
 server's, the server requires and pins the client's.
 
-The certificate commands below, and every `quic://` address in this part, need a CLI built with the `quic`
-feature, which the [front door](../front-door/cli.md#0-install)'s install leaves out. Reinstall
-with that feature, using the CLI release this book tests:
+The certificate commands below and every `quic://` address in this part need the
+`quic` feature. Check the end of `ikigai --help` for `quic://` support.
+
+{{#include ../../cli-archive.md}}
+
+The macOS archive for 0.7.0 includes QUIC. The default Cargo build in
+[Twenty minutes with the CLI](../front-door/cli.md#0-install) leaves it out.
+
+{{#include ../../cli-source.md}}
+
+To build the release this book tests with QUIC enabled, run
 
 ```bash
-cargo install ikigai-cli --locked --version {{#include ../../ikigai-cli.version}} --features quic
+cargo install ikigai-cli --locked --version '={{#include ../../ikigai-cli.version}}' --features quic
 ```
 
 ```bash

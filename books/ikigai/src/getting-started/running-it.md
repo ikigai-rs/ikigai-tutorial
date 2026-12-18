@@ -59,7 +59,13 @@ for most — which [What resolution buys you](payoff.md) reads through the same 
 
 The full host is the [`ikigai-cli`](https://crates.io/crates/ikigai-cli) crate, which
 installs a binary called `ikigai`. If you installed it in [Twenty minutes with the
-CLI](../front-door/cli.md), it is already there; if not:
+CLI](../front-door/cli.md), you can skip the installation.
+
+{{#include ../../cli-archive.md}}
+
+{{#include ../../cli-source.md}}
+
+To build the CLI, run
 
 ```bash
 cargo install ikigai-cli --locked
