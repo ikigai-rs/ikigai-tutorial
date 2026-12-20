@@ -550,6 +550,7 @@ $ grep -E 'door=quic .*outcome=(conflict|denied)' .config/ikigai/gonk/log/*.log
 … log:Access urn:iki:ledger:claim seq=… door=quic verb=sink outcome=conflict dur=… principal=urn:iki:host:gonk:client:… credential=https://ikigai-rs.dev/ns/log#clientCertificate
 … log:Access urn:iki:ledger:claim seq=… door=quic verb=delete outcome=denied dur=… principal=urn:iki:host:gonk:client:… credential=https://ikigai-rs.dev/ns/log#clientCertificate
 … log:Access urn:iki:ledger:close seq=… door=quic verb=sink outcome=denied dur=… principal=urn:iki:host:gonk:client:… credential=https://ikigai-rs.dev/ns/log#clientCertificate
+… log:Access urn:iki:ledger:item:1 seq=… door=quic verb=source outcome=denied dur=0 principal=urn:iki:host:gonk:client:… credential=https://ikigai-rs.dev/ns/log#clientCertificate needs=urn:cap:ledger:read:*
 ```
 
 Every refusal above, each with the principal that asked.

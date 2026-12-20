@@ -470,6 +470,9 @@ cache
   size     0 B / 64.0 MB
   policy   custom
   evictions  0
+  hits  0
+  misses  never …, expired 0, cut 0, evicted 0, unusable 0
+  overlapping misses  not counted (enable with Kernel::with_overlap_counting(true))
 [uncacheable]
 ```
 
