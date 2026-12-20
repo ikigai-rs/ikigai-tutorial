@@ -21,7 +21,7 @@
 [[change]]
 date = "2026-12-20"
 summary = "Backup output now includes run time and ledger ready counts. Door logs record refused requests and name missing scopes, and the MCP catalog shows the tools this release offers."
-pages = ["ledger/backup.md", "ledger/browser.md", "machines/doors.md", "machines/quic-client.md", "agent/mcp.md", "ways/workers.md"]
+pages = ["ledger/backup.md", "ledger/browser.md", "machines/doors.md", "machines/quic-client.md", "agent/mcp.md", "ways/workers.md", "scripts/in-gonk.md", "teams/two-teams.md"]
 
 [[change]]
 date = "2026-12-20"

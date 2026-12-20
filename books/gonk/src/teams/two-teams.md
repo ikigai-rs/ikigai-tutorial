@@ -526,6 +526,7 @@ $ LC_ALL=C comm -3 alpha.tools beta.tools
 urn:script:report-alpha-open:result
 urn:script:report-alpha-open:runs
 $ LC_ALL=C comm -23 alpha.tools manager.tools
+urn:iki:ledger:{ledger}:acknowledgment
 urn:iki:ledger:{ledger}:append
 urn:iki:ledger:{ledger}:backfill-closed-at
 urn:iki:ledger:{ledger}:close
