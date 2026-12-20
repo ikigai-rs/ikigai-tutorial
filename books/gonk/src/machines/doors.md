@@ -47,7 +47,7 @@ read back:
 <!-- transcript: serve -->
 ```console
 $ ikigai-gonk --config-home "$PWD/.config/ikigai" --data-home "$PWD/.ikigai" --port 1070 --no-backup 2>&1 | tee gonk.log
-ikigai-gonk 0.1.3 — holding the store at …/.ikigai/store
+ikigai-gonk 0.1.6 — holding the store at …/.ikigai/store
   instance … — new at every start; open pages compare it
   search  word index of every ledger's titles, bodies and comments at …/.ikigai/store/text-index — … on disk now; derived, so it is rebuilt in the background after an unclean shutdown (searches scan until it is ready)
   http    http://localhost:1070/ — loopback (127.0.0.1:1070); anonymous read: default; 0 passkey(s), sessions 12 h or 60 min idle; anonymous SPARQL budget 1000 ms
@@ -133,6 +133,7 @@ Every request a door dispatches is one entry in the hash-chained access log unde
 ```console
 $ grep ' log:Access ' .config/ikigai/gonk/log/*.log
 … log:Access urn:iki:ledger:items seq=… door=http verb=source outcome=ok bytes=… dur=… principal=anon credential=https://ikigai-rs.dev/ns/log#anonymous q=as=text/plain&comments=all&deferred=include&holder=any&limit=50&match=title&offset=0&search_mode=all&sort=-modified&status=open&whole_word=false
+… log:Access urn:iki:ledger:append seq=… door=http verb=sink outcome=denied dur=0 principal=anon credential=https://ikigai-rs.dev/ns/log#anonymous needs=urn:cap:ledger:write:*
 … log:Access urn:iki:ledger:append seq=… door=socket verb=sink outcome=ok bytes=… dur=… principal=urn:iki:host:gonk:owner credential=https://ikigai-rs.dev/ns/log#socketOwner
 … log:Access urn:iki:ledger:append seq=… door=quic verb=sink outcome=ok bytes=… dur=… principal=urn:iki:host:gonk:client:… credential=https://ikigai-rs.dev/ns/log#clientCertificate
 … log:Access urn:iki:ledger:items seq=… door=quic verb=source outcome=ok bytes=… dur=… principal=urn:iki:host:gonk:client:… credential=https://ikigai-rs.dev/ns/log#clientCertificate
@@ -140,9 +141,8 @@ $ grep 'quic client' gonk.log
 ikigai-gonk: quic client … → grant "laptop"
 ```
 
-Four lines for five requests: the refused HTTP write has none, for the reason
-[below](#a-refusal-with-no-line). `door=` is which door, and `principal=` is who the door could
-say was asking:
+Five lines for five requests: the refused HTTP write has a line with `needs=` naming the missing
+scope. `door=` is which door, and `principal=` is who the door could say was asking:
 
 - **HTTP**: `anon` on an anonymous read or write; a signed-in passkey's IRI on every request.
 - **socket**: `urn:iki:host:gonk:owner`, always — there is exactly one user it lets in.
@@ -233,15 +233,16 @@ spelling of *another* machine's fingerprint is refused like the new one, and the
 both spellings of one fingerprint as one actor, in the current form. Enrollment is unchanged:
 `clients.json` is keyed by fingerprint, so an enrolled certificate needs nothing redone.
 
-### A refusal with no line
+<a id="a-refusal-with-no-line"></a>
+
+### A refusal at the door
 
 `outcome=` is `ok`, or the kind of error the resource answered with: `denied`, `not-found`,
 `invalid-argument`, `refused`, `over-budget`, `unsupported`, and `retry-after` for a run a rate
-limit turned away (written `endpoint` before `ikigai-throttle` 0.2.0 typed that refusal). One
-kind of refusal writes **no** line: a request the door's own kernel refuses before dispatching
-it, because the caller's capability does not cover the token the resource declares. That is
-what happened to the anonymous HTTP write above, and to this QUIC read. The refusal is still
-returned to the caller, with the token it wanted:
+limit turned away (written `endpoint` before `ikigai-throttle` 0.2.0 typed that refusal). A
+request the door's own kernel refuses before dispatching it gets a denied line too, with
+`needs=` naming the missing scope. That is what happened to the anonymous HTTP write above,
+and to this QUIC read. The refusal is also returned to the caller, with the token it wanted:
 
 <!-- transcript: run -->
 ```console
@@ -251,8 +252,7 @@ error: denied: capability does not grant `urn:cap:store:read` (declared by `urn:
 
 The `laptop` grant holds a ledger's tokens, and the store's broad query door wants the broad read
 grant, which no QUIC grant may carry (gonk refuses a session whose grant holds it, rather than
-serve the whole dataset to a certificate). So the request ends
-at the door, and the log stays a record of what was *served*.
+serve the whole dataset to a certificate). The request ends at the door, and the denial is logged.
 
 The grant's narrower store tokens are there for the ledger, which writes under the caller's
 capability; they do not let the client write the ledger's graph through the store instead. That

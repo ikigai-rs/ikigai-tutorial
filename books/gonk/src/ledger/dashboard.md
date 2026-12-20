@@ -83,7 +83,7 @@ still running, stop it first, since this one takes the same port. There is no `-
 <!-- transcript: serve -->
 ```console
 $ ikigai-gonk --config-home "$PWD/.config/ikigai" --data-home "$PWD/.ikigai" --port 1070 --http-ledger app --http-ledger docs --http-ledger infra
-ikigai-gonk 0.1.3 — holding the store at …/.ikigai/store
+ikigai-gonk 0.1.6 — holding the store at …/.ikigai/store
   instance … — new at every start; open pages compare it
   search  word index of every ledger's titles, bodies and comments at …/.ikigai/store/text-index — … on disk now; derived, so it is rebuilt in the background after an unclean shutdown (searches scan until it is ready)
   http    http://localhost:1070/ — loopback (127.0.0.1:1070); anonymous read: app, docs, infra; …
@@ -402,6 +402,10 @@ Your choice is remembered in this browser. A panel also holds still while your f
 browser tab is hidden, and a real change is announced once, politely. There is no push: gonk's door has no
 stream to push on, which is why this is polling.
 
+The ledger and item pages can ask a smaller question first: their revision token is read from
+memory, and they fetch a new listing only after it changes. [Polling for a change](your-own.md#polling-for-a-change)
+shows the request an agent can make too.
+
 ## Sign in, for the last two tabs
 
 The anonymous reader has been offered three tabs, and asking for the others is refused. The third,
@@ -536,7 +540,8 @@ From the top:
   latest `Disk:` line follows, in its own words. A machine in the picture and a machine you run this on
   have different disks, so your numbers will differ.
 - **Store** has the quads, size on disk, the last backup and how old it is. The per-graph counts are the
-  ones that backup recorded, and they say so, because counting live would scan the store on every poll.
+  ones that backup recorded, and they say so, because counting live would scan the store on every poll. The current System tab also shows the agent lane's
+  evaluation slots and the number of grants holding its token. The screenshot predates that field.
 - **gonk** has the version, commit, build time, uptime, doors listening and linked crates. If the commit is
   not the one you deployed, the running process is older than its binary.
 - **Workers** finds each open item labeled `worker-status:<name>` in a ledger you may read, and shows its

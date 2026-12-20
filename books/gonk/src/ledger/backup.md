@@ -19,7 +19,7 @@ and the banner says so:
 <!-- transcript: serve -->
 ```console
 $ ikigai-gonk --config-home "$PWD/.config/ikigai" --data-home "$PWD/.ikigai" --port 1070 --no-quic --no-backup
-ikigai-gonk 0.1.3 — holding the store at …/.ikigai/store
+ikigai-gonk 0.1.6 — holding the store at …/.ikigai/store
 …
   backup  no schedule (--no-backup or gonk.backup.every = "off") — urn:iki:gonk:backup is still bound; this process is the only thing that can export the dataset
 …
@@ -65,6 +65,7 @@ door grants it to no one, and a QUIC client's grant cannot name it.
 ```console
 $ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'source urn:gk:iki:gonk:backup'
 backup gonk-store-….nq.gz
+  runtime_ms …
   79 quads in 2 graph(s), … bytes of N-Quads -> … bytes gzipped
         62  urn:iki:ledger:graph:default
         17  urn:iki:ledger:graph:ops
@@ -143,6 +144,7 @@ snapshot in pieces directly at any size, so you can see one here:
 ```console
 $ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'source urn:gk:iki:gonk:backup:chunks'
 backup gonk-chunks-…
+  runtime_ms …
   79 quads in 2 graph(s), 2 bounded pieces
   manifest sha256 …
 [uncacheable]
@@ -198,7 +200,7 @@ another port, and read it the way you read the first:
 <!-- transcript: serve -->
 ```console
 $ ikigai-gonk --config-home "$PWD/.config/ikigai" --data-home "$PWD/.ikigai-restored" --store "$PWD/restored-pieces" --port 1071 --no-quic --no-backup
-ikigai-gonk 0.1.3 — holding the store at …/restored-pieces
+ikigai-gonk 0.1.6 — holding the store at …/restored-pieces
 …
 ```
 
@@ -209,8 +211,8 @@ $ curl -s http://127.0.0.1:1071/iki/ledger/items
    #2  open    priority 1  Copy backups off the host
 2 item(s)
 $ ikigai --mount "urn:gk:=$PWD/.ikigai-restored/gonk.sock" -c 'source urn:gk:iki:ledger:ledgers'
-default                       2 open      3 total  urn:iki:ledger:graph:default
-ops                           1 open      1 total  urn:iki:ledger:graph:ops
+default                       2 open      3 total      2 ready  urn:iki:ledger:graph:default
+ops                           1 open      1 total      1 ready  urn:iki:ledger:graph:ops
 2 ledger(s)
 [uncacheable]
 ```
