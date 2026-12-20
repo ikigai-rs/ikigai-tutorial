@@ -99,7 +99,7 @@ client `metrics`  …/.config/ikigai/gonk/quic/clients/metrics
 <!-- transcript: serve -->
 ```console
 $ ikigai-gonk --config-home "$PWD/.config/ikigai" --data-home "$PWD/.ikigai" --port 1070 --no-backup 2>&1 | tee gonk.log
-ikigai-gonk 0.1.3 — holding the store at …/.ikigai/store
+ikigai-gonk 0.1.6 — holding the store at …/.ikigai/store
 …
   quic    udp 0.0.0.0:1070 — 3 trusted certificate(s), 3 enrolled
 …
@@ -302,6 +302,39 @@ the release lets go of the claim. The summary is a separate request after the ha
 recorded on the item's newest hand-back, so a refused summary would leave the hand-back standing. The worker's attempt to close its own work is refused at the
 grant. (The pull request URLs are the shape step 3 would print; this page has no
 forge.)
+
+### Store slots for agents
+
+An operator can reserve store evaluation slots for agents when page reads compete with them.
+Set these keys in gonk's configuration, then restart gonk:
+
+```toml
+gonk.store.max_overdue = 8
+gonk.store.reserve = 1
+gonk.store.agent_lane = 2
+gonk.store.caller_share = 2
+```
+
+`gonk.store.agent_lane` defaults to 0. A grant in `grants.json` can hold
+`urn:cap:store:lane:name:agent`; its holder takes a free lane slot first, then falls back to the
+shared pool when the lane is full, subject to the caller share. The lane works over QUIC and
+the local socket. The HTTP door strips the token, and script and plan runs never carry it.
+
+The lane can be at most `max_overdue - reserve - 1`; `caller_share` must fit the pool left by
+`max_overdue - reserve - agent_lane`. gonk refuses invalid settings at startup and names the
+keys. Try an invalid lane in a separate configuration home; it leaves no shared slot:
+
+<!-- transcript: run -->
+```console
+$ mkdir -p lane-invalid
+$ printf 'gonk.store.max_overdue = 4\ngonk.store.reserve = 1\ngonk.store.agent_lane = 3\n' > lane-invalid/config.toml
+$ ikigai-gonk --config-home "$PWD/lane-invalid" --data-home "$PWD/lane-invalid/data" --no-backup 2>&1 | grep 'gonk.store.agent_lane ='
+ikigai-gonk: gonk.store.agent_lane = `3` is too large for a cap of 4 with a reserve of 1; the lane may be at most 2 (the cap less the reserve less 1), so callers without the agent lane keep a slot. Lower it, or raise gonk.store.max_overdue.
+```
+
+The Dashboard's System tab shows the lane's slots and how many grants hold the token. Before
+downgrading, remove `gonk.store.agent_lane` from the config: an older gonk refuses the unknown
+key. The older release treats the token in a grant as a scope that grants nothing.
 
 ### 5. The dispatcher checks, and closes or sends it back
 
@@ -756,7 +789,7 @@ $ mkdir -p dispatcher && cp -R .config/ikigai/gonk/quic/clients/dispatcher dispa
 <!-- transcript: restart -->
 ```console
 $ ikigai-gonk --config-home "$PWD/.config/ikigai" --data-home "$PWD/.ikigai" --port 1070 --no-backup 2>&1 | tee gonk.log
-ikigai-gonk 0.1.3 — holding the store at …/.ikigai/store
+ikigai-gonk 0.1.6 — holding the store at …/.ikigai/store
 …
 ```
 
@@ -878,7 +911,7 @@ scheduled. gonk reads the line at startup, and its banner says what it will do:
 <!-- transcript: restart -->
 ```console
 $ ikigai-gonk --config-home "$PWD/.config/ikigai" --data-home "$PWD/.ikigai" --port 1070 --no-backup 2>&1 | tee gonk.log
-ikigai-gonk 0.1.3 — holding the store at …/.ikigai/store
+ikigai-gonk 0.1.6 — holding the store at …/.ikigai/store
 …
   lapses  every 2s, the first in 2s: records each lapsed lease once in every ledger, as urn:iki:gonk:recorder:lapse, and never releases one. `ikigai --connect …/.ikigai/gonk.sock -c 'source urn:iki:gonk:lapse:status'` says what it recorded
 …
@@ -1009,7 +1042,7 @@ that quotes the line. Restart it:
 <!-- transcript: restart -->
 ```console
 $ ikigai-gonk --config-home "$PWD/.config/ikigai" --data-home "$PWD/.ikigai" --port 1070 --no-backup 2>&1 | tee gonk.log
-ikigai-gonk 0.1.3 — holding the store at …/.ikigai/store
+ikigai-gonk 0.1.6 — holding the store at …/.ikigai/store
 …
 ```
 

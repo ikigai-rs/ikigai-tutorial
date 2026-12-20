@@ -54,7 +54,7 @@ this list on every request from that certificate, whatever the client asks for. 
 <!-- transcript: serve -->
 ```console
 $ ikigai-gonk --config-home "$PWD/.config/ikigai" --data-home "$PWD/.ikigai" --port 1070 --no-backup 2>&1 | tee gonk.log
-ikigai-gonk 0.1.3 — holding the store at …/.ikigai/store
+ikigai-gonk 0.1.6 — holding the store at …/.ikigai/store
 …
   quic    udp 0.0.0.0:1070 — 1 trusted certificate(s), 1 enrolled
 …
@@ -129,6 +129,7 @@ description:
 $ env XDG_CONFIG_HOME="$PWD/agent/.config" ikigai mcp --override urn:iki:ledger:=quic://127.0.0.1:1070 --cert-dir agent/gonk --grant agent < agent/list.jsonl | grep -o '"name":"[^"]*__[^"]*"' | LC_ALL=C sort
 ikigai mcp: serving the manifold under 5 scope(s)
 ikigai mcp: mount   override urn:iki:ledger: -> quic://127.0.0.1:1070  [certs agent/gonk]
+"name":"ledger-acknowledgment__sink"
 "name":"ledger-append__sink"
 "name":"ledger-backfill-closed-at__sink"
 "name":"ledger-claim__delete"
@@ -136,12 +137,19 @@ ikigai mcp: mount   override urn:iki:ledger: -> quic://127.0.0.1:1070  [certs ag
 "name":"ledger-claim__source"
 "name":"ledger-close__sink"
 "name":"ledger-comment__sink"
+"name":"ledger-condition-met__exists"
+"name":"ledger-condition-stuck__exists"
+"name":"ledger-condition__delete"
+"name":"ledger-condition__sink"
+"name":"ledger-condition__source"
 "name":"ledger-count__source"
 "name":"ledger-counts__source"
 "name":"ledger-decision__sink"
 "name":"ledger-defer__delete"
 "name":"ledger-defer__sink"
 "name":"ledger-doctor__source"
+"name":"ledger-evidence-kind__exists"
+"name":"ledger-evidence-kind__source"
 "name":"ledger-history__sink"
 "name":"ledger-item-about__delete"
 "name":"ledger-item-about__sink"
@@ -172,6 +180,9 @@ ikigai mcp: mount   override urn:iki:ledger: -> quic://127.0.0.1:1070  [certs ag
 "name":"ledger-policy__exists"
 "name":"ledger-policy__source"
 "name":"ledger-reopen__sink"
+"name":"ledger-revisit__delete"
+"name":"ledger-revisit__sink"
+"name":"ledger-revisit__source"
 "name":"ledger-sessions__sink"
 "name":"ledger-sessions__source"
 "name":"ledger-stalled__source"
@@ -182,7 +193,7 @@ ikigai mcp: mount   override urn:iki:ledger: -> quic://127.0.0.1:1070  [certs ag
 "name":"ledger-wait__source"
 ```
 
-Fifty-one tools, each an endpoint and a verb: `ledger-append__sink` is a `sink` to
+Sixty-two tools, each an endpoint and a verb: `ledger-append__sink` is a `sink` to
 `urn:iki:ledger:append`, `ledger-next__source` a `source` of `urn:iki:ledger:next`. Eight of
 them arrived with `ikigai-ledger` 0.5.0, and [A lifecycle for your
 ledger](../ledger/lifecycle.md) uses most of them over the socket: an item's lifecycle
@@ -327,9 +338,6 @@ Read the answers by `id`:
 ```console
 $ grep 'quic client' gonk.log
 ikigai-gonk: quic client … → grant "agent"
-ikigai-gonk: quic client … → grant "agent"
-ikigai-gonk: quic client … → grant "agent"
-ikigai-gonk: quic client … → grant "agent"
 $ grep ' door=quic ' .config/ikigai/gonk/log/*.log | LC_ALL=C sort -k3,3 -k7,7
 … log:Access urn:iki:ledger:acme:append seq=… door=quic verb=sink outcome=denied dur=… principal=urn:iki:host:gonk:client:… credential=https://ikigai-rs.dev/ns/log#clientCertificate
 … log:Access urn:iki:ledger:default:append seq=… door=quic verb=sink outcome=denied dur=… principal=urn:iki:host:gonk:client:… credential=https://ikigai-rs.dev/ns/log#clientCertificate
@@ -338,8 +346,8 @@ $ grep ' door=quic ' .config/ikigai/gonk/log/*.log | LC_ALL=C sort -k3,3 -k7,7
 … log:Access urn:iki:ledger:default:item:key:agent-task-1 seq=… door=quic verb=source outcome=ok bytes=… dur=… principal=urn:iki:host:gonk:client:… credential=https://ikigai-rs.dev/ns/log#clientCertificate
 ```
 
-One connection line per `ikigai mcp` process, four of them (the tool list and the three runs),
-naming the grant. One access line per request that reached gonk, each naming the agent,
+The first admitted connection for this client names its grant; later connections under the same
+grant do not repeat the line. One access line per request that reached gonk, each naming the agent,
 refusals included. The access lines are sorted by resource and outcome, because the last
 run's three requests ran at once and their lines are written as each one finishes, in no fixed
 order; unsorted, the log reads the same lines in the order the requests ended. Two things in

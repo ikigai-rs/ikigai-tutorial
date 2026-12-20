@@ -248,7 +248,7 @@ own** in an empty directory, with its two homes inside that directory:
 <!-- transcript: serve -->
 ```console
 $ ikigai-gonk --config-home "$PWD/.config/ikigai" --data-home "$PWD/.ikigai" --port 1070 --no-quic --no-backup
-ikigai-gonk 0.1.3 — holding the store at …/.ikigai/store
+ikigai-gonk 0.1.6 — holding the store at …/.ikigai/store
   instance … — new at every start; open pages compare it
   search  word index of every ledger's titles, bodies and comments at …/.ikigai/store/text-index — … on disk now; derived, so it is rebuilt in the background after an unclean shutdown (searches scan until it is ready)
   http    http://localhost:1070/ — loopback (127.0.0.1:1070); anonymous read: default; 0 passkey(s), sessions 12 h or 60 min idle; anonymous SPARQL budget 1000 ms
@@ -334,6 +334,67 @@ $ curl -s http://127.0.0.1:1070/iki/ledger/next
 policy: priority-recency (weighs priority, recency, number)
 ready: 1   excluded: 1
   not #3: claimed by you
+```
+
+### Polling for a change
+
+An agent can poll a ledger's revision before fetching its listing. This request reads the
+current token from the running gonk; the substitution hides its process-specific value:
+
+<!-- transcript: run -->
+```console
+$ curl -s http://127.0.0.1:1070/l/default/rev | sed -E 's/data-rev="[^"]+"/data-rev="TOKEN"/'
+<span class="page-rev" data-rev="TOKEN" data-every="15" hidden=""></span>
+$ curl -s http://127.0.0.1:1070/rev/ledgers | sed -E 's/(data-rev="default=)[^"]+/\1TOKEN/'
+<span class="page-rev" data-rev="default=TOKEN" data-every="15" hidden=""></span>
+```
+
+Keep the actual `data-rev` value and compare it for equality on the next poll. Fetch the
+listing on the first look and again only when the token changes. `/l/{ledger}/rev` and
+`/rev/ledgers` answer from memory without querying the store; the latter joins the tokens of
+the ledgers the caller may read. An ordinary ledger write moves that ledger's token, not the
+others. A restart, store-wide update or load, or a dropped listener event can move every token,
+so treat a change as a reason to look again, not as a count of writes.
+
+### Narrowing the next item
+
+A worker can ask `next kind=…` for its own kind of work. Filters for `kind`, `labels`,
+`without`, `about`, and search run in the store first. For a small matching set, gonk loads
+those items and what their readiness depends on, rather than all open items. A narrowed
+`next` does not refuse a `blocks` cycle disconnected from its matching items; a plain `next`
+still refuses that cycle. `excluded=all` (the default) returns excluded items and reasons;
+`excluded=count` returns counts per reason, and `excluded=none` leaves those details out.
+Choose the detail the worker needs. At this pin, `next` does not accept `parent`, even though
+`items` does.
+
+Try the filter in a separate ledger, so the first ledger's examples stay in place. The JSON
+answer names only the task, not the item of another kind:
+
+<!-- transcript: run -->
+```console
+$ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'sink urn:gk:iki:ledger:queue:append kind=urn:example:Task Inspect deployment' -c 'sink urn:gk:iki:ledger:queue:append kind=urn:example:Other Other work'
+queue#1 urn:iki:ledger:queue:item:…
+[uncacheable]
+queue#2 urn:iki:ledger:queue:item:…
+[uncacheable]
+— batch: 2 commands · request outcomes: 2 uncacheable
+$ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'source urn:gk:iki:ledger:queue:next kind=urn:example:Task excluded=none as=application/json' 2>/dev/null | jq -c '{ready, numbers: [.ranking[].item.number]}'
+{"ready":1,"numbers":[1]}
+```
+
+### Revisiting deferred work
+
+A deferred item can carry a date for a later review. `items deferred=due` takes an explicit
+`as_of` date and lists open deferred items due on or before it; it does not resume them.
+Defer the other item and ask on its review date:
+
+<!-- transcript: run -->
+```console
+$ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'sink urn:gk:iki:ledger:queue:defer item=2 revisit_by=2027-01-10 Waiting for input'
+queue#2 deferred, to revisit by 2027-01-10
+[uncacheable]
+$ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'source urn:gk:iki:ledger:queue:items deferred=due as_of=2027-01-10 as=application/json' 2>/dev/null | jq -c '[.items[].number]'
+[2]
 ```
 
 ### Finding items
