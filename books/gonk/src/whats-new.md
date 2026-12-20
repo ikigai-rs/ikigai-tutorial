@@ -7,6 +7,10 @@ What has changed in The gonk Book, most recent first: the date, what was added o
 
 ## 2026-12
 
+- **2026-12-20**: Backup output now includes run time and ledger ready counts. Door logs record refused requests and name missing scopes, and the MCP catalog shows the tools this release offers.
+
+  Pages: [Backing up and restoring](ledger/backup.md), [The ledger in a browser](ledger/browser.md), [The three doors, and who is asking](machines/doors.md), [A QUIC client, and the grant it runs under](machines/quic-client.md), [Over MCP](agent/mcp.md), [Remote workers](ways/workers.md)
+
 - **2026-12-20**: Agents can poll a ledger revision before fetching its listing, narrow next to their work, set deferred review dates, and use reserved store slots. The book now pins gonk ledger-v0.27.9.
 
   Pages: [A ledger of your own](ledger/your-own.md), [The Dashboard](ledger/dashboard.md), [Remote workers](ways/workers.md), [Introduction](introduction.md), [Over MCP](agent/mcp.md), [A QUIC client, and the grant it runs under](machines/quic-client.md)
