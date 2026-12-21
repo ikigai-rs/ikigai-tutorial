@@ -18,7 +18,7 @@ chapter](../introduction.md#a-gonk-per-chapter)).
 <!-- transcript: serve -->
 ```console
 $ ikigai-gonk --config-home "$PWD/.config/ikigai" --data-home "$PWD/.ikigai" --port 1070 --no-quic --no-backup 2>&1 | tee gonk.log
-ikigai-gonk 0.1.3 — holding the store at …/.ikigai/store
+ikigai-gonk 0.1.6 — holding the store at …/.ikigai/store
   instance … — new at every start; open pages compare it
   search  word index of every ledger's titles, bodies and comments at …/.ikigai/store/text-index — … on disk now; derived, so it is rebuilt in the background after an unclean shutdown (searches scan until it is ready)
   http    http://localhost:1070/ — loopback (127.0.0.1:1070); anonymous read: default; 0 passkey(s), sessions 12 h or 60 min idle; anonymous SPARQL budget 1000 ms
@@ -717,7 +717,7 @@ $ printf 'gonk.http.public_origin = "https://box.tail1.ts.net"\ngonk.http.public
 <!-- transcript: serve -->
 ```console
 $ ikigai-gonk --config-home "$PWD/phone/config" --data-home "$PWD/phone/data" --port 1071 --no-quic --no-backup 2>&1 | tee phone.log
-ikigai-gonk 0.1.3 — holding the store at …/phone/data/store
+ikigai-gonk 0.1.6 — holding the store at …/phone/data/store
 …
   http    http://localhost:1071/ — loopback (127.0.0.1:1071); anonymous read: default; 0 passkey(s), sessions 12 h or 60 min idle; anonymous SPARQL budget 1000 ms
   public  https://box.tail1.ts.net/ — loopback 127.0.0.1:1072 for a TLS proxy only (`tailscale serve`); no anonymous grant, `Host` and `Origin` must be this origin, passkeys registered at `box.tail1.ts.net` only, `Secure` session cookie
@@ -995,6 +995,7 @@ knew the principal; an error has no `bytes`, and an absent query has no `q`.
 <!-- transcript: run -->
 ```console
 $ grep ' urn:iki:gonk:act ' .config/ikigai/gonk/log/*.log
+… log:Access urn:iki:gonk:act seq=… door=http verb=sink outcome=denied dur=0 principal=anon credential=https://ikigai-rs.dev/ns/log#anonymous needs=urn:cap:store:write:graph:*
 … log:Access urn:iki:gonk:act seq=… door=http verb=sink outcome=denied dur=0 principal=anon credential=https://ikigai-rs.dev/ns/log#anonymous
 $ grep ' urn:iki:gonk:page:item:default:1 ' .config/ikigai/gonk/log/*.log
 … log:Access urn:iki:gonk:page:item:default:1 seq=… door=http verb=source outcome=ok bytes=… dur=… principal=anon credential=https://ikigai-rs.dev/ns/log#anonymous q=as=text/html
@@ -1013,12 +1014,10 @@ Read them with four things in mind:
 - **`outcome` is the kernel's, not HTTP's.** A refusal the resource makes (the `/l/book`
   page, below) is a line with `outcome=denied`. A refusal at the edge, before the kernel (the
   cross-site form, the foreign `Host`, the loaded image), is a line too, written by the edge
-  itself: `outcome=denied dur=0`, under the resource the path would have reached, so
-  the one `act` line is the cross-site form and the middle item line is the image. Probing
-  shows up in the log. (Before gonk PR 151 an edge refusal wrote no line at all.) The anonymous
-  form post has no line: the anonymous grant does not even hold the family of token `act`
-  declares, so the kernel refused it before dispatching it to anything that logs
-  ([What gonk knew](../machines/doors.md#what-gonk-knew)).
+  itself: `outcome=denied dur=0`, under the resource the path would have reached. The second
+  `act` line is the cross-site form and the middle item line is the image. The first `act` line
+  records the anonymous form post refused at the door, with `needs=` naming the missing scope.
+  Probing shows up in the log ([What gonk knew](../machines/doors.md#what-gonk-knew)).
 - **`q` is the arguments the request ran with.** An edge refusal ran nothing, so `q` is absent;
   a page that was rendered says `as=text/html`, the representation the door asked the resource
   for. The kernel fills in every default a resource declares before dispatching it (`ikigai-core`

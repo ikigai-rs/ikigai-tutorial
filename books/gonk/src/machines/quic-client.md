@@ -78,7 +78,7 @@ without a restart. The
 <!-- transcript: serve -->
 ```console
 $ ikigai-gonk --config-home "$PWD/.config/ikigai" --data-home "$PWD/.ikigai" --port 1070 --no-backup 2>&1 | tee gonk.log
-ikigai-gonk 0.1.3 — holding the store at …/.ikigai/store
+ikigai-gonk 0.1.6 — holding the store at …/.ikigai/store
 …
   quic    udp 0.0.0.0:1070 — 1 trusted certificate(s), 1 enrolled
 …
@@ -176,18 +176,18 @@ query against the same limit will not help.
 ```console
 $ grep 'quic client' gonk.log
 ikigai-gonk: quic client … → grant "laptop"
-ikigai-gonk: quic client … → grant "laptop"
 $ grep ' door=quic ' .config/ikigai/gonk/log/*.log
 … log:Access urn:iki:ledger:append seq=… door=quic verb=sink outcome=ok bytes=… dur=… principal=urn:iki:host:gonk:client:… credential=https://ikigai-rs.dev/ns/log#clientCertificate
 … log:Access urn:repo:notes:tree seq=… door=quic verb=source outcome=ok bytes=… dur=… principal=urn:iki:host:gonk:client:… credential=https://ikigai-rs.dev/ns/log#clientCertificate
 … log:Access urn:repo:notes:file:README.md seq=… door=quic verb=source outcome=ok bytes=… dur=… principal=urn:iki:host:gonk:client:… credential=https://ikigai-rs.dev/ns/log#clientCertificate
+… log:Access urn:iki:ledger:item:1 seq=… door=quic verb=delete outcome=denied dur=0 principal=urn:iki:host:gonk:client:… credential=https://ikigai-rs.dev/ns/log#clientCertificate needs=urn:cap:ledger:delete:*
 … log:Access urn:iki:ledger:acme:append seq=… door=quic verb=sink outcome=denied dur=… principal=urn:iki:host:gonk:client:… credential=https://ikigai-rs.dev/ns/log#clientCertificate
 ```
 
-One connection line per session naming the grant, and one access line per request the door
-dispatched, each naming the client — including the ledger's own refusal, `outcome=denied`. The
-delete, refused at the door before dispatch, wrote no line, and the stranger, refused in the
-handshake, wrote nothing at all.
+The first admitted connection names the grant; later connections under the same grant do not
+repeat that line. Each access line names the client, including the ledger's refusal and the
+delete refused at the door; the latter says `needs=urn:cap:ledger:delete:*`. The stranger,
+refused in the handshake, wrote no access line.
 
 ## Writing the graph raw
 

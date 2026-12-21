@@ -299,6 +299,17 @@ Architecture Book's ledger cells (One mechanism, read two ways; Golden threads),
 lists `stalled`, `lapse`, `note` and `item:{id}:notes`. `write_grant` stays four tokens: recording a
 session summary is the only write that needs the session graph's, and no page's Rust does it.
 
+**The move to ledger-v0.27.9** (ledger #5173, 2026-12-20): `gonk.rev` moves from
+5bd4c91 to 8323924, the commit tagged ledger-v0.27.9. The ledger and Dashboard chapters teach
+in-memory revision polling; Remote workers describes the agent lane, and the ledger chapter
+explains narrowed `next`, excluded-set options and deferred revisit dates. The new binary reports
+`ikigai-gonk 0.1.6` in the startup banners; Over MCP lists 62 tools and the QUIC chapters
+show the deduplicated client admission log. Although ikigai-ledger's 0.27.9 release notes list
+`parent` among the narrowing filters, the pinned gonk's `next` contract rejects `parent=1`;
+`items` accepts it. The chapter states that distinction. The workspace still holds ledger 0.27.0,
+so the new examples run against gonk, not its in-page kernel. The CLI remains at 0.7.0, matching
+the new gonk's transport crates.
+
 **The move to ledger-v0.27.2** (ledger #4725 rework, 2026-12-05): `gonk.rev` moves on from f7ee457
 (ledger-v0.26.3) to 5bd4c91, the commit tagged ledger-v0.27.2, and this note covers ledger-v0.27.0
 (d3d06aa) and ledger-v0.27.1 (118c752) too. The move was needed: at f7ee457 the Dashboard's Cache
