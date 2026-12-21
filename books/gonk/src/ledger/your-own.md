@@ -349,17 +349,23 @@ $ curl -s http://127.0.0.1:1070/rev/ledgers | sed -E 's/(data-rev="default=)[^"]
 <span class="page-rev" data-rev="default=TOKEN" data-every="15" hidden=""></span>
 ```
 
-A write moves only its own ledger's token. This saves the `default` token, files one item into
-a different ledger, `queue`, reads `default` again and prints whether it changed, so the output
-does not depend on a token's value. (The `queue` ledger does not exist yet; the append creates it
-as item 1, and the next sections build on it. The anonymous HTTP reader may read only `default`,
-so that is the token this page can poll without an identity; the token of `queue` is read the
-same way by a caller allowed to read it.)
+A write moves only its own ledger's token. This block saves the `default` token, files one
+item into a different ledger, `queue`, and reads `default` again; then it renews the claim on
+`#3` (a claim by the same claimant is a renewal, which writes to `default`) and reads `default`
+once more. It prints whether each read changed, so the output does not depend on a token's
+value. (The `queue` ledger does not exist yet; the append creates it as item 1, and the next
+sections build on it.) The anonymous HTTP reader may read only `default`, so this page compares
+`default` before and after each write. `/l/queue/rev` answers a caller allowed to read `queue`;
+here it refuses (`403`), and the socket does not bind the token:
 
 <!-- transcript: run -->
 ```console
-$ d1=$(curl -s http://127.0.0.1:1070/l/default/rev); ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'sink urn:gk:iki:ledger:queue:append Poll marker' >/dev/null 2>&1; d2=$(curl -s http://127.0.0.1:1070/l/default/rev); [ "$d1" = "$d2" ] && echo 'default unchanged' || echo 'default changed'
-default unchanged
+$ d1=$(curl -s http://127.0.0.1:1070/l/default/rev); ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'sink urn:gk:iki:ledger:queue:append Poll marker' >/dev/null 2>&1; d2=$(curl -s http://127.0.0.1:1070/l/default/rev); [ "$d1" = "$d2" ] && echo 'after a write to queue: default unchanged' || echo 'after a write to queue: default changed'
+after a write to queue: default unchanged
+$ d2=$(curl -s http://127.0.0.1:1070/l/default/rev); ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'sink urn:gk:iki:ledger:claim item=3 you' >/dev/null 2>&1; d3=$(curl -s http://127.0.0.1:1070/l/default/rev); [ "$d2" = "$d3" ] && echo 'after a write to default: default unchanged' || echo 'after a write to default: default changed'
+after a write to default: default changed
+$ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:1070/l/queue/rev
+403
 ```
 
 Keep the actual `data-rev` value and compare it for equality on the next poll. Fetch the
