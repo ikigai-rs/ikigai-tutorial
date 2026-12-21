@@ -349,6 +349,18 @@ $ curl -s http://127.0.0.1:1070/rev/ledgers | sed -E 's/(data-rev="default=)[^"]
 <span class="page-rev" data-rev="default=TOKEN" data-every="15" hidden=""></span>
 ```
 
+A write moves only its own ledger's token. This saves the `default` and `queue` tokens, files one
+more item into `queue`, reads both again and prints whether each changed, so the output does not
+depend on a token's value. (The `queue` ledger does not exist yet; the append creates it as item 1, and the next
+sections build on it.)
+
+<!-- transcript: run -->
+```console
+$ d1=$(curl -s http://127.0.0.1:1070/l/default/rev); q1=$(curl -s http://127.0.0.1:1070/l/queue/rev); ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'sink urn:gk:iki:ledger:queue:append Poll marker' >/dev/null; d2=$(curl -s http://127.0.0.1:1070/l/default/rev); q2=$(curl -s http://127.0.0.1:1070/l/queue/rev); [ "$d1" = "$d2" ] && echo 'default unchanged' || echo 'default changed'; [ "$q1" = "$q2" ] && echo 'queue unchanged' || echo 'queue changed'
+default unchanged
+queue changed
+```
+
 Keep the actual `data-rev` value and compare it for equality on the next poll. Fetch the
 listing on the first look and again only when the token changes. `/l/{ledger}/rev` and
 `/rev/ledgers` answer from memory without querying the store; the latter joins the tokens of
@@ -359,13 +371,15 @@ so treat a change as a reason to look again, not as a count of writes.
 ### Narrowing the next item
 
 A worker can ask `next kind=…` for its own kind of work. Filters for `kind`, `labels`,
-`without`, `about`, and search run in the store first. For a small matching set, gonk loads
-those items and what their readiness depends on, rather than all open items. A narrowed
-`next` does not refuse a `blocks` cycle disconnected from its matching items; a plain `next`
-still refuses that cycle. `excluded=all` (the default) returns excluded items and reasons;
-`excluded=count` returns counts per reason, and `excluded=none` leaves those details out.
-Choose the detail the worker needs. At this pin, `next` does not accept `parent`, even though
-`items` does.
+`without`, `about`, and search run in the store first, so a queue ledger that keeps many open
+items of other kinds does not slow it. The store-first read applies when the filter admits at
+most 500 open items; above that, `next` reads the whole ledger and gives the same answer. A
+narrowed `next` ignores a `blocks` cycle, or a cycle through a ready condition, that no matching
+item is upstream or downstream of or waits for, even when that cycle sits in the same connected
+graph. A plain `next` refuses over any cycle. `excluded=all` (the default) returns excluded
+items and reasons; `excluded=count` returns counts per reason, and `excluded=none` leaves those
+details out. Choose the detail the worker needs. At this pin, `next` does not accept `parent`,
+even though `items` does.
 
 Try the filter in a separate ledger, so the first ledger's examples stay in place. The JSON
 answer names only the task, not the item of another kind:
@@ -373,13 +387,35 @@ answer names only the task, not the item of another kind:
 <!-- transcript: run -->
 ```console
 $ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'sink urn:gk:iki:ledger:queue:append kind=urn:example:Task Inspect deployment' -c 'sink urn:gk:iki:ledger:queue:append kind=urn:example:Other Other work'
-queue#1 urn:iki:ledger:queue:item:…
-[uncacheable]
 queue#2 urn:iki:ledger:queue:item:…
+[uncacheable]
+queue#3 urn:iki:ledger:queue:item:…
 [uncacheable]
 — batch: 2 commands · request outcomes: 2 uncacheable
 $ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'source urn:gk:iki:ledger:queue:next kind=urn:example:Task excluded=none as=application/json' 2>/dev/null | jq -c '{ready, numbers: [.ranking[].item.number]}'
-{"ready":1,"numbers":[1]}
+{"ready":1,"numbers":[2]}
+```
+
+To see the cycle rule, file two more items of the other kind and make them block each other.
+The narrowed `next` still answers with the task; a plain `next` on the same ledger refuses and
+names the cycle:
+
+<!-- transcript: run -->
+```console
+$ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'sink urn:gk:iki:ledger:queue:append kind=urn:example:Other Cycle A' -c 'sink urn:gk:iki:ledger:queue:append kind=urn:example:Other Cycle B' -c 'sink urn:gk:iki:ledger:queue:link item=4 type=blocks 5' -c 'sink urn:gk:iki:ledger:queue:link item=5 type=blocks 4'
+queue#4 urn:iki:ledger:queue:item:…
+[uncacheable]
+queue#5 urn:iki:ledger:queue:item:…
+[uncacheable]
+linked queue#4 blocks queue#5
+[uncacheable]
+linked queue#5 blocks queue#4
+[uncacheable]
+— batch: 4 commands · request outcomes: 4 uncacheable
+$ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'source urn:gk:iki:ledger:queue:next kind=urn:example:Task excluded=none as=application/json' 2>/dev/null | jq -c '{ready, numbers: [.ranking[].item.number]}'
+{"ready":1,"numbers":[2]}
+$ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'source urn:gk:iki:ledger:queue:next' 2>&1
+REFUSED
 ```
 
 ### Revisiting deferred work
@@ -390,11 +426,11 @@ Defer the other item and ask on its review date:
 
 <!-- transcript: run -->
 ```console
-$ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'sink urn:gk:iki:ledger:queue:defer item=2 revisit_by=2027-01-10 Waiting for input'
-queue#2 deferred, to revisit by 2027-01-10
+$ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'sink urn:gk:iki:ledger:queue:defer item=3 revisit_by=2027-01-10 Waiting for input'
+queue#3 deferred, to revisit by 2027-01-10
 [uncacheable]
 $ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'source urn:gk:iki:ledger:queue:items deferred=due as_of=2027-01-10 as=application/json' 2>/dev/null | jq -c '[.items[].number]'
-[2]
+[3]
 ```
 
 ### Finding items
