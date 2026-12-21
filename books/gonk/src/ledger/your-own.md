@@ -349,16 +349,17 @@ $ curl -s http://127.0.0.1:1070/rev/ledgers | sed -E 's/(data-rev="default=)[^"]
 <span class="page-rev" data-rev="default=TOKEN" data-every="15" hidden=""></span>
 ```
 
-A write moves only its own ledger's token. This saves the `default` and `queue` tokens, files one
-more item into `queue`, reads both again and prints whether each changed, so the output does not
-depend on a token's value. (The `queue` ledger does not exist yet; the append creates it as item 1, and the next
-sections build on it.)
+A write moves only its own ledger's token. This saves the `default` token, files one item into
+a different ledger, `queue`, reads `default` again and prints whether it changed, so the output
+does not depend on a token's value. (The `queue` ledger does not exist yet; the append creates it
+as item 1, and the next sections build on it. The anonymous HTTP reader may read only `default`,
+so that is the token this page can poll without an identity; the token of `queue` is read the
+same way by a caller allowed to read it.)
 
 <!-- transcript: run -->
 ```console
-$ d1=$(curl -s http://127.0.0.1:1070/l/default/rev); q1=$(curl -s http://127.0.0.1:1070/l/queue/rev); ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'sink urn:gk:iki:ledger:queue:append Poll marker' >/dev/null; d2=$(curl -s http://127.0.0.1:1070/l/default/rev); q2=$(curl -s http://127.0.0.1:1070/l/queue/rev); [ "$d1" = "$d2" ] && echo 'default unchanged' || echo 'default changed'; [ "$q1" = "$q2" ] && echo 'queue unchanged' || echo 'queue changed'
+$ d1=$(curl -s http://127.0.0.1:1070/l/default/rev); ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'sink urn:gk:iki:ledger:queue:append Poll marker' >/dev/null 2>&1; d2=$(curl -s http://127.0.0.1:1070/l/default/rev); [ "$d1" = "$d2" ] && echo 'default unchanged' || echo 'default changed'
 default unchanged
-queue changed
 ```
 
 Keep the actual `data-rev` value and compare it for equality on the next poll. Fetch the
@@ -415,7 +416,7 @@ linked queue#5 blocks queue#4
 $ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'source urn:gk:iki:ledger:queue:next kind=urn:example:Task excluded=none as=application/json' 2>/dev/null | jq -c '{ready, numbers: [.ranking[].item.number]}'
 {"ready":1,"numbers":[2]}
 $ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'source urn:gk:iki:ledger:queue:next' 2>&1
-REFUSED
+error: endpoint error: the `blocks` graph has a cycle and the ready set cannot be computed: queue#4 → queue#5 → queue#4. Refusing rather than answering "nothing is ready", which is indistinguishable from a finished backlog. Break it with `delete urn:iki:ledger:queue:link item=<a> content=<b> type=blocks`.
 ```
 
 ### Revisiting deferred work
