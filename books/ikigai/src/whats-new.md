@@ -7,6 +7,10 @@ What has changed in The ikigai Book, most recent first: the date, what was added
 
 ## 2026-12
 
+- **2026-12-22**: A Run cell's command box now grows to show every line of its command, including lines that wrap in a narrow window or at high zoom, so none hides behind a scrollbar. Reset restores the height.
+
+  Pages: [Running it](getting-started/running-it.md)
+
 - **2026-12-18**: The CLI installation steps now show how to verify the prebuilt macOS archive, install the C++ tools and libclang RocksDB needs, and fix missing dependencies.
 
   Pages: [Twenty minutes with the CLI](front-door/cli.md), [Running it](getting-started/running-it.md), [A week of earthquakes](explore/index.md), [A live page over HTTP](explore/serving.md), [Who is asking](beyond/identity.md)

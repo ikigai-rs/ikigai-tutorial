@@ -19,6 +19,11 @@
 # The entries before 2026-10-15 were written from the repository's history, one per change.
 
 [[change]]
+date = "2026-12-22"
+summary = "A Run cell's command box now grows to show every line of its command, including lines that wrap in a narrow window or at high zoom, so none hides behind a scrollbar. Reset restores the height."
+pages = ["getting-started/running-it.md"]
+
+[[change]]
 date = "2026-12-18"
 summary = "The CLI installation steps now show how to verify the prebuilt macOS archive, install the C++ tools and libclang RocksDB needs, and fix missing dependencies."
 pages = ["front-door/cli.md", "getting-started/running-it.md", "explore/index.md", "explore/serving.md", "beyond/identity.md"]
