@@ -419,6 +419,29 @@ function difference(got, want) {
     return "only in a `…` the chapter elides";
 }
 
+// Every Run cell's command box shows all its lines: none scrolls internally (SC 1.4.10, 1.4.4).
+// Run at a narrow and a wide viewport, and after a long line is typed (the box grows on input).
+async function boxesFit(page) {
+    return page.evaluate(() => [...document.querySelectorAll("textarea.ikigai-run-cmd")]
+        .filter((t) => t.offsetParent !== null)
+        .filter((t) => t.scrollHeight > t.clientHeight)
+        .map((t) => `${t.id}: scrollHeight ${t.scrollHeight} > clientHeight ${t.clientHeight} (rows ${t.rows})`));
+}
+
+async function checkBoxes(context, siteUrl, rel) {
+    const problems = [];
+    const { page } = await open(context, siteUrl, rel);
+    for (const [name, width] of [["320 px", 320], ["wide 1280 px", 1280], ["narrow 400 px", 400]]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.waitForTimeout(150);
+        for (const p of await boxesFit(page)) {
+            problems.push(`${rel}, command box at ${name}: ${p}`);
+        }
+    }
+    await page.close();
+    return problems;
+}
+
 export async function checkCells(browser, siteArg) {
     const siteUrl = siteUrlOf(siteArg);
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -438,6 +461,9 @@ export async function checkCells(browser, siteArg) {
             failures.push(`${rel}: the in-page kernel did not load (${loaded}); build it first (scripts/build-kernels.sh)`);
             await page.close();
             continue;
+        }
+        for (const problem of await checkBoxes(context, siteUrl, rel)) {
+            failures.push(problem);
         }
         const count = await page.locator("div.ikigai-run").count();
         const withAbove = [];

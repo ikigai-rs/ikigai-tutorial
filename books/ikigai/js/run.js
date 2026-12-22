@@ -541,6 +541,32 @@
         field.id = id + "-cmd";
         field.value = original;
         field.rows = Math.max(1, linesOf(original).length);
+        // Size the box to its content so a wrapped line never hides the lines after it behind
+        // a scrollbar (SC 1.4.10 Reflow, SC 1.4.4 Resize Text): on render, on input, and
+        // whenever the box's width changes (window resize, zoom, a hidden panel opening).
+        function fit() {
+            field.style.height = "auto";
+            if (field.clientHeight === 0 && field.scrollHeight === 0) {
+                field.style.height = "";
+                return;
+            }
+            field.style.height = (field.scrollHeight + field.offsetHeight - field.clientHeight) + "px";
+        }
+        var fitWidth = -1;
+        if (typeof ResizeObserver === "function") {
+            new ResizeObserver(function () {
+                if (field.offsetWidth !== fitWidth) {
+                    fitWidth = field.offsetWidth;
+                    fit();
+                }
+            }).observe(field);
+        } else {
+            window.addEventListener("resize", fit);
+        }
+        field.addEventListener("input", fit);
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(fit);
+        }
         field.spellcheck = false;
         field.setAttribute("autocapitalize", "off");
         field.setAttribute("autocomplete", "off");
@@ -914,6 +940,7 @@
         reset.addEventListener("click", function () {
             field.value = original;
             field.rows = Math.max(1, linesOf(original).length);
+            fit();
             history.textContent = "";
             history.hidden = true;
             clear.hidden = true;
