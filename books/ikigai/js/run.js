@@ -564,8 +564,16 @@
             window.addEventListener("resize", fit);
         }
         field.addEventListener("input", fit);
-        if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(fit);
+        // A font that arrives changes where lines wrap but not the box's width, so the
+        // observer above does not see it: refit whenever a font face finishes loading.
+        // `ready` alone is not enough: it can resolve before the monospace face has started.
+        if (document.fonts) {
+            if (typeof document.fonts.addEventListener === "function") {
+                document.fonts.addEventListener("loadingdone", fit);
+            }
+            if (document.fonts.ready) {
+                document.fonts.ready.then(fit);
+            }
         }
         field.spellcheck = false;
         field.setAttribute("autocapitalize", "off");

@@ -224,8 +224,11 @@ async function compareWith(page) {
     });
 }
 
-async function open(context, siteUrl, rel) {
+async function open(context, siteUrl, rel, width) {
     const page = await context.newPage();
+    if (width) {
+        await page.setViewportSize({ width, height: 900 });
+    }
     await page.goto(`${ORIGIN}${siteUrl}${rel}`, { waitUntil: "load" });
     const loaded = await page.evaluate(() =>
         window.ikigaiBookKernel().then(() => null, (e) => String(e && e.message ? e.message : e)));
@@ -419,8 +422,42 @@ function difference(got, want) {
     return "only in a `…` the chapter elides";
 }
 
-// Every Run cell's command box shows all its lines: none scrolls internally (SC 1.4.10, 1.4.4).
-// Run at a narrow and a wide viewport, and after a long line is typed (the box grows on input).
+// Every Run cell's command box shows all its lines: none scrolls internally (SC 1.4.10 Reflow,
+// SC 1.4.4 Resize Text; ledger #5193). `run.js` sizes each box to its content on render, on input,
+// on a width change and when a font loads; this measures `scrollHeight <= clientHeight` of every
+// visible box on a fresh load at the viewport the page opened at (what a reader sees first), then
+// at 320 px (a 1280 px window at 400% zoom), 640 px (at 200% zoom), 1280 px and 400 px. On the
+// first page with a visible box it also types a long line into one at 320 px and presses Reset
+// (`typeAndReset`).
+const LONG = " and then a long line typed by a reader that wraps many times in a narrow window";
+
+// In the page: wait until the fonts are loaded and every command box's width has held for two
+// consecutive animation frames, then one frame more, so each ResizeObserver callback has run.
+// mdbook slides `.page-wrapper` (a 0.3 s margin transition) when the sidebar shows or hides,
+// so a fixed wait can measure between a width change and the refit. True once settled.
+async function settled(page) {
+    return page.evaluate(async () => {
+        await document.fonts.ready;
+        const frame = () => new Promise((r) => requestAnimationFrame(r));
+        const widths = () => [...document.querySelectorAll("textarea.ikigai-run-cmd")]
+            .map((t) => t.offsetWidth).join(",");
+        const deadline = Date.now() + 10000;
+        let last = widths();
+        let still = 0;
+        while (still < 2) {
+            if (Date.now() > deadline) {
+                return false;
+            }
+            await frame();
+            const now = widths();
+            still = now === last ? still + 1 : 0;
+            last = now;
+        }
+        await frame();
+        return true;
+    });
+}
+
 async function boxesFit(page) {
     return page.evaluate(() => [...document.querySelectorAll("textarea.ikigai-run-cmd")]
         .filter((t) => t.offsetParent !== null)
@@ -428,18 +465,78 @@ async function boxesFit(page) {
         .map((t) => `${t.id}: scrollHeight ${t.scrollHeight} > clientHeight ${t.clientHeight} (rows ${t.rows})`));
 }
 
-async function checkBoxes(context, siteUrl, rel) {
+async function measured(page, where, problems) {
+    if (!(await settled(page))) {
+        problems.push(`${where}: the command boxes' widths did not settle within 10 s`);
+        return;
+    }
+    for (const p of await boxesFit(page)) {
+        problems.push(`${where}: ${p}`);
+    }
+}
+
+// A reader whose page opened at 320 px (so mdbook hid the sidebar) types a long line at the end
+// of the first visible box that wraps: the box grows and does not scroll. Reset puts the chapter's command
+// back, and the box's height with it. False if the page has no such box.
+async function typeAndReset(page, where, problems) {
+    if (!(await settled(page))) {
+        problems.push(`${where}: the command boxes' widths did not settle within 10 s`);
+        return true;
+    }
+    // A stages viewer's box keeps each line on one line and scrolls it sideways (stages.css),
+    // so the box typed into is one that wraps.
+    const id = await page.evaluate(() => {
+        const t = [...document.querySelectorAll("textarea.ikigai-run-cmd")]
+            .find((t) => t.offsetParent !== null && !t.closest(".ikigai-stages"));
+        return t ? t.id : null;
+    });
+    if (id === null) {
+        return false;
+    }
+    const box = page.locator(`#${id}`);
+    const size = () => box.evaluate((t) => ({ value: t.value, client: t.clientHeight, scroll: t.scrollHeight }));
+    const before = await size();
+    await box.focus();
+    await page.keyboard.press("ControlOrMeta+End");
+    await page.keyboard.type(LONG);
+    await settled(page);
+    const typed = await size();
+    if (typed.value !== before.value + LONG) {
+        problems.push(`${where}, ${id}: typing did not reach the box (it holds ${JSON.stringify(typed.value)})`);
+    } else if (typed.scroll > typed.client) {
+        problems.push(`${where}, ${id}, after typing a long line: scrollHeight ${typed.scroll} > clientHeight ${typed.client}`);
+    } else if (typed.client <= before.client) {
+        problems.push(`${where}, ${id}, after typing a long line: the box did not grow (clientHeight ${typed.client}, was ${before.client})`);
+    }
+    await page.locator(`div.ikigai-run:has(#${id}) button`, { hasText: /^Reset$/ }).click();
+    await settled(page);
+    const reset = await size();
+    if (reset.value !== before.value) {
+        problems.push(`${where}, ${id}: Reset did not restore the command`);
+    } else if (reset.scroll > reset.client) {
+        problems.push(`${where}, ${id}, after Reset: scrollHeight ${reset.scroll} > clientHeight ${reset.client}`);
+    } else if (reset.client !== before.client) {
+        problems.push(`${where}, ${id}, after Reset: clientHeight ${reset.client}, not the original ${before.client}`);
+    }
+    return true;
+}
+
+async function checkBoxes(context, siteUrl, rel, typing) {
     const problems = [];
     const { page } = await open(context, siteUrl, rel);
-    for (const [name, width] of [["320 px", 320], ["wide 1280 px", 1280], ["narrow 400 px", 400]]) {
+    await measured(page, `${rel}, command box on load at ${page.viewportSize().width} px`, problems);
+    for (const width of [320, 640, 1280, 400]) {
         await page.setViewportSize({ width, height: 900 });
-        await page.waitForTimeout(150);
-        for (const p of await boxesFit(page)) {
-            problems.push(`${rel}, command box at ${name}: ${p}`);
-        }
+        await measured(page, `${rel}, command box at ${width} px`, problems);
     }
     await page.close();
-    return problems;
+    let typed = false;
+    if (typing) {
+        const narrow = await open(context, siteUrl, rel, 320);
+        typed = await typeAndReset(narrow.page, `${rel}, typing at 320 px`, problems);
+        await narrow.page.close();
+    }
+    return { problems, typed };
 }
 
 export async function checkCells(browser, siteArg) {
@@ -451,6 +548,7 @@ export async function checkCells(browser, siteArg) {
     let checked = 0;
     let shortcuts = 0;
     let views = 0;
+    let typed = false;
     for (const path of pages(siteArg)) {
         if (!readFileSync(path, "utf8").includes('class="ikigai-run"')) {
             continue;
@@ -462,9 +560,9 @@ export async function checkCells(browser, siteArg) {
             await page.close();
             continue;
         }
-        for (const problem of await checkBoxes(context, siteUrl, rel)) {
-            failures.push(problem);
-        }
+        const boxes = await checkBoxes(context, siteUrl, rel, !typed);
+        failures.push(...boxes.problems);
+        typed = typed || boxes.typed;
         const count = await page.locator("div.ikigai-run").count();
         const withAbove = [];
         const renders = [];
@@ -531,6 +629,9 @@ export async function checkCells(browser, siteArg) {
         }
     }
     await context.close();
+    if (!typed) {
+        failures.push("command boxes: no page had a visible, wrapping command box to type a long line into");
+    }
     return { failures, summary: `cells against the chapter: ${checked} cell(s) run in page order, ${shortcuts} run after "Run all above", ${views} rendered view(s) checked, ${failures.length} failure(s)` };
 }
 
