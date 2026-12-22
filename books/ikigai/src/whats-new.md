@@ -7,6 +7,10 @@ What has changed in The ikigai Book, most recent first: the date, what was added
 
 ## 2026-12
 
+- **2026-12-22**: A Run cell's command box now grows to show every line of its command, including lines that wrap in a narrow window or at high zoom, so none hides behind a scrollbar. Reset restores the height.
+
+  Pages: [Running it](getting-started/running-it.md)
+
 - **2026-12-21**: The lab now shows why the recorded week has a different description in the REPL, and how that difference appears in traces.
 
   Pages: [A lab with names in it](explore/lab.md), [Reshaping JSON with jq](explore/jq.md)

@@ -19,6 +19,11 @@
 # The entries before 2026-10-15 were written from the repository's history, one per change.
 
 [[change]]
+date = "2026-12-22"
+summary = "A Run cell's command box now grows to show every line of its command, including lines that wrap in a narrow window or at high zoom, so none hides behind a scrollbar. Reset restores the height."
+pages = ["getting-started/running-it.md"]
+
+[[change]]
 date = "2026-12-21"
 summary = "The lab now shows why the recorded week has a different description in the REPL, and how that difference appears in traces."
 pages = ["explore/lab.md", "explore/jq.md"]
