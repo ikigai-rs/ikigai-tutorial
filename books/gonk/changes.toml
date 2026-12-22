@@ -19,6 +19,11 @@
 # The entries before 2026-10-15 were written from the repository's history, one per change.
 
 [[change]]
+date = "2026-12-22"
+summary = "Guard an edit with `if_digest=` and see how gonk refuses a second edit after the item changes. With gonk ledger-v0.28.0, the socket and team examples use the CLI's MCP tool to delete an item."
+pages = ["ledger/your-own.md", "agent/socket.md", "teams/two-teams.md", "introduction.md"]
+
+[[change]]
 date = "2026-12-20"
 summary = "Backup output now includes run time and ledger ready counts. Door logs record refused requests and name missing scopes, and the MCP catalog shows the tools this release offers."
 pages = ["ledger/backup.md", "ledger/browser.md", "machines/doors.md", "machines/quic-client.md", "agent/mcp.md", "ways/workers.md", "scripts/in-gonk.md", "teams/two-teams.md"]

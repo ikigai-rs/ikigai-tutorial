@@ -7,6 +7,10 @@ What has changed in The gonk Book, most recent first: the date, what was added o
 
 ## 2026-12
 
+- **2026-12-22**: Guard an edit with `if_digest=` and see how gonk refuses a second edit after the item changes. With gonk ledger-v0.28.0, the socket and team examples use the CLI's MCP tool to delete an item.
+
+  Pages: [A ledger of your own](ledger/your-own.md), [Over the socket](agent/socket.md), [Two teams, one gonk](teams/two-teams.md), [Introduction](introduction.md)
+
 - **2026-12-20**: Backup output now includes run time and ledger ready counts. Door logs record refused requests and name missing scopes, and the MCP catalog shows the tools this release offers.
 
   Pages: [Backing up and restoring](ledger/backup.md), [The ledger in a browser](ledger/browser.md), [The three doors, and who is asking](machines/doors.md), [A QUIC client, and the grant it runs under](machines/quic-client.md), [Over MCP](agent/mcp.md), [Remote workers](ways/workers.md), [Scripts and sentences in gonk](scripts/in-gonk.md), [Two teams, one gonk](teams/two-teams.md)

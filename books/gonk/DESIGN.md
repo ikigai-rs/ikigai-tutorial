@@ -299,6 +299,15 @@ Architecture Book's ledger cells (One mechanism, read two ways; Golden threads),
 lists `stalled`, `lapse`, `note` and `item:{id}:notes`. `write_grant` stays four tokens: recording a
 session summary is the only write that needs the session graph's, and no page's Rust does it.
 
+**The move to ledger-v0.28.0** (ledger #5211, 2026-12-22): `gonk.rev` moves from
+8323924 to 134c620, the commit tagged ledger-v0.28.0. “A ledger of your own” reads an item's
+digest, edits the item over the owner's socket and tries the stale digest again. The example
+runs against gonk's ikigai-ledger 0.28.0. The in-page kernel still uses 0.27.0 and the CLI
+stays at 0.7.0. The introduction drops the claim that the transport versions match.
+The CLI's `delete` sends an empty `content` that item Delete now refuses. “Over the socket”
+and “Two teams, one gonk” use the CLI's MCP tool with the ledger's delete grant to send
+only `ledger` and `id`.
+
 **The move to ledger-v0.27.9** (ledger #5173, 2026-12-20): `gonk.rev` moves from
 5bd4c91 to 8323924, the commit tagged ledger-v0.27.9. The ledger and Dashboard chapters teach
 in-memory revision polling; Remote workers describes the agent lane, and the ledger chapter
