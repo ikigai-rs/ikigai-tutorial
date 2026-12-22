@@ -28,6 +28,26 @@ It answers `Source` (it can be read) and `Meta` (it can describe itself), and no
 in this page the recorded week cannot be changed. The last line is the verdict: the kernel
 computed this description rather than finding it in its cache.
 
+The REPL answers with the file module’s description because a description belongs to whoever
+serves the name: the page binds a read-only copy, while `--files` serves the directory
+through the file module, which also permits writes subject to authority. In the REPL started
+in [A week of earthquakes](index.md#what-you-need):
+
+<!-- transcripts: workspace crates/quakes/quakes-2024-01-01.geojson -->
+
+```text
+ikigai> describe urn:file:quakes-2024-01-01.geojson text/plain
+file — Capability-gated file/store
+Reads and writes files resolved relative to a jailed root. Two layers gate every request: the structural jail (the path is walked from the root without following links; `..`, absolute paths, links and any spelling but the on-disk one are refused) and the capability path-ACL (`urn:cap:fs:<read|write|delete>:<path>`, deepest rule wins, `-`-prefixed exclusions win ties, default-deny). `Source` yields a string by default; `as=application/octet-stream` yields raw bytes; a missing file is NotFound. A `Source` of a directory yields its listing: the child names it may serve, sorted, one per line (never cached); `as=text/uri-list` gives full child URIs.
+verbs: Source, Sink, Exists, Delete, Meta
+  input path [binding]: Path relative to the endpoint root, canonically percent-encoded UTF-8 (no `.`, `..`, empty segments, absolute paths or links).
+  input content [argument] (optional): UTF-8 text, or standard padded base64 when encoding=base64 (Sink only).
+  input encoding [argument] (optional): Sink only: encoding of content; defaults to utf-8.
+  input as [argument] (optional): Source only: application/octet-stream for raw bytes; text/uri-list for full child URIs (directories only).
+outputs: text/plain;charset=utf-8, text/uri-list
+[computed]
+```
+
 Reading the whole thing would print 125,765 bytes of GeoJSON, which is a lot of text to scroll
 past. So the next section asks a question instead.
 
@@ -176,15 +196,15 @@ threads](../getting-started/golden-threads.md) is the chapter on threads.
 
 ## 8. The same lab at a shell
 
-Everything above works in the `ikigai` REPL too, against the copy you downloaded in
-[A week of earthquakes](index.md#what-you-need). The REPL also has resources this page
+The commands above also work in the `ikigai` REPL, against the copy you downloaded in
+[A week of earthquakes](index.md#what-you-need). The description and the trace identify
+the file module instead of the page’s `quakes-window` binding; cache tallies can also differ
+with what you ran earlier. The REPL also has resources this page
 does not, such as the text tools under `urn:text:`, which work like their Unix namesakes.
 USGS's file puts each earthquake on a line of its own, so `grep` and `wc` can already
 count them. In the REPL you started with `--files ~/quakes`, type the lines after each
 `ikigai>` (the prompt is the REPL's, not yours to type). Each answer is printed with its
 tally:
-
-<!-- transcripts: workspace crates/quakes/quakes-2024-01-01.geojson -->
 
 ```text
 ikigai> source urn:file:quakes-2024-01-01.geojson | urn:text:wc
