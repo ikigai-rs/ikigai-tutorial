@@ -24,6 +24,11 @@ summary = "A Run cell's command box now grows to show every line of its command,
 pages = ["getting-started/running-it.md"]
 
 [[change]]
+date = "2026-12-21"
+summary = "The lab now shows why the recorded week has a different description in the REPL, and how that difference appears in traces."
+pages = ["explore/lab.md", "explore/jq.md"]
+
+[[change]]
 date = "2026-12-18"
 summary = "The CLI installation steps now show how to verify the prebuilt macOS archive, install the C++ tools and libclang RocksDB needs, and fix missing dependencies."
 pages = ["front-door/cli.md", "getting-started/running-it.md", "explore/index.md", "explore/serving.md", "beyond/identity.md"]

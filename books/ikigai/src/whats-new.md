@@ -11,6 +11,10 @@ What has changed in The ikigai Book, most recent first: the date, what was added
 
   Pages: [Running it](getting-started/running-it.md)
 
+- **2026-12-21**: The lab now shows why the recorded week has a different description in the REPL, and how that difference appears in traces.
+
+  Pages: [A lab with names in it](explore/lab.md), [Reshaping JSON with jq](explore/jq.md)
+
 - **2026-12-18**: The CLI installation steps now show how to verify the prebuilt macOS archive, install the C++ tools and libclang RocksDB needs, and fix missing dependencies.
 
   Pages: [Twenty minutes with the CLI](front-door/cli.md), [Running it](getting-started/running-it.md), [A week of earthquakes](explore/index.md), [A live page over HTTP](explore/serving.md), [Who is asking](beyond/identity.md)

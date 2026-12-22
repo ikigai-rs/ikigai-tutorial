@@ -105,7 +105,9 @@ urn:json:query   json-query · computed · ThreadId(1) · — · answered-by=urn
 `tsunami` is a flag USGS sets to 1 on larger earthquakes in oceanic regions; it does not
 say whether a tsunami happened. Two that week: the Noto Peninsula earthquake, and a small
 one near Seldovia, Alaska. The trace shows the second question computed, over a file
-already in the cache. Each answer hangs from the file's thread, as every answer in
+already in the cache. In the REPL, the trace identifies the file module instead of the
+page’s `quakes-window` binding, as [the lab](lab.md#1-the-sample-has-a-name) explains.
+Each answer hangs from the file's thread, as every answer in
 [A lab with names in it](lab.md#7-what-hangs-from-the-sample) did, so a change to the file
 recomputes exactly these.
 
