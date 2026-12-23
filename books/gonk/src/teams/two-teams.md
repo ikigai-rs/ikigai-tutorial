@@ -449,25 +449,15 @@ sentences in gonk](../scripts/in-gonk.md#a-saved-query-for-a-person-and-for-a-wo
 ## Deleted is gone, unless you hold the graveyard
 
 A delete is a move into the ledger's own graveyard graph, recoverable by hand ([Over the
-socket](../agent/socket.md#whose-authority)). The owner deletes alpha's second item with the same MCP tool.
-It sends only the declared inputs and avoids the empty `content` argument the pinned
-CLI's `delete` command adds. Save these lines as `delete.jsonl`.
-
-<!-- transcript: file delete.jsonl -->
-```json
-{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"book","version":"1"}}}
-{"jsonrpc":"2.0","method":"notifications/initialized"}
-{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"ledger-item__delete","arguments":{"ledger":"alpha","id":"2"}}}
-```
-
-Give the tool the delete grant for `alpha` and print the answer to call 2.
+socket](../agent/socket.md#whose-authority)). The owner deletes alpha's second item:
 
 <!-- transcript: run -->
 ```console
-$ ikigai mcp --override "urn:iki:ledger:=$PWD/.ikigai/gonk.sock" $(ikigai-gonk grants alpha delete | jq -r '.[] | "--scope " + .') < delete.jsonl 2>/dev/null | jq -r 'select(.id == 2) | .result.content[0].text'
+$ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'delete urn:gk:iki:ledger:alpha:item:2'
 deleted alpha#2 urn:iki:ledger:alpha:item:…
   8 quad(s) moved to <urn:iki:ledger:graph:alpha:deleted> and recoverable
   tombstone: urn:iki:ledger:alpha:tombstone:…
+[uncacheable]
 $ ikigai --connect quic://127.0.0.1:1070 --cert-dir .config/ikigai/gonk/quic/clients/alpha-agent -c 'source urn:iki:ledger:alpha:next'
  1. alpha#1  open    priority 1  Initials for names with accents
     p1 — priority 1; last updated …

@@ -150,26 +150,15 @@ string prefix, and nothing about `urn:iki:ledger:` covers `urn:iki:store:`.
 
 ## Whose authority
 
-The socket's caller is the owner and can delete an item. The pinned CLI's `delete`
-command adds an empty `content` argument. Item Delete doesn't declare that input, so
-gonk refuses it. Use the same CLI's [MCP tool](mcp.md) to send just the ledger and
-item number. Save these three lines as `delete.jsonl`.
-
-<!-- transcript: file delete.jsonl -->
-```json
-{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"book","version":"1"}}}
-{"jsonrpc":"2.0","method":"notifications/initialized"}
-{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"ledger-item__delete","arguments":{"ledger":"default","id":"2"}}}
-```
-
-Give the tool the delete grant for `default` and print the answer to call 2.
+The socket's caller is the owner, and the owner holds everything gonk serves. Delete included:
 
 <!-- transcript: run -->
 ```console
-$ ikigai mcp --override "urn:iki:ledger:=$PWD/.ikigai/gonk.sock" $(ikigai-gonk grants default delete | jq -r '.[] | "--scope " + .') < delete.jsonl 2>/dev/null | jq -r 'select(.id == 2) | .result.content[0].text'
+$ env XDG_CONFIG_HOME="$PWD/.config" ikigai -c 'delete urn:iki:ledger:item:2'
 deleted #2 urn:iki:ledger:default:item:…
   7 quad(s) moved to <urn:iki:ledger:graph:default:deleted> and recoverable
   tombstone: urn:iki:ledger:default:tombstone:…
+[uncacheable]
 ```
 
 That is the right authority for you, at your own terminal, and the wrong one to hand an agent.

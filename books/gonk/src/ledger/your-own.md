@@ -646,7 +646,8 @@ Write the ledger chapter
 sha256:b3566ad5…
 ```
 
-Reconcile the two edits before retrying with the new digest. A comment leaves the digest
+Reconcile the two edits before retrying with the new digest. A one-line `sink` replaces the
+item's title AND its body, so send an item that has a body whole. A comment leaves the digest
 alone. Changing the title, body, priority, filed-against revision, status or close verdict
 changes it.
 
@@ -654,6 +655,9 @@ Edit, close, reopen and item Delete accept `if_digest`. These four writes reject
 argument (400 over HTTP). The guard doesn't apply to comments, labels, links, defer or
 claims. The HTTP door checks `If-Match` just before a write, leaving time for another
 writer to slip in, while the store checks `if_digest` inside the write.
+
+If you still run `ledger-v0.28.0`, the first release with `if_digest`, upgrade: it refuses
+every item `delete` from the command line, and `ledger-v0.28.1` accepts them.
 
 ### Who can delete an item
 

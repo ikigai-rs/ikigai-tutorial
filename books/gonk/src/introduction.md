@@ -93,8 +93,8 @@ The tag is in one file (`books/gonk/gonk.tag`) and the revision it names is in a
 (`books/gonk/gonk.rev`). The transcript check and CI install that revision, and they stop
 before installing anything if the tag has come to name a different one.
 
-At ledger-v0.28.0, the modules it links are published crates: `ikigai-core` 0.5.17, `ikigai-ledger`
-0.28.0, `ikigai-store` 0.7.3, `ikigai-browse` 0.25.2, `ikigai-script` 0.7.0 and `ikigai-nl` 0.8.0.
+At ledger-v0.28.1, the modules it links are published crates: `ikigai-core` 0.5.17, `ikigai-ledger`
+0.28.1, `ikigai-store` 0.7.3, `ikigai-browse` 0.25.2, `ikigai-script` 0.7.0 and `ikigai-nl` 0.8.0.
 The Rust listings and in-page cells use `ikigai-core` 0.5.7, `ikigai-ledger` 0.27.0 and
 `ikigai-store` 0.7.1. The examples that guard an edit, poll a revision, narrow `next` or set a
 revisit date run against gonk.

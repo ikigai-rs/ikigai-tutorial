@@ -19,9 +19,9 @@
 # The entries before 2026-10-15 were written from the repository's history, one per change.
 
 [[change]]
-date = "2026-12-22"
-summary = "Guard an edit with `if_digest=` and see how gonk refuses a second edit after the item changes. With gonk ledger-v0.28.0, the socket and team examples use the CLI's MCP tool to delete an item."
-pages = ["ledger/your-own.md", "agent/socket.md", "teams/two-teams.md", "introduction.md"]
+date = "2026-12-23"
+summary = "Guard an edit with `if_digest=` and see how gonk refuses a second edit after the item changes. The examples run against gonk ledger-v0.28.1."
+pages = ["ledger/your-own.md", "introduction.md"]
 
 [[change]]
 date = "2026-12-20"
