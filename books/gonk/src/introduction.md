@@ -93,11 +93,11 @@ The tag is in one file (`books/gonk/gonk.tag`) and the revision it names is in a
 (`books/gonk/gonk.rev`). The transcript check and CI install that revision, and they stop
 before installing anything if the tag has come to name a different one.
 
-At ledger-v0.27.9, the modules it links are published crates: `ikigai-core` 0.5.17, `ikigai-ledger`
-0.27.9, `ikigai-store` 0.7.3, `ikigai-browse` 0.25.1, `ikigai-script` 0.7.0 and `ikigai-nl` 0.8.0.
-The book's own crates (the ones its Rust listings and in-page cells run) lock the same minor
-releases (`ikigai-core` 0.5, `ikigai-ledger` 0.27, `ikigai-store` 0.7), but older patch releases.
-The revision polling, narrowed `next` and revisit-date examples use gonk, not the in-page kernel.
+At ledger-v0.28.1, the modules it links are published crates: `ikigai-core` 0.5.17, `ikigai-ledger`
+0.28.1, `ikigai-store` 0.7.3, `ikigai-browse` 0.25.2, `ikigai-script` 0.7.0 and `ikigai-nl` 0.8.0.
+The Rust listings and in-page cells use `ikigai-core` 0.5.7, `ikigai-ledger` 0.27.0 and
+`ikigai-store` 0.7.1. The examples that guard an edit, poll a revision, narrow `next` or set a
+revisit date run against gonk.
 gonk serves scripts and drafting at `urn:script:*` and `urn:nl:*`.
 
 This gonk's HTTP door lets a caller with no identity read the ledgers and write nothing (gonk
@@ -124,8 +124,8 @@ $ cargo install --locked --git https://github.com/ikigai-rs/ikigai-tutorial mode
 From [A ledger of your own](ledger/your-own.md) on, a page also runs `ikigai`, the command-line host,
 as the other process that reaches gonk. It IS on crates.io, so it is pinned to one exact
 version, in one file (`books/gonk/ikigai-cli.version`) that the check and CI read the same
-way. It is 0.7.0, the release built on the same transports (`ikigai-ipc`, `-wire` and `-web` 0.7.0) as
-the pinned gonk, so the two speak the same wire. The book's own crates take the in-page kernel's grammar from `ikigai-engine`; that is a
+way. The transcript check runs that client (0.7.0) against the pinned gonk.
+The book's own crates take the in-page kernel's grammar from `ikigai-engine`; that is a
 different program and no page runs it as `ikigai`. The QUIC keep-alive a client
 sends since 0.1.56 is answered by this gonk's door, so a call that is silent for a while (a real
 model drafting or explaining) is not lost over `quic://`.
