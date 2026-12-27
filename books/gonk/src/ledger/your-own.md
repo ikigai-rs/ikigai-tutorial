@@ -601,6 +601,66 @@ invalid argument `comments`: `comments` shapes the JSON face only (as=applicatio
 runs no comments query at all. A row read without a search has no `matches`. The plain and Turtle
 faces refuse a shape that leaves anything out, because a row there has no way to say it did.
 
+### Guarding an edit
+
+Suppose two writers read #1 and each picks a new title. The second edit could erase the
+first. Send the digest you read as `if_digest=` to make the edit depend on the item still
+holding that digest.
+
+**Check the write's `Meta` first.** On an older gonk, an HTTP write ignores `if_digest` and
+goes through unguarded. Worse, `ikigai -c 'sink … if_digest=…'` treats the unrecognized
+word as content and replaces the item's text with it. Use `describe` to check the inputs
+for the edit (`sink`). Stop here if that action doesn't list `if_digest`.
+
+<!-- transcript: run -->
+```console
+$ ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c 'describe urn:gk:iki:ledger:item:1' | grep ':sink:.*ik:inputName "if_digest"'
+[computed]
+<urn:ikigai:contract:ledger-item:sink:b3:…:input:if_digest> ik:inputName "if_digest" ;
+```
+
+Read #1 as JSON and save the whole `item.digest`, including `sha256:`. Both writers start
+with this copy. The first edits the title over the owner's socket.
+
+<!-- transcript: run -->
+```console
+$ curl -fsS 'http://127.0.0.1:1070/iki/ledger/item/1?as=application/json' > before.json
+$ jq -r '.item | .title, .digest' before.json
+Write the gonk book
+sha256:c927065c…
+$ digest=$(jq -er '.item.digest' before.json) && ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c "sink urn:gk:iki:ledger:item:1 if_digest=$digest Write the ledger chapter"
+updated #1 urn:iki:ledger:default:item:…
+[uncacheable]
+```
+
+Now try the second title with the **same saved digest**. The ledger answers Conflict
+(409 over HTTP). Its message gives both the digest you sent and the one #1 holds now.
+Read #1 again to see that the first title survived.
+
+<!-- transcript: run -->
+```console
+$ digest=$(jq -er '.item.digest' before.json) && ikigai --mount "urn:gk:=$PWD/.ikigai/gonk.sock" -c "sink urn:gk:iki:ledger:item:1 if_digest=$digest Write the introduction"
+error: conflict: #1 was not edited because the write expected digest sha256:c927065c… and #1 holds sha256:b3566ad5…, last changed at …, so nothing was written — read #1 again and retry with its new digest if the change is still wanted.
+$ curl -fsS 'http://127.0.0.1:1070/iki/ledger/item/1?as=application/json' | jq -r '.item | .title, .digest'
+Write the ledger chapter
+sha256:b3566ad5…
+```
+
+Reconcile the two edits before retrying with the new digest. A one-line `sink` replaces the
+item's title AND its body, so send an item that has a body whole. A comment leaves the digest
+alone. Changing the title, body, priority, filed-against revision, status or close verdict
+changes it.
+
+Edit, close, reopen and item Delete accept `if_digest`. These four writes reject a stray
+argument (400 over HTTP). The guard doesn't apply to comments, labels, links, defer or
+claims. The HTTP door checks `If-Match` just before a write, leaving time for another
+writer to slip in, while the store checks `if_digest` inside the write.
+
+If you still run `ledger-v0.28.0`, the first release with `if_digest`, upgrade: it refuses
+every item `delete` from the command line, and `ledger-v0.28.1` accepts them.
+
+### Who can delete an item
+
 What the HTTP door will **not** do is part of the lesson. An anonymous caller on loopback holds
 the read grants of the ledgers gonk is configured to serve that way — `default`, unless told
 otherwise — and nothing else. Deleting is a separate grant, beyond even a writer's:
