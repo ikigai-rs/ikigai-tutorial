@@ -627,6 +627,221 @@ impl Vocabulary {
     }
 }
 
+// ---------------------------------------------------------------------------
+// Cross-references: a number nobody can check
+// ---------------------------------------------------------------------------
+
+/// One `[chapter N](target)` link found in the prose.
+#[derive(Debug, Clone)]
+pub struct NumberedLink {
+    /// Path relative to the scanned root.
+    pub file: String,
+    /// 1-based line number.
+    pub line: usize,
+    /// The number the prose asserts.
+    pub number: String,
+    /// The link target, as written.
+    pub target: String,
+}
+
+/// A bare `chapter N` in the prose, with no link to check it against.
+#[derive(Debug, Clone)]
+pub struct BareNumber {
+    /// Path relative to the scanned root.
+    pub file: String,
+    /// 1-based line number.
+    pub line: usize,
+    /// The text as written, e.g. `chapter 6`.
+    pub text: String,
+}
+
+/// One entry in `SUMMARY.md`, with the number mdbook will give it.
+#[derive(Debug, Clone)]
+pub struct SummaryChapter {
+    /// Path relative to the book's `src`, normalized.
+    pub path: String,
+    /// The rendered number — `9`, or `2.1` for a nested entry.
+    pub number: String,
+    /// The title as `SUMMARY.md` writes it, which is what the sidebar shows.
+    pub title: String,
+}
+
+/// Number the chapters of a `SUMMARY.md` exactly as mdbook does.
+///
+/// Numbered chapters are the list items (`- [Title](path)`); part headings (`# Part`) do
+/// **not** reset the count, and a prefix or suffix chapter — a link on its own line,
+/// outside any list — gets no number at all. A draft chapter (`- [Title]()`) still
+/// consumes one, which is why the counter advances on an entry with no path.
+pub fn summary_chapters(summary: &str) -> Vec<SummaryChapter> {
+    let mut out = Vec::new();
+    let mut counters: Vec<usize> = Vec::new();
+    for line in summary.lines() {
+        let indent = line.len() - line.trim_start().len();
+        let trimmed = line.trim_start();
+        let Some(item) = trimmed
+            .strip_prefix("- ")
+            .or_else(|| trimmed.strip_prefix("* "))
+        else {
+            continue;
+        };
+        let Some((title, target)) = link_parts(item.trim()) else {
+            continue;
+        };
+
+        // Two spaces per level is mdbook's own convention for a nested entry.
+        let depth = indent / 2;
+        if counters.len() > depth + 1 {
+            counters.truncate(depth + 1);
+        }
+        while counters.len() < depth + 1 {
+            counters.push(0);
+        }
+        counters[depth] += 1;
+        let number = counters
+            .iter()
+            .map(|n| n.to_string())
+            .collect::<Vec<_>>()
+            .join(".");
+
+        if target.is_empty() {
+            continue; // A draft chapter: it took a number, but nothing links to it.
+        }
+        out.push(SummaryChapter {
+            path: normalize_path(target),
+            number,
+            title: title.to_string(),
+        });
+    }
+    out
+}
+
+/// Split `[title](target)` into its two halves, if the text is exactly that.
+fn link_parts(text: &str) -> Option<(&str, &str)> {
+    let rest = text.strip_prefix('[')?;
+    let close = rest.find("](")?;
+    let (title, rest) = rest.split_at(close);
+    let target = rest.strip_prefix("](")?.strip_suffix(')')?;
+    Some((title, target))
+}
+
+/// Collapse `a/../b` and `./b`, so a link and a `SUMMARY.md` entry compare as written.
+fn normalize_path(path: &str) -> String {
+    let mut parts: Vec<&str> = Vec::new();
+    for segment in path.split('/') {
+        match segment {
+            "" | "." => {}
+            ".." => {
+                parts.pop();
+            }
+            other => parts.push(other),
+        }
+    }
+    parts.join("/")
+}
+
+/// Resolve `target` as written in `file` against the book's `src` root.
+fn resolve_link(file: &str, target: &str) -> String {
+    let target = target.split('#').next().unwrap_or(target);
+    let dir = match file.rsplit_once('/') {
+        Some((dir, _)) => dir,
+        None => "",
+    };
+    if dir.is_empty() {
+        normalize_path(target)
+    } else {
+        normalize_path(&format!("{dir}/{target}"))
+    }
+}
+
+/// Find every `chapter N` the prose writes, linked or not, outside code fences.
+///
+/// Returns the linked ones and the bare ones separately, because only the first kind can
+/// be checked against anything.
+pub fn chapter_numbers(file: &str, text: &str) -> (Vec<NumberedLink>, Vec<BareNumber>) {
+    let (visible, _) = split_comments(text);
+    let mut linked = Vec::new();
+    let mut bare = Vec::new();
+    let mut in_fence = false;
+
+    for (index, line) in visible.lines().enumerate() {
+        if line.trim_start().starts_with("```") {
+            in_fence = !in_fence;
+            continue;
+        }
+        if in_fence {
+            continue;
+        }
+        let lower = line.to_ascii_lowercase();
+        let mut from = 0usize;
+        while let Some(found) = lower[from..].find("chapter ") {
+            let start = from + found;
+            let after = start + "chapter ".len();
+            let digits: String = lower[after..]
+                .chars()
+                .take_while(|c| c.is_ascii_digit())
+                .collect();
+            from = after.max(start + 1);
+            if digits.is_empty() {
+                continue;
+            }
+            let end = after + digits.len();
+            from = end;
+
+            // `[chapter 6](status.md)`: the bracket before and the target after.
+            let linked_form =
+                start > 0 && lower.as_bytes()[start - 1] == b'[' && lower[end..].starts_with("](");
+            if linked_form {
+                let target_end = lower[end + 2..].find(')').map(|i| end + 2 + i);
+                if let Some(target_end) = target_end {
+                    linked.push(NumberedLink {
+                        file: file.to_string(),
+                        line: index + 1,
+                        number: digits,
+                        target: line[end + 2..target_end].to_string(),
+                    });
+                    from = target_end;
+                    continue;
+                }
+            }
+            bare.push(BareNumber {
+                file: file.to_string(),
+                line: index + 1,
+                text: line[start..end].to_string(),
+            });
+        }
+    }
+    (linked, bare)
+}
+
+/// Run [`chapter_numbers`] over every `.md` file under `root`.
+pub fn chapter_numbers_in_tree(
+    root: &Path,
+) -> Result<(Vec<NumberedLink>, Vec<BareNumber>), String> {
+    let mut files = Vec::new();
+    collect_markdown(root, root, &mut files)?;
+    files.sort();
+
+    let mut linked = Vec::new();
+    let mut bare = Vec::new();
+    for relative in files {
+        let text = fs::read_to_string(root.join(&relative))
+            .map_err(|e| format!("reading {relative}: {e}"))?;
+        let (l, b) = chapter_numbers(&relative, &text);
+        linked.extend(l);
+        bare.extend(b);
+    }
+    Ok((linked, bare))
+}
+
+/// The chapter a `[chapter N](target)` link actually points at, if `SUMMARY.md` has one.
+pub fn chapter_for<'a>(
+    link: &NumberedLink,
+    chapters: &'a [SummaryChapter],
+) -> Option<&'a SummaryChapter> {
+    let resolved = resolve_link(&link.file, &link.target);
+    chapters.iter().find(|c| c.path == resolved)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -939,219 +1154,4 @@ mod tests {
         assert!(vocabulary.covers_family("urn:kernel:"));
         assert!(!vocabulary.covers_family("urn:iki:tutorial:module:"));
     }
-}
-
-// ---------------------------------------------------------------------------
-// Cross-references: a number nobody can check
-// ---------------------------------------------------------------------------
-
-/// One `[chapter N](target)` link found in the prose.
-#[derive(Debug, Clone)]
-pub struct NumberedLink {
-    /// Path relative to the scanned root.
-    pub file: String,
-    /// 1-based line number.
-    pub line: usize,
-    /// The number the prose asserts.
-    pub number: String,
-    /// The link target, as written.
-    pub target: String,
-}
-
-/// A bare `chapter N` in the prose, with no link to check it against.
-#[derive(Debug, Clone)]
-pub struct BareNumber {
-    /// Path relative to the scanned root.
-    pub file: String,
-    /// 1-based line number.
-    pub line: usize,
-    /// The text as written, e.g. `chapter 6`.
-    pub text: String,
-}
-
-/// One entry in `SUMMARY.md`, with the number mdbook will give it.
-#[derive(Debug, Clone)]
-pub struct SummaryChapter {
-    /// Path relative to the book's `src`, normalized.
-    pub path: String,
-    /// The rendered number — `9`, or `2.1` for a nested entry.
-    pub number: String,
-    /// The title as `SUMMARY.md` writes it, which is what the sidebar shows.
-    pub title: String,
-}
-
-/// Number the chapters of a `SUMMARY.md` exactly as mdbook does.
-///
-/// Numbered chapters are the list items (`- [Title](path)`); part headings (`# Part`) do
-/// **not** reset the count, and a prefix or suffix chapter — a link on its own line,
-/// outside any list — gets no number at all. A draft chapter (`- [Title]()`) still
-/// consumes one, which is why the counter advances on an entry with no path.
-pub fn summary_chapters(summary: &str) -> Vec<SummaryChapter> {
-    let mut out = Vec::new();
-    let mut counters: Vec<usize> = Vec::new();
-    for line in summary.lines() {
-        let indent = line.len() - line.trim_start().len();
-        let trimmed = line.trim_start();
-        let Some(item) = trimmed
-            .strip_prefix("- ")
-            .or_else(|| trimmed.strip_prefix("* "))
-        else {
-            continue;
-        };
-        let Some((title, target)) = link_parts(item.trim()) else {
-            continue;
-        };
-
-        // Two spaces per level is mdbook's own convention for a nested entry.
-        let depth = indent / 2;
-        if counters.len() > depth + 1 {
-            counters.truncate(depth + 1);
-        }
-        while counters.len() < depth + 1 {
-            counters.push(0);
-        }
-        counters[depth] += 1;
-        let number = counters
-            .iter()
-            .map(|n| n.to_string())
-            .collect::<Vec<_>>()
-            .join(".");
-
-        if target.is_empty() {
-            continue; // A draft chapter: it took a number, but nothing links to it.
-        }
-        out.push(SummaryChapter {
-            path: normalize_path(target),
-            number,
-            title: title.to_string(),
-        });
-    }
-    out
-}
-
-/// Split `[title](target)` into its two halves, if the text is exactly that.
-fn link_parts(text: &str) -> Option<(&str, &str)> {
-    let rest = text.strip_prefix('[')?;
-    let close = rest.find("](")?;
-    let (title, rest) = rest.split_at(close);
-    let target = rest.strip_prefix("](")?.strip_suffix(')')?;
-    Some((title, target))
-}
-
-/// Collapse `a/../b` and `./b`, so a link and a `SUMMARY.md` entry compare as written.
-fn normalize_path(path: &str) -> String {
-    let mut parts: Vec<&str> = Vec::new();
-    for segment in path.split('/') {
-        match segment {
-            "" | "." => {}
-            ".." => {
-                parts.pop();
-            }
-            other => parts.push(other),
-        }
-    }
-    parts.join("/")
-}
-
-/// Resolve `target` as written in `file` against the book's `src` root.
-fn resolve_link(file: &str, target: &str) -> String {
-    let target = target.split('#').next().unwrap_or(target);
-    let dir = match file.rsplit_once('/') {
-        Some((dir, _)) => dir,
-        None => "",
-    };
-    if dir.is_empty() {
-        normalize_path(target)
-    } else {
-        normalize_path(&format!("{dir}/{target}"))
-    }
-}
-
-/// Find every `chapter N` the prose writes, linked or not, outside code fences.
-///
-/// Returns the linked ones and the bare ones separately, because only the first kind can
-/// be checked against anything.
-pub fn chapter_numbers(file: &str, text: &str) -> (Vec<NumberedLink>, Vec<BareNumber>) {
-    let (visible, _) = split_comments(text);
-    let mut linked = Vec::new();
-    let mut bare = Vec::new();
-    let mut in_fence = false;
-
-    for (index, line) in visible.lines().enumerate() {
-        if line.trim_start().starts_with("```") {
-            in_fence = !in_fence;
-            continue;
-        }
-        if in_fence {
-            continue;
-        }
-        let lower = line.to_ascii_lowercase();
-        let mut from = 0usize;
-        while let Some(found) = lower[from..].find("chapter ") {
-            let start = from + found;
-            let after = start + "chapter ".len();
-            let digits: String = lower[after..]
-                .chars()
-                .take_while(|c| c.is_ascii_digit())
-                .collect();
-            from = after.max(start + 1);
-            if digits.is_empty() {
-                continue;
-            }
-            let end = after + digits.len();
-            from = end;
-
-            // `[chapter 6](status.md)`: the bracket before and the target after.
-            let linked_form =
-                start > 0 && lower.as_bytes()[start - 1] == b'[' && lower[end..].starts_with("](");
-            if linked_form {
-                let target_end = lower[end + 2..].find(')').map(|i| end + 2 + i);
-                if let Some(target_end) = target_end {
-                    linked.push(NumberedLink {
-                        file: file.to_string(),
-                        line: index + 1,
-                        number: digits,
-                        target: line[end + 2..target_end].to_string(),
-                    });
-                    from = target_end;
-                    continue;
-                }
-            }
-            bare.push(BareNumber {
-                file: file.to_string(),
-                line: index + 1,
-                text: line[start..end].to_string(),
-            });
-        }
-    }
-    (linked, bare)
-}
-
-/// Run [`chapter_numbers`] over every `.md` file under `root`.
-pub fn chapter_numbers_in_tree(
-    root: &Path,
-) -> Result<(Vec<NumberedLink>, Vec<BareNumber>), String> {
-    let mut files = Vec::new();
-    collect_markdown(root, root, &mut files)?;
-    files.sort();
-
-    let mut linked = Vec::new();
-    let mut bare = Vec::new();
-    for relative in files {
-        let text = fs::read_to_string(root.join(&relative))
-            .map_err(|e| format!("reading {relative}: {e}"))?;
-        let (l, b) = chapter_numbers(&relative, &text);
-        linked.extend(l);
-        bare.extend(b);
-    }
-    Ok((linked, bare))
-}
-
-/// The chapter a `[chapter N](target)` link actually points at, if `SUMMARY.md` has one.
-pub fn chapter_for<'a>(
-    link: &NumberedLink,
-    chapters: &'a [SummaryChapter],
-) -> Option<&'a SummaryChapter> {
-    let resolved = resolve_link(&link.file, &link.target);
-    chapters.iter().find(|c| c.path == resolved)
 }
