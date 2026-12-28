@@ -124,10 +124,15 @@ ikigai-vocab.workspace = true
 # built from doors the host supplies (`Engine::with_as_of_doors`), and hands the resolver that
 # line's chain (`Resolver::issue_as_async_in`). 0.1.63 is the pin (set 2026-10-14); the workspace
 # locks every cli crate at one version, so this one follows. The ikigai Book's REPL transcripts
-# replay `ikigai` 0.2.9 (`books/ikigai/ikigai-cli.version`, moved from 0.2.6 on
-# 2026-11-02 for the mounted uncached reason, ledger #2660), which locks core 0.2.11
-# and engine 0.2.12 while the cells link core 0.2.12 (ledger #2853) and engine 0.2.1, so the replay
-# cli is ahead of the cells on the engine and behind them on core. 0.1.63 changed the engine in one place: a typed `MissingArgument` or `InvalidArgument`
+# replay `ikigai` 0.8.2 (`books/ikigai/ikigai-cli.version`, moved from 0.2.9 on 2026-12-27,
+# ledger #5359), which locks core 0.5.7, engine 0.8.1, resolve 0.8.1 and ikigai-json 0.6.0. The
+# cells link core 0.5.7, engine 0.8.0, resolve 0.8.0 and ikigai-json 0.6.0: the same core and jq,
+# and an engine one patch behind. Run on both, the five "Exploring without Rust" pages with
+# cells (lab, jq, names, composites, rss) give the same answers and the same cached and computed
+# counts. What still differs is the host, not the engine: the CLI's REPL prints a `[fan-out …]`
+# line, a trace's thread name and time and "trace includes only this request's chain", names the
+# file module where a page binds a copy, and at a terminal asks `urn:json:query` for text
+# (explore/lab.md section 8 and explore/jq.md section 5 say so). 0.1.63 changed the engine in one place: a typed `MissingArgument` or `InvalidArgument`
 # keeps its first line and gains the argument's contract beneath it, read from the target's JSON
 # `Meta`, with "pipe a value in or pass name=…" when a pipe or positional value would fill it
 # (ledger #1499). (The gonk Book's pinned gonk links 0.1.61. 0.1.62 changed

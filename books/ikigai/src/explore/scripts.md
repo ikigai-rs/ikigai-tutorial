@@ -82,7 +82,7 @@ it as `refresh.iki`:
 source urn:iki:fn:compose src=urn:file:graph.txt | sink urn:file:quakes.jsonld
 source urn:iki:fn:compose src=urn:file:graph-2024-01-08.txt | sink urn:file:quakes-2024-01-08.jsonld
 source urn:file:queries/notable.rq | urn:sparql:select graph="urn:file:quakes.jsonld urn:file:quakes-2024-01-08.jsonld" as=text/csv | sink urn:file:notable.csv
-source urn:json:query src=urn:file:notable.csv q=. | sink urn:file:notable.json
+source urn:json:query src=urn:file:notable.csv q=. as=application/json | sink urn:file:notable.json
 source urn:iki:fn:compose src=urn:file:report.txt | sink urn:file:report.html
 ```
 
@@ -216,7 +216,7 @@ us6000m2jp,6.7,"93 km SE of Sarangani, Philippines"
 us6000m31m,6.4,"45 km SSW of Jurm, Afghanistan"
 us6000m0xm,6.2,"8 km SW of Anamizu, Japan"
 [2 cached · 1 computed]
-— batch: 2 commands · 2 cached · 4 computed
+— batch: 2 commands · request outcomes: 2 cached · 4 computed
 ```
 
 The first run computed three things. The second computed one, and the other two,
@@ -278,7 +278,7 @@ this capability lacks urn:cap:net:* — a run under it is refused at the steps b
   urn:plan:b3:7b4651c595e64668b9fbf7ab70b4c9248c40fe20ab31c6ab649f8c69e49d761e:step:1  Source <urn:http:get>  requires urn:cap:net:*  LACKS urn:cap:net:*
   urn:plan:b3:7b4651c595e64668b9fbf7ab70b4c9248c40fe20ab31c6ab649f8c69e49d761e:step:2  Source <urn:text:wc>  requires nothing
 [computed]
-— batch: 2 commands · computed
+— batch: 2 commands · request outcomes: computed
 ```
 
 That is the question to ask before a plan runs, and the answer names the step that would be
@@ -298,7 +298,7 @@ this capability holds all of it
   urn:plan:b3:7b4651c595e64668b9fbf7ab70b4c9248c40fe20ab31c6ab649f8c69e49d761e:step:1  Source <urn:http:get>  requires urn:cap:net:*
   urn:plan:b3:7b4651c595e64668b9fbf7ab70b4c9248c40fe20ab31c6ab649f8c69e49d761e:step:2  Source <urn:text:wc>  requires nothing
 [computed]
-— batch: 2 commands · computed
+— batch: 2 commands · request outcomes: computed
 $ ikigai --quiet --files . -c 'cap net-example.com' -c 'source urn:plan:eval' < plans/live.ttl; echo "exit $?"
 narrowed — capability: urn:cap:net:example.com
 error: denied: capability does not grant `GET` to `earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.geojson`
@@ -459,32 +459,38 @@ exit 0
 ```
 
 The called script's lines answer as if they were typed in its place, and the caller goes on
-after them. Two limits in `ikigai-cli` {{#include ../../ikigai-cli.version}} decide where `script`
-works. Run as a script file, with its name after the flags, `all.iki` stops at its first line,
-because that form does not know the `script` command:
+after them. Run as a script file, with its name after the flags, `all.iki` does the same, and
+stops at the first line that fails. That form prints the answers without their verdict lines:
 
 <!-- transcript: run -->
 
 ```console
 $ ikigai --quiet --files . all.iki; echo "exit $?"
-error: line 1: unknown command `script` (try `help`)
-exit 1
+wrote 126539 bytes to quakes.jsonld
+wrote 75659 bytes to quakes-2024-01-08.jsonld
+wrote 216 bytes to notable.csv
+wrote 299 bytes to notable.json
+wrote 243 bytes to report.html
+<ul><li>M7.5 2024 Noto Peninsula, Japan Earthquake: no note yet</li><li>M6.7 93 km SE of Sarangani, Philippines: no note yet</li><li>M6.4 45 km SSW of Jurm, Afghanistan: no note yet</li><li>M6.2 8 km SW of Anamizu, Japan: no note yet</li></ul>
+exit 0
 ```
 
-And a script run by name has its `{…}` read as parameters, the ones section 6 declares with
-`# @param`. `chapter5.iki` writes templates whose placeholders are braces, such as `$h{{mag}}`, so
-by name it is refused before any of its lines runs:
+One limit in `ikigai-cli` {{#include ../../ikigai-cli.version}} decides where `script` works. A
+script run by name has its `{…}` read as parameters, the ones section 6 declares with
+`# @param`. Doubled braces, such as `$h{{mag}}`, are left as they are, but `chapter5.iki`'s row
+template also names each note by a single-brace placeholder, `urn:file:notes/{id}.txt`. So by
+name it is refused before any of its lines runs:
 
 <!-- transcript: run -->
 
 ```console
 $ ikigai --quiet --files . -c 'script urn:file:chapter5.iki'; echo "exit $?"
-error: line 4: `{mag}` names no declared parameter (declare it with `# @param mag`; the script declares none)
+error: line 4: `{id}` names no declared parameter (declare it with `# @param id`; the script declares none)
 exit 1
 ```
 
-So call a script by name when it has no braces of its own, and replay one that writes templates
-on standard input, as section 1 did.
+So call a script by name when it has no single-brace placeholders of its own, and replay one
+that writes templates on standard input, as section 1 did.
 
 ## 8. A plan that writes its copy, and an edit it follows
 
@@ -517,7 +523,7 @@ us6000m2jp,6.7,"93 km SE of Sarangani, Philippines"
 us6000m31m,6.4,"45 km SSW of Jurm, Afghanistan"
 us6000m0xm,6.2,"8 km SW of Anamizu, Japan"
 [computed]
-— batch: 2 commands · 4 computed · 1 uncacheable
+— batch: 2 commands · request outcomes: 4 computed · 1 uncacheable
 ```
 
 The plan, the question and the graphs are all files, so an edit to one of them is an edit to
@@ -540,7 +546,7 @@ dependents of urn:file:queries/notable.rq  (cut 0 times)
   urn:file:queries/notable.rq  application/sparql-query      202 B  1 thread    root
   urn:sparql:select            text/csv                      216 B  4 threads   root
 [uncacheable]
-— batch: 2 commands · 3 computed · 1 uncacheable
+— batch: 2 commands · request outcomes: 3 computed · 1 uncacheable
 ```
 
 Two cached answers would go stale: the question's own read and the `urn:sparql:select` answer

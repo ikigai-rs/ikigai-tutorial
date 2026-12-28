@@ -303,7 +303,7 @@ template again, and ask again:
 <!-- transcript: continues -->
 
 ```text
-ikigai> source urn:json:query src=urn:file:quakes.context.jsonld q="del(.[].magType)" | sink urn:file:quakes.context.jsonld
+ikigai> source urn:json:query src=urn:file:quakes.context.jsonld q="del(.[].magType)" as=application/json | sink urn:file:quakes.context.jsonld
 wrote 736 bytes to quakes.context.jsonld
 [1 computed · 1 uncacheable]
 ikigai> source urn:iki:fn:compose src=urn:file:graph.txt | sink urn:file:quakes.jsonld

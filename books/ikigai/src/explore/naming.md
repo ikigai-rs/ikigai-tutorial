@@ -176,7 +176,7 @@ us6000m2jp,6.7,"93 km SE of Sarangani, Philippines"
 us6000m31m,6.4,"45 km SSW of Jurm, Afghanistan"
 us6000m0xm,6.2,"8 km SW of Anamizu, Japan"
 [computed]
-— batch: 3 commands · 3 computed
+— batch: 3 commands · request outcomes: 3 computed
 ```
 
 The same three answers the earlier chapters printed, with no `quakes.jsonld`, no
@@ -316,7 +316,7 @@ quakes
 12
 [computed]
 error: denied: capability does not grant `urn:cap:host:write:names` (declared by `urn:iki:host:names`)
-— batch: 4 commands · 2 computed
+— batch: 4 commands · request outcomes: 2 computed
 exit 1
 ```
 
@@ -349,7 +349,7 @@ shadowed: urn:text:wc is served ahead of the names layer, so its binding never a
 [uncacheable]
 1
 [computed]
-— batch: 3 commands · 1 computed · 2 uncacheable
+— batch: 3 commands · request outcomes: 1 computed · 2 uncacheable
 ```
 
 `shadowed:` names the binding that never answers, and `urn:text:wc` still counts lines, as it

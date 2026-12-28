@@ -13,8 +13,9 @@ Use a shell in `~/quakes`, with the recorded `quakes-2024-01-01.geojson` downloa
 `quakes-http` inside that directory: your own config home, with its own `config.toml`,
 `names`, and `ws/` file workspace. They do not use your usual CLI configuration.
 
-The HTTP server needs the optional `web` feature. The macOS archive for 0.7.0 lacks
-it. If your CLI already supports `serve --http`, skip the build.
+The HTTP server needs the optional `web` feature. The ready-built binaries, and so
+`cargo binstall ikigai-cli`, lack it. If your CLI already supports `serve --http`, skip the
+build.
 
 {{#include ../../cli-source.md}}
 
@@ -57,7 +58,7 @@ needs. This is the JSON equivalent of the notable-earthquakes selection in
 <!-- transcript: run; exit 0 -->
 
 ```console
-$ ikigai --config-home "$PWD/quakes-http" --quiet -c 'source urn:json:query src=urn:file:week.geojson q=".features | map(select(.properties.mag >= 6) | {id: .id, mag: .properties.mag, place: .properties.place}) | sort_by(.mag) | reverse" | sink urn:file:notable.json'
+$ ikigai --config-home "$PWD/quakes-http" --quiet -c 'source urn:json:query src=urn:file:week.geojson q=".features | map(select(.properties.mag >= 6) | {id: .id, mag: .properties.mag, place: .properties.place}) | sort_by(.mag) | reverse" as=application/json | sink urn:file:notable.json'
 wrote 145 bytes to notable.json
 [1 computed · 1 uncacheable]
 ```
@@ -140,6 +141,7 @@ is an example (the check substitutes the actual port too). No Unix socket is nee
 
 ```console
 $ sh -c 'echo $$ > quakes-http/server.pid; exec ikigai --config-home "$PWD/quakes-http" serve --http 0 --names "$PWD/quakes-http/names" --routes urn:file:routes.json --routes-only --cap "urn:cap:fs:read:$PWD/quakes-http/ws"'
+ikigai passkey: no passkey is enrolled, so decision links are bearer-only: whoever holds a link can act on it. Enroll one with `ikigai -c 'sink urn:passkey:enroll-open'`.
 ikigai: mount   none composed — no `mount` lines in the config home
 ikigai: watching $PWD/quakes-http/ws (a file changed on disk is served fresh)
 ikigai: serving HTTP on 127.0.0.1:51234  (fixed ceiling: urn:cap:fs:read:$PWD/quakes-http/ws; 1 route(s) from urn:file:routes.json, watching, routes-only (un-routed → 404), names from $PWD/quakes-http/names; …)  (Ctrl-C to stop)
@@ -151,6 +153,8 @@ kernel. The fixed capability ceiling grants read access to this workspace; it gr
 file writes or network access. `--routes-only` makes paths outside the table return 404.
 This is a local walkthrough; leave the loopback address and CORS defaults in place. The
 ellipsis in the banner stands for its other policy details, including rate limits and uploads.
+The first line is about decision links, which this chapter does not use: a server with no
+passkey enrolled says so when it starts, and you can leave it as it is here.
 
 In a second shell in `~/quakes`, ask for the page:
 

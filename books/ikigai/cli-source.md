@@ -1,54 +1,35 @@
-**Building from source** takes several minutes because Cargo compiles RocksDB, a C++
-library. You need [Rust and Cargo](https://rustup.rs/), a C++ compiler and the C++
-standard library headers, and libclang. The RocksDB bindings use bindgen, which loads
-libclang at build time. Follow the steps for your system before running Cargo.
+**Building from source** takes a few minutes. You need [Rust and Cargo](https://rustup.rs/) and a
+C compiler. The default build has no C++ in it: since `ikigai-cli` 0.8 the RocksDB store is the
+optional `rocksdb` feature, and nothing in this book needs it. Install a C compiler for your system
+before running Cargo.
 
-- **Debian, Ubuntu or Pop!_OS** — Install the compiler, headers and libclang.
-
-  ```bash
-  sudo apt install build-essential libclang-dev
-  ```
-
-  Check which compiler `c++` runs.
+- **Debian, Ubuntu or Pop!_OS** — Install the compiler and its tools.
 
   ```bash
-  c++ --version
+  sudo apt install build-essential
   ```
 
-  If it reports Clang, check which GCC installation Clang selected.
+- **Fedora** — Install the compiler.
 
   ```bash
-  clang++ -v
+  sudo dnf install gcc
   ```
 
-  For Clang, install `libstdc++-N-dev` with the GCC major version in place of `N`. For example,
-  if the “Selected GCC installation” path ends in `/14`, run
-
-  ```bash
-  sudo apt install libstdc++-14-dev
-  ```
-
-- **Fedora** — Install the compiler and libclang.
-
-  ```bash
-  sudo dnf install gcc-c++ clang-devel
-  ```
-
-- **macOS** — Install the Xcode Command Line Tools, which include libclang.
+- **macOS** — Install the Xcode Command Line Tools.
 
   ```bash
   xcode-select --install
   ```
 
-- **Other Linux distributions** — Install a C++ compiler, its standard library headers and
-  libclang using your distribution's packages.
-- **Windows** — Install the Visual Studio C++ Build Tools and LLVM (libclang).
+- **Other Linux distributions** — Install a C compiler using your distribution's packages.
+- **Windows** — Install the Visual Studio C++ Build Tools, which hold Microsoft's C compiler.
 
-**If the build fails** with `fatal error: 'memory' file not found` or
-`fatal error: 'cstdint' file not found`, the compiler is missing the C++ standard
-library headers. Install the headers for your system as described above, then retry
-the Cargo command.
-
-An error mentioning `Unable to find libclang` means libclang is missing; install it as
-described above. If libclang is installed in an unusual location, set `LIBCLANG_PATH`
-to the directory containing it, then retry the Cargo command.
+**Keeping a durable store.** The `rocksdb` feature adds the RocksDB store that the browse archive
+(`browse.root`) keeps its data in; the `store` feature, for `store = true`, includes it. A build
+without it refuses to start where `browse.root` applies, and says to reinstall. Add `rocksdb` to
+the features you install with, for example `--features rocksdb` or `--features quic,web,rocksdb`.
+RocksDB is a C++ library, so that build also needs a C++ compiler, the C++ standard library
+headers and libclang (for Debian and Ubuntu, `sudo apt install build-essential libclang-dev`; for
+Fedora, `sudo dnf install gcc-c++ clang-devel`; on macOS, the Command Line Tools have both). If it
+fails with `fatal error: 'memory' file not found`, the C++ headers are missing; with
+`Unable to find libclang`, libclang is missing or needs `LIBCLANG_PATH` set to its directory.

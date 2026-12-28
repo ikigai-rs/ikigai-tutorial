@@ -298,14 +298,15 @@ the current ones. A mismatch means the answer is stale.
 ikigai> trace urn:iki:fn:toUpper in="a b"
 trace  urn:iki:fn:toUpper
   client      ikigai repl  ·  capability: root (full authority)
-  transport   embedded · in-process
+  transport   embedded · in-process · trace includes only this request's chain
 
 urn:iki:fn:toUpper   toUpper · computed · main · 0ms   → 3b  A B
 ```
 
 `trace` executes the request and records how it ran. The header identifies the client,
 its permissions, and the connection used. Here, `embedded` means the kernel runs in the
-CLI's own process.
+CLI's own process. "trace includes only this request's chain" means the tree below shows
+only what this request read, not other work the kernel did at the same time.
 
 The result was `computed` because [Cut a thread](#6-cut-a-thread) invalidated the cached
 answer. `main` is the execution thread, not a thread the cache depends on. `0ms` is the duration displayed in whole

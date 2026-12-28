@@ -162,6 +162,12 @@ urn:plan:eval
 urn:plan:validate
 urn:plan:requires
 
+# "A live page over HTTP" quotes `serve`'s start-up line, which names the passkey enrollment
+# resource (`urn:passkey:enroll-open`, from ikigai-cli 0.7.0's decision passkeys, ledger #4545).
+# The line is quoted as printed; the chapter does not enroll one. Listed by `list` and probed
+# against the pinned 0.8.2 on 2026-12-27, scratch home.
+urn:passkey:enroll-open
+
 # "Somebody else's resource" (Exploring without Rust) reads the live USGS feed through
 # `urn:http:get`, in REPL steps a reader types (not replayed: the page and CI do not reach
 # USGS). Run against 0.2.4 on 2026-10-28; `describe` answers against the pinned 0.2.5 too.

@@ -106,7 +106,7 @@ narrowed — capability: urn:cap:kernel:inspect
 ikigai> trace urn:file:notes.txt
 trace  urn:file:notes.txt
   client      ikigai repl  ·  capability: urn:cap:kernel:inspect
-  transport   embedded · in-process
+  transport   embedded · in-process · trace includes only this request's chain
 
 urn:file:notes.txt   file · denied · main · — · cap ✗ · denied=urn:cap:fs:read:*
 urn:file:notes.txt   cap ✗ denied: denied: capability does not grant `urn:cap:fs:read:*` (declared by `urn:file:notes.txt`; any grant under `urn:cap:fs:read:` satisfies it)
@@ -257,7 +257,7 @@ this:
 ikigai> trace urn:fn:toUpper in="a b"
 trace  urn:fn:toUpper
   client      ikigai repl  ·  capability: root (full authority)
-  transport   embedded · in-process
+  transport   embedded · in-process · trace includes only this request's chain
 
 urn:iki:fn:toUpper   toUpper · computed · main · 0ms · alias=urn:fn:toUpper -> urn:iki:fn:toUpper   → 3b  A B
 ```

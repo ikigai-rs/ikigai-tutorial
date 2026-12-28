@@ -30,7 +30,8 @@ computed this description rather than finding it in its cache.
 
 The REPL answers with the file module’s description because a description belongs to whoever
 serves the name: the page binds a read-only copy, while `--files` serves the directory
-through the file module, which also permits writes subject to authority. In the REPL started
+through the file module, which also permits writes subject to authority, including
+conditional ones (`if-match`, `if-none-match`). In the REPL started
 in [A week of earthquakes](index.md#what-you-need):
 
 <!-- transcripts: workspace crates/quakes/quakes-2024-01-01.geojson -->
@@ -38,11 +39,13 @@ in [A week of earthquakes](index.md#what-you-need):
 ```text
 ikigai> describe urn:file:quakes-2024-01-01.geojson text/plain
 file — Capability-gated file/store
-Reads and writes files resolved relative to a jailed root. Two layers gate every request: the structural jail (the path is walked from the root without following links; `..`, absolute paths, links and any spelling but the on-disk one are refused) and the capability path-ACL (`urn:cap:fs:<read|write|delete>:<path>`, deepest rule wins, `-`-prefixed exclusions win ties, default-deny). `Source` yields a string by default; `as=application/octet-stream` yields raw bytes; a missing file is NotFound. A `Source` of a directory yields its listing: the child names it may serve, sorted, one per line (never cached); `as=text/uri-list` gives full child URIs.
+Reads and writes files resolved relative to a jailed root. Two layers gate every request: the structural jail (the path is walked from the root without following links; `..`, absolute paths, links and any spelling but the on-disk one are refused) and the capability path-ACL (`urn:cap:fs:<read|write|delete>:<path>`, a relative path naming a path inside the jail and an absolute one a host path; deepest rule wins, `-`-prefixed exclusions win ties, default-deny). `Source` yields a string by default; `as=application/octet-stream` yields raw bytes; a missing file is NotFound. A `Source` of a directory yields its listing: the child names it may serve, sorted, one per line (never cached); `as=text/uri-list` gives full child URIs. A `Sink` with `if-match` replaces the file only while that is still the content id of its `Source`, and otherwise refuses with Conflict naming the current one. A `Sink` with `if-none-match=*` writes the file only if it does not exist yet, and otherwise refuses with Conflict.
 verbs: Source, Sink, Exists, Delete, Meta
   input path [binding]: Path relative to the endpoint root, canonically percent-encoded UTF-8 (no `.`, `..`, empty segments, absolute paths or links).
   input content [argument] (optional): UTF-8 text, or standard padded base64 when encoding=base64 (Sink only).
   input encoding [argument] (optional): Sink only: encoding of content; defaults to utf-8.
+  input if-match [argument] (optional): Sink only: the content id of the Source representation read before editing. The file is replaced only while that is still its content id; otherwise Conflict names the current one. Omitted: an unconditional write.
+  input if-none-match [argument] (optional): Sink only: `*` writes the file only if it does not exist yet; otherwise Conflict. Omitted: an unconditional write. Not with if-match.
   input as [argument] (optional): Source only: application/octet-stream for raw bytes; text/uri-list for full child URIs (directories only).
 outputs: text/plain;charset=utf-8, text/uri-list
 [computed]
@@ -197,9 +200,19 @@ threads](../getting-started/golden-threads.md) is the chapter on threads.
 ## 8. The same lab at a shell
 
 The commands above also work in the `ikigai` REPL, against the copy you downloaded in
-[A week of earthquakes](index.md#what-you-need). The description and the trace identify
-the file module instead of the page’s `quakes-window` binding; cache tallies can also differ
-with what you ran earlier. The REPL also has resources this page
+[A week of earthquakes](index.md#what-you-need). The answers and the cache tallies are the
+page's, if you run the same lines in the same order; a tally can differ with what you ran
+earlier. A few lines are printed differently:
+
+- **The description and the trace** name the file module, `file`, where this page names its
+  `quakes-window` binding.
+- **A trace step** names the thread it ran on, `main`, and its time in milliseconds, where this
+  page prints `ThreadId(1)` and `—`. The REPL's transport line adds "trace includes only this
+  request's chain": the tree leaves out work the kernel did for anyone else meanwhile.
+- **A map or a fork** prints one more line after its tally, such as `[fan-out 3 → 1 wide]`:
+  three branches, run one at a time.
+
+The REPL also has resources this page
 does not, such as the text tools under `urn:text:`, which work like their Unix namesakes.
 USGS's file puts each earthquake on a line of its own, so `grep` and `wc` can already
 count them. In the REPL you started with `--files ~/quakes`, type the lines after each
@@ -209,13 +222,13 @@ tally:
 ```text
 ikigai> source urn:file:quakes-2024-01-01.geojson | urn:text:wc
 178
-[2 computed]
+[1 computed · 1 uncacheable]
 ikigai> source urn:file:quakes-2024-01-01.geojson | urn:text:grep pattern=Japan | urn:text:wc
 62
-[1 cached · 1 computed · 1 uncacheable]
+[1 cached · 2 uncacheable]
 ikigai> source urn:file:quakes-2024-01-01.geojson | urn:text:grep pattern="Noto Peninsula" | urn:text:wc
 1
-[1 cached · 1 computed · 1 uncacheable]
+[1 cached · 2 uncacheable]
 ```
 
 The book's checks replay this block against `ikigai-cli` {{#include ../../ikigai-cli.version}},
@@ -227,31 +240,32 @@ shock. Counting lines is a crude way to ask about JSON (a place name in another 
 would count too), and [Reshaping JSON with jq](jq.md) asks the same questions properly.
 
 The file is read once and kept: the later lines find it in the cache, which is their
-`1 cached`. None of the text tools' answers are kept, even when the tally calls them
-`computed`. To see why a computed answer was not cached, ask:
+`1 cached`. None of the text tools' answers are kept, and the tally says so: each one is
+`uncacheable`. To see why a computed answer was not cached, ask:
 
 ```text
 source urn:kernel:uncached
 ```
 
-It printed this, on `ikigai-cli` 0.2.9:
+It printed this, on `ikigai-cli` 0.8.2:
 
 ```text
 uncached (why a computed read was not cached; the last 64, most recent first)
-  urn:text:wc        ×1  one-shot content b3:ffedea0dad2bd5eb566984d8fa478332d5b4a0c36196b4d4ac678cba95445673  [root]
-  urn:text:grep      ×1  policy  [root]
-  urn:text:wc        ×1  one-shot content b3:0bee5d6eef33fe7e0bf9226e0c4b9bebd88cefd7739b668155213a7635fa4496  [root]
-  urn:text:grep      ×1  policy  [root]
-  urn:text:wc        ×1  policy  [root]
+  urn:text:wc        ×1  upstream  [root]
+  urn:text:grep      ×1  one-shot content b3:6347993b7e02e7da6c6948bfd7ee3a5d5e595b2f1f68e3b740d83b4e4d1b57f3  [root]
+  urn:text:wc        ×1  upstream  [root]
+  urn:text:grep      ×1  one-shot content b3:8fb139e06fae8f2079d43841aa548fc3c9507c6654f024bdc107329d4ec90f5e  [root]
+  urn:text:wc        ×1  one-shot content b3:7d0b2ae377f65874fa438b63df2e0994373e0ea6454a270cd0156af677d2a4e9  [root]
 
 [uncacheable]
 ```
 
-On this release, `wc` over the file and both calls to `grep` report `policy`: the kernel
-did not keep those answers under its cache policy. A `wc` after a `grep` instead reports
-`one-shot content`: its input is a stream that can be read only once. The pipe gives that
-input a content id for that one handover (the `b3:` names, which are new every time, so
-this block is not replayed with the one above).
+Read it from the bottom up. Each tool that reads the file itself, `wc` on the first line and
+`grep` on the others, reports `one-shot content`: its input is a stream that can be read only
+once. The pipe gives that input a content id for that one handover (the `b3:` names, which are
+new every time, so this block is not replayed with the one above). A `wc` after a `grep`
+reports `upstream`: what was piped into it was not cached, so its own answer is not kept
+either.
 
 The same tools over a short value typed on the line are cached as usual. For now, the
 questions worth caching go through `urn:json:query`, as this page's do.
