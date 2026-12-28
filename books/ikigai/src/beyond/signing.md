@@ -10,11 +10,11 @@ This chapter signs a tic-tac-toe board, checks the signature, and reads the verd
 Then it changes one byte of the board and reads the reason the check gives. The code is the
 `sign-resource` crate in the tutorial repository.
 
-## The host
+## Mount the host
 
 The host mounts the signing module beside three resources: the board and the two halves of a
-key. A key is a resource the kernel resolves, like any other. Here it is a fixed PEM file; in
-a real host it would be a secret store.
+key. A key is a resource the kernel resolves, like any other. Here each half is a fixed PEM
+answer; in a real host the private half would come from a secret store.
 
 ```rust,ignore
 {{#include ../../../../crates/sign-resource/src/lib.rs:space}}
@@ -23,7 +23,7 @@ a real host it would be a secret store.
 The keys are published test keys from RFC 8037 and RFC 8032. Never sign anything real with
 them: their private halves are in the RFCs.
 
-## Sign
+## Sign the board
 
 Signing is authority, so `urn:sign:sign` needs the capability `urn:cap:sign`. It takes the
 bytes as `in` and the private key's name as `key`:
@@ -37,7 +37,7 @@ signature and the SHA-256 of the signed bytes. The algorithm comes from the key;
 never picks it. The graph has no timestamp, and Ed25519 is deterministic, so the same bytes
 and key always give the same graph.
 
-## Check, and read the verdict
+## Check the signature
 
 Checking uses only public keys, so `urn:sign:verify` is open: the checker holds no
 capability. It takes the bytes as `in`, the graph as `sig`, and the public key's name as
@@ -59,7 +59,7 @@ The object has five members:
 Compare on `reason`, never on `text`. A reader that meets a reason it does not know reads
 `outcome`.
 
-## Run it
+## Run the program
 
 The program reads the board, signs it and checks it. Then it changes the first square from
 X to O, one byte, and checks again with the same graph:
@@ -96,14 +96,14 @@ The first verdict is `valid`, with the reason `verified`. After one changed byte
 hashes to a different SHA-256, so the second verdict is `invalid`, with the reason
 `content-hash-mismatch`. Its `signer` is `null`, and its `text` names both digests.
 
-## A check that always does the math
+## Always do the math
 
 By default the check stops as soon as it knows the answer. Someone who times the answers
-could then tell some cases apart, such as a signer it knows from one it does not.
+could then tell some cases apart, such as a signer the checker knows from one it does not.
 `mode=complete` always does the signature math, then gives the same answer. The crate's
 `complete_mode_gives_the_same_verdict` test checks that for both of the boards above.
 
-## The bare signature
+## Sign bare bytes
 
 Use `urn:sign:raw` only when a protocol carries the signature itself, as a JWS, a DPoP proof
 or an HTTP Message Signature does: it answers the bare 64 bytes, and `urn:sign:jwk` gives the
@@ -118,7 +118,8 @@ key that may sign them:
 
 ## Try it
 
-Run the crate's tests, including the ones for the bare signature and the complete mode:
+Run the crate's tests, including the ones for the bare signature, the JWK and the complete
+mode:
 
 ```text
 cargo test -p sign-resource

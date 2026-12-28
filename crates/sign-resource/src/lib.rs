@@ -215,6 +215,19 @@ mod tests {
         }
     }
 
+    /// `urn:sign:jwk` (open) gives the public key as a JWK: RFC 8037 appendix A.2's.
+    #[test]
+    fn the_public_key_as_a_jwk() {
+        let kernel = kernel();
+        let args: &[(&str, &[u8])] = &[("key", PUBLIC_KEY.as_bytes())];
+        let jwk = source(&kernel, "urn:sign:jwk", args, &nobody()).unwrap();
+        let jwk: Value = serde_json::from_slice(&jwk.bytes).unwrap();
+        assert_eq!(jwk["kty"], "OKP");
+        assert_eq!(jwk["crv"], "Ed25519");
+        assert_eq!(jwk["x"], "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo");
+        assert!(jwk.get("d").is_none());
+    }
+
     // ANCHOR: raw
     /// A bare signature needs `urn:cap:sign:raw` and a key the host named. `urn:cap:sign`
     /// alone signs graphs, never bare bytes.
