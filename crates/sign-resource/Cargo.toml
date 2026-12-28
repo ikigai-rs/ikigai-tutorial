@@ -1,0 +1,29 @@
+[package]
+name = "sign-resource"
+version = "0.1.0"
+description = "The code taught by the book's chapter \"Signing a resource\": ikigai-sign 0.7.2 signs a board, checks it, reads the JSON verdict, and reads the reason after one byte changes."
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "sign_resource"
+path = "src/lib.rs"
+
+[[bin]]
+name = "sign"
+path = "src/bin/sign.rs"
+
+[dependencies]
+ikigai-core.workspace = true
+# 0.7.2: the release that adds `format=json` on `urn:sign:verify`, `mode=complete`,
+# `urn:sign:raw` behind `urn:cap:sign:raw`, and JWK export (ledger item 5346).
+ikigai-sign = "0.7.2"
+futures.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+# The scanner behind tests/book_runs.rs: dependency-free, so no cycle (ledger #1072).
+book-transcripts = { path = "../book-transcripts" }

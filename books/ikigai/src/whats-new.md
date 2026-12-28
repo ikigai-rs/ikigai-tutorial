@@ -7,6 +7,10 @@ What has changed in The ikigai Book, most recent first: the date, what was added
 
 ## 2026-12
 
+- **2026-12-28**: A new chapter signs a tic-tac-toe board with ikigai-sign 0.7.2, checks it, and reads the JSON verdict, then changes one byte and reads the reason. It also says when to use a bare signature. The repositories page describes the 0.7.2 additions.
+
+  Pages: [Signing a resource](beyond/signing.md), [The repositories](repositories.md)
+
 - **2026-12-22**: A Run cell's command box now grows to show every line of its command, including lines that wrap in a narrow window or at high zoom, so none hides behind a scrollbar. Reset restores the height.
 
   Pages: [Running it](getting-started/running-it.md)
