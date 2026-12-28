@@ -7,7 +7,7 @@ What has changed in The ikigai Book, most recent first: the date, what was added
 
 ## 2026-12
 
-- **2026-12-28**: A new chapter signs a tic-tac-toe board with ikigai-sign 0.7.2, checks it, and reads the JSON verdict, then changes one byte and reads the reason. It also says when to use a bare signature. The repositories page describes the 0.7.2 additions.
+- **2026-12-28**: A new chapter signs a tic-tac-toe board with ikigai-sign 0.7.2, checks it, reads the JSON verdict, then changes one byte and reads the reason. It also says when to use a bare signature, and the repositories page describes what 0.7.2 adds.
 
   Pages: [Signing a resource](beyond/signing.md), [The repositories](repositories.md)
 
