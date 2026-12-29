@@ -92,9 +92,13 @@ resolve on GitHub, the list moved before this page did — the organization is t
 
 ## Trust and governance
 
-- [`ikigai-sign`](https://github.com/ikigai-rs/ikigai-sign) and
-  [`ikigai-encrypt`](https://github.com/ikigai-rs/ikigai-encrypt) — signatures as RDF
-  graphs, and encryption, respectively.
+- [`ikigai-sign`](https://github.com/ikigai-rs/ikigai-sign) — signatures as RDF graphs.
+  `urn:sign:sign` signs bytes (it needs `urn:cap:sign`), and `urn:sign:verify` checks them
+  (open). Since 0.7.2 the check can answer a JSON verdict a program reads (`format=json`) and
+  can always do the signature math (`mode=complete`). `urn:sign:raw` answers a bare 64-byte
+  signature behind its own capability, `urn:cap:sign:raw`, and `urn:sign:jwk` gives a public
+  key as a JWK. [Signing a resource](beyond/signing.md) runs it.
+- [`ikigai-encrypt`](https://github.com/ikigai-rs/ikigai-encrypt) — encryption.
 - [`ikigai-throttle`](https://github.com/ikigai-rs/ikigai-throttle) — rate limit, retry,
   circuit breaker, failover and timeout as space overlays; `Failover` is what a
   prefer-mount is made of.

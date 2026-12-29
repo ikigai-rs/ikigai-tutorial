@@ -59,6 +59,7 @@
 
 - [A kernel behind a socket](beyond/socket.md)
 - [Who is asking](beyond/identity.md)
+- [Signing a resource](beyond/signing.md)
 - [A query's authority is its dataset](beyond/datasets.md)
 - [Preferential resolution](beyond/preference.md)
 - [Failure has a class](beyond/failure.md)
