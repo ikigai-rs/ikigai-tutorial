@@ -18,6 +18,11 @@
 # A chapter that is still a stub gets no entry; it gets one when it is written.
 
 [[change]]
+date = "2027-01-01"
+summary = "Themes and the contrast floor explains palette resources, the theme chooser, and the checks that hold shared color pairs to their floors."
+pages = ["model/themes.md"]
+
+[[change]]
 date = "2026-12-16"
 summary = "The introduction states the thesis that the model is the application, and One model, many faces shows an agent's action manifold beside a page's HTML face under one grant. Security defaults runs ikigai-ui's withheld reference, confined region and write-only field, with screenshots."
 pages = ["introduction.md", "model/faces.md", "model/security.md"]

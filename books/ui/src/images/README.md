@@ -2,11 +2,12 @@
 
 The images in this folder are captures of real pages, never mockups. Each is the contact desk's
 page (`crates/ui-faces`) as the kernel answers it under one grant, captured in Google Chrome at
-1280 by 720 CSS pixels, in the light and the dark theme, and stored as WebP.
+1280 by 720 CSS pixels and stored as WebP. The visitor contact page is shown in light, dark and
+high contrast; the other pages are shown in light and dark.
 
 | Image | Page | Shown in |
 |---|---|---|
-| `contact-visitor-{light,dark}.webp` | the contact screen under the visitor's grant: the inbox reference withheld | One model, many faces; Security defaults |
+| `contact-visitor-{light,dark,high-contrast}.webp` | the contact screen under the visitor's grant: the inbox reference withheld | One model, many faces; Security defaults; Themes and the contrast floor |
 | `contact-staff-{light,dark}.webp` | the contact screen under the staff grant: the inbox reference read | Security defaults |
 | `secret-staff-{light,dark}.webp` | the webhook secret's write-only field after a secret was saved | Security defaults |
 

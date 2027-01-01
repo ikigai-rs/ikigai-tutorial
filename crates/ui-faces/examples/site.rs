@@ -1,7 +1,7 @@
 //! Write the contact desk's pages as a static site, for the UI Book's screenshots and their axe
 //! run: `cargo run -p ui-faces --example site -- <dir>`. `scripts/capture-ui.sh` runs it.
 //!
-//! Every page in the light and the dark theme, under each grant, at
+//! Every page in light, dark and high contrast themes, under each grant, at
 //! `/page/{screen}-{grant}-{theme}.html`, and ikigai-ui's assets at the paths the shell links them
 //! by. The desk is in a known state first: a visitor left one message, and the staff replaced the
 //! webhook secret. Each page is the kernel's own answer, the same bytes a door would serve.
@@ -65,7 +65,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ("staff", ui_faces::staff()),
     ] {
         for (screen, _) in ui_faces::PAGES {
-            for theme in ["light", "dark"] {
+            for theme in ["light", "dark", "high-contrast"] {
                 let page = issue(
                     &kernel,
                     &cap,

@@ -17,7 +17,7 @@ ikigai-core.workspace = true
 # The Meta renderer, so a contract reads as Turtle (the inspector links the same release).
 ikigai-vocab.workspace = true
 # The release the inspector links (crates/inspector/Cargo.toml says why): one copy in the build.
-ikigai-ui = "0.7.0"
+ikigai-ui = { version = "0.7.0", features = ["testkit"] }
 serde_json = "1"
 
 [dev-dependencies]

@@ -27,7 +27,7 @@ const [site, out] = ["--site", "--out"].map((flag) => {
 const WITHHELD = "Recent messages are withheld: reading them needs the inbox read grant.";
 const MESSAGE = "Latest message from Ada: Is the desk open on Saturday?";
 const SECRET = "correct-horse-battery-staple";
-const THEMES = ["light", "dark"];
+const THEMES = ["light", "dark", "high-contrast"];
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 // The pages each chapter shows: the file, the image's name, what it must say and must not.
@@ -60,6 +60,7 @@ try {
   const shots = new Shots(context, out);
   for (const scene of SCENES) {
     for (const theme of THEMES) {
+      if (theme === "high-contrast" && scene.page !== "contact-visitor") continue;
       await page.goto(`${base}/page/${scene.page}-${theme}.html`);
       await page.waitForLoadState("load");
       const html = await page.content();
