@@ -73,6 +73,53 @@ The time endpoints read their instant through one helper. It takes a temporal co
 On a page whose kernel has no clock, `source urn:iki:tutorial:time:now` answers with
 that refusal.
 
+### A deadline in a pinned world
+
+Reading last Tuesday's sheet does not give the request another week to finish.
+`Kernel::now()` reads the host's operational clock, or returns `None` if the host supplied
+none. The kernel checks cache expiry on that clock. `Invocation::time_left()` uses the
+same clock to measure how long the request has until its deadline.
+
+Give the kernel a clock fixed at 10,000 milliseconds since the epoch and pin the world
+to 2,000. With a deadline of 10,500, the endpoint still has just 500 milliseconds left.
+Both readings come from the same invocation.
+
+<!-- urn-gate: illustration urn:iki:tutorial:budget — the endpoint bound only in this example. -->
+<!-- urn-gate: illustration urn:iki:tutorial:ctx:past — the corridor injected only in this example. -->
+
+```rust
+# extern crate ikigai_core;
+# extern crate futures;
+use futures::executor::block_on;
+use ikigai_core::{
+    BodyIssue, Capability, EndpointSpace, Exact, FixedClock, FnEndpoint, Iri,
+    IssueContext, Kernel, ReprType, Representation, Request, Scope, Time, Verb,
+};
+use std::sync::Arc;
+use std::time::Duration;
+
+let budget = FnEndpoint::new("budget", |inv| {
+    assert_eq!(inv.pinned_now(), Some(Time::from_millis(2_000)));
+    assert_eq!(inv.operational_now(), Some(Time::from_millis(10_000)));
+    assert_eq!(inv.time_left(), Some(Duration::from_millis(500)));
+    Ok(Representation::new(ReprType::new("text/plain"), b"ok".to_vec()))
+});
+let name = "urn:iki:tutorial:budget";
+let kernel = Kernel::new(Arc::new(EndpointSpace::new().bind(Exact::new(name), budget)))
+    .with_clock(Arc::new(FixedClock::at(10_000)));
+assert_eq!(kernel.now(), Some(Time::from_millis(10_000)));
+
+let past = Scope::empty().with_named_at(
+    Iri::parse("urn:iki:tutorial:ctx:past").unwrap(),
+    Arc::new(EndpointSpace::new()),
+    Arc::new(FixedClock::at(2_000)),
+);
+let run = IssueContext::new().with_not_after(Time::from_millis(10_500));
+let issue = BodyIssue::new().in_scope(past).with_context(run);
+let read = Request::new(Verb::Source, Iri::parse(name).unwrap());
+block_on(kernel.issue_with(read, &Capability::root(), issue)).unwrap();
+```
+
 ## Now, until the next minute
 
 ```rust,ignore
@@ -229,7 +276,23 @@ cached until the next minute, which it inherits from `now`:
 {{#include ../../../../crates/time-resource/src/lib.rs:instant}}
 ```
 
-The spreadsheet's `NOW()` reads it, in [Spreadsheet, IV](spreadsheet-4.md).
+[Spreadsheet, IV](spreadsheet-4.md) reads `instant` for `=NOW()` and `today` for
+`=TODAY()`. Both use the [operational clock](../getting-started/scope-and-alias.md#three-clocks-which-answers-the-kernel-keeps)
+on the live sheet.
+[Spreadsheet, VI](spreadsheet-6.md#inside-the-corridor-there-is-one-now) reads `=NOW()`
+at a pinned instant.
+
+### When a SPARQL query asks for the time
+
+Run `SELECT (NOW() AS ?t) WHERE {}` twice in the same minute. The sheet can reuse
+its minute, but the query asks for the instant of each execution. Even if nobody writes
+to the store, the second answer can differ. Time passing cuts no thread, so
+ikigai-store has left live `NOW()` answers uncached since 0.6.1.
+
+A pinned instant is part of the cache key. Since 0.7.1, the store can cache an answer
+computed from that instant in its corridor. A write to data the query read still
+cuts its thread. The store's [SPARQL `NOW()` and the kernel clock](https://github.com/ikigai-rs/ikigai-store/blob/main/docs/design/sparql-now-clock.md)
+explains how the query gets its instant.
 
 ## A page that polls
 
@@ -238,6 +301,12 @@ the cache before you run the cells above. The kernel's clock keeps running. Pres
 and the view asks the kernel for the time once a second and counts what that cost.
 
 <div class="ikigai-view" data-clock data-shell='urn:iki:tutorial:time:template:face'><p class="ikigai-view-unavailable">The clock appears here when the in-page kernel has loaded.</p></div>
+
+The browser supplies the timer that wakes the page for the next poll. Reading a clock
+alone cannot wake a waiting task. To measure the second between polls, a host can use
+a monotonic clock, which never runs backward even if someone resets the wall clock.
+Core's [Time domains and waking](https://github.com/ikigai-rs/ikigai-core/blob/main/docs/design/time.md)
+separates elapsed time and waking from world time and operational deadlines.
 
 Watch the count. The page asks sixty times a minute, and the kernel computes the time
 once: the first request after each minute boundary. The other fifty-nine are answered

@@ -155,8 +155,12 @@ source urn:iki:tutorial:sheet:cell:C1'>
 [cached]</pre>
 </div>
 
-`NOW()` reads the time chapter's `instant`, which reads `today` and `now`. The corridor binds both,
-pinned to its instant, so every read of the time in the corridor gets the same one:
+The first two reads of `C1` use Tuesday's pinned instant. The live sheet reads the
+kernel's operational clock, which on this page is the story clock. [Scope and alias](../getting-started/scope-and-alias.md#three-clocks-which-answers-the-kernel-keeps)
+explains how to choose the clock, and [Time is a resource](time.md#a-deadline-in-a-pinned-world)
+shows why the deadline stays on the operational clock.
+
+`NOW()` reads `instant`, which reads `today` and `now`. The corridor binds both to Tuesday evening:
 
 ```rust,ignore
 {{#include ../../../../crates/time-resource/src/lib.rs:as_of_doors}}
