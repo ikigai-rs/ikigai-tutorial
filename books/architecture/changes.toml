@@ -16,6 +16,11 @@
 #   commit      the commit an entry was written from; for tooling only, never shown (optional)
 
 [[change]]
+date = "2027-01-01"
+summary = "Two Rust examples move the host's clock to show why a live answer expires while a pinned read keeps giving the same minute. The new chapter also explains how a host wakes waiting work."
+pages = ["economics/time.md"]
+
+[[change]]
 date = "2026-12-04"
 summary = "The economics chapter, now Dependencies and the cost of a read, separates what the kernel records about an answer, its dependencies, from the golden threads an application declares and cuts, as The ikigai Book now does."
 pages = ["economics/economics.md", "introduction.md"]

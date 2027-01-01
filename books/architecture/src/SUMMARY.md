@@ -23,6 +23,7 @@
 # The economics
 
 - [Dependencies and the cost of a read](economics/economics.md)
+- [Time and the lifetime of an answer](economics/time.md)
 
 # Closing the loop
 
