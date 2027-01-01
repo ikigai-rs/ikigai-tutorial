@@ -7,9 +7,9 @@ What has changed in The gonk Book, most recent first: the date, what was added o
 
 ## 2027-01
 
-- **2027-01-01**: The OpenSpec ledger walk now checks a cached item across syncs. A ledger of your own shows the ranked next view as uncacheable because it reads the live clock.
+- **2027-01-01**: The OpenSpec ledger walk now checks a cached item across syncs. A ledger of your own shows the ranked next view as uncacheable because it reads the live clock, and the introduction names the workspace versions.
 
-  Pages: [Changes and tasks as ledger items, and next over them](spec/ledger.md), [A ledger of your own](ledger/your-own.md)
+  Pages: [Changes and tasks as ledger items, and next over them](spec/ledger.md), [A ledger of your own](ledger/your-own.md), [Introduction](introduction.md)
 
 ## 2026-12
 

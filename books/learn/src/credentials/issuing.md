@@ -3,7 +3,7 @@
 A credential says what a learner achieved, and carries a proof another party can check.
 This chapter runs the five resources in **ikigai-credential 0.2.0**: the issuer, the
 achievement, the sealed issue Sink, the resulting credential and the verify Source. The
-example uses a workspace kernel with `ikigai-core` 0.5.7 and the published credential crate.
+example uses a workspace kernel with `ikigai-core` 0.5.11 and the published credential crate.
 Run it from the repository root:
 
 ```console

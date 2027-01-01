@@ -20,8 +20,8 @@
 
 [[change]]
 date = "2027-01-01"
-summary = "The OpenSpec ledger walk now checks a cached item across syncs. A ledger of your own shows the ranked next view as uncacheable because it reads the live clock."
-pages = ["spec/ledger.md", "ledger/your-own.md"]
+summary = "The OpenSpec ledger walk now checks a cached item across syncs. A ledger of your own shows the ranked next view as uncacheable because it reads the live clock, and the introduction names the workspace versions."
+pages = ["spec/ledger.md", "ledger/your-own.md", "introduction.md"]
 
 [[change]]
 date = "2026-12-23"
