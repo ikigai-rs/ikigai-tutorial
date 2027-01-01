@@ -90,10 +90,12 @@ changes while it runs](../../applied/live-space.html#a-swappable-space-doors-bui
 
 For the accounting, a swap is two operations the kernel already has:
 
-- **A cut of the space's own thread.** Every answer whose resolution reached the space (a hit, a
-  miss that fell through to a later space, or a frame the space built) carries that thread as a
-  dependency the kernel recorded. Nobody declares it. The cut invalidates all of them, including
-  the answers of doors the swap kept: the cut is coarse.
+- **A cut of the space's own thread.** When resolution reaches the space, the kernel records that
+  thread as a dependency of the answer. Nobody declares it. This holds for a hit, and for a miss that
+  a later space answered. The cut invalidates all of those answers, including the answers of doors
+  the swap kept: the cut is coarse. One case needs care. An answer resolved inside a named level or
+  confinement carries the thread only if that frame was wrapped with it. A dynamic space wraps the
+  frames it builds. A host that swaps in its own must wrap them with `Swappable::frame`.
 - **A bindings change.** It cuts `urn:kernel:bindings`, so the catalog, the manifold and every
   description recompute.
 

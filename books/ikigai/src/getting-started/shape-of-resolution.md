@@ -41,7 +41,7 @@ to answer alike, and nothing about the name says so.
 | a corridor that ends in another | `Fallback` — one more space, tried in order | [Two ways to reach a kernel](../modules/two-ways.md) |
 | a wing imported under a prefix | `Mount` — a prefix in front of a space | [Scope and alias](scope-and-alias.md); over a wire, [Preferential resolution](../beyond/preference.md) |
 | a door that rewrites the code | `Rewrite`; `Alias` is its table-driven form | below, and [Scope and alias](scope-and-alias.md) |
-| a corridor whose doors are replaced while it runs | `Swappable` — one call replaces its inner space | [A swappable space](../applied/live-space.md#a-swappable-space-doors-built-in-rust) |
+| a corridor whose doors are replaced while it runs | `DynamicSpace`, from a declaration; `Swappable`, from Rust code | [A space that changes while it runs](../applied/live-space.md) |
 | the corridor you are standing in | `Scope`; `Confine` for cutting the root off | below, and [Scope and alias](scope-and-alias.md) |
 
 The last row is the one a function call has no word for. A kernel has a root corridor — the

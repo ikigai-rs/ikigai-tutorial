@@ -7,7 +7,7 @@ This chapter separates what you can use today from what still needs to be built.
 Every claim below about a repository other than this one carries **the version it was
 true at**, because those repositories move on their own schedules and a sentence about
 them is a claim, not a fact. This book builds against `ikigai-core` **0.5.11**, stamped on
-2026-12-09 (the release used for this replay), and
+2027-01-01 (the release used for this replay), and
 `ikigai-module` **0.8.0**, stamped on 2026-12-02 (the release used for this replay;
 the module claims below were written at 0.4.0, carry that stamp, and each still holds at
 0.8.0), and its shell examples are replayed against
@@ -206,7 +206,9 @@ the streams release, the 0.4 line, and the 0.5 line the book builds against now:
   refusal is reused at any depth within the nesting budget, where before it was served only
   where it would fit again (`Kernel::with_clean_reuse(false)` restores that). Every module
   this book links moved to core 0.5 with it.
-
+- **0.5.9 — an answer that reads the live clock is not cached.** When an endpoint reads the time
+  with `Invocation::now()`, its answer, and every answer built on it, is computed on each read,
+  even if the endpoint calls it cacheable. Read `pinned_now()` for an answer about a fixed instant.
 - **0.5.11 — swappable spaces.** A host can replace a Rust-built arrangement in one call;
   the swap cuts its space thread, reports changed bindings, and notifies the swap observer.
   `DynamicSpace` uses the same mechanism with an arrangement from a declaration. [A swappable

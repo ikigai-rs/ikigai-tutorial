@@ -766,7 +766,9 @@ assert_eq!(host.heard.try_recv().unwrap(), status);
 
 `camel-title` lives in the fixed layer, and the swap still cut its answer. That is the same
 rule as a dynamic space's: every answer whose resolution reached the swappable space hangs
-from the space's own thread, a dependency the kernel records. One call to `swap`:
+from the space's own thread, a dependency the kernel records. One exception: if the doors you swap
+in include a named `Level` or `Confine`, wrap it with `Swappable::frame` first, or answers resolved
+inside it are not cut. One call to `swap`:
 
 - **Replaces the doors** and hands back the old space.
 - **Cuts the space's own thread**, `urn:iki:space:swappable:titles`, so every cached answer
@@ -776,18 +778,20 @@ from the space's own thread, a dependency the kernel records. One call to `swap`
 - **Tells the kernel's swap observer**, after the cut and outside every lock.
 
 **The status** is `SwapStatus`: the space's name, the number of swaps, and the instant of the
-last one. The instant comes from the space's own clock (`with_clock`), else from the kernel's,
-else it is `None`; this host's kernel has a clock stopped at `NOW`.
+last one. The instant comes from the space's own clock (`with_clock`), or from the kernel's when
+the space has none. It is `None` before the first swap, and when neither has a clock. This host's
+kernel has a clock stopped at `NOW`.
 
 **The observer** is one per kernel, set with `Kernel::set_swap_observer`, and called after
 each swap. It must not block. Two swaps at once may reach it out of order, so order its
-reports by `swaps`. A refused swap is not reported. A dynamic space refuses a bad
-declaration before it swaps, so the observer hears only the binds that went through.
+reports by `swaps`. `swap` itself never refuses. A dynamic space can refuse a bad
+declaration, and it does so before it swaps, so the observer hears only the declarations that were
+put in force.
 
 **The topology** names the kind. `urn:kernel:topology` describes the space as
 `ik:SwappableSpace`, with `ik:space` pointing at the arrangement in force, and in Rust its kind
-is `SpaceKind::Swappable`. A declaration can name a swappable space, which must be named, but
-cannot build one, because its doors come from the running host.
+is `SpaceKind::Swappable`. The Turtle can describe a swappable space, and the node must
+have a name. `build` refuses to make a space from it, because its doors come from the running host.
 
 **There is no capability for a swap.** Whoever holds the `Arc<Swappable>` can swap it, and
 nothing on the wire can. The design note,
