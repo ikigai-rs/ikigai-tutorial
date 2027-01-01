@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Regenerate the images of Building ikigai UIs' "One model, many faces" and "Security defaults"
-# (ledger #4994), and run axe-core on the pages they show. The one command:
+# Regenerate the images of Building ikigai UIs' "One model, many faces", "Security defaults" and
+# "Components across targets" (ledger #4994, #5700), and run axe-core on the pages they show. The one command:
 #
 #   ./scripts/capture-ui.sh [--out <dir>] [--chrome <path>]
 #

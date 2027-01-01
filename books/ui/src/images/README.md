@@ -9,6 +9,7 @@ page (`crates/ui-faces`) as the kernel answers it under one grant, captured in G
 | `contact-visitor-{light,dark}.webp` | the contact screen under the visitor's grant: the inbox reference withheld | One model, many faces; Security defaults |
 | `contact-staff-{light,dark}.webp` | the contact screen under the staff grant: the inbox reference read | Security defaults |
 | `secret-staff-{light,dark}.webp` | the webhook secret's write-only field after a secret was saved | Security defaults |
+| `hours-visitor-{light,dark}.webp` | the opening-hours screen under the visitor's grant: the desk's own element expanded, the rota withheld | Components across targets |
 
 ## Regenerating them
 

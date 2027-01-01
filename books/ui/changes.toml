@@ -18,6 +18,11 @@
 # A chapter that is still a stub gets no entry; it gets one when it is written.
 
 [[change]]
+date = "2027-01-01"
+summary = "Components across targets is written: it defines an opening-hours card as data and reads it as the html and gpui faces, walks the fallback ladder from native to fallback text, and shows the card keeping the caller's grant."
+pages = ["components/index.md", "introduction.md"]
+
+[[change]]
 date = "2026-12-16"
 summary = "The introduction states the thesis that the model is the application, and One model, many faces shows an agent's action manifold beside a page's HTML face under one grant. Security defaults runs ikigai-ui's withheld reference, confined region and write-only field, with screenshots."
 pages = ["introduction.md", "model/faces.md", "model/security.md"]

@@ -9,6 +9,7 @@
 //! | [`ROSTER`] | data | a UI text node every caller may read |
 //! | `urn:iki:ui:screen:name:{screen}:source` | resource | the outlines in `screens/` ([`SCREENS`]) |
 //! | `{BASE}page:{screen}` | composition | ikigai-ui's page shell over the screen's HTML face |
+//! | [`components`] | the desk's own element | `opening-hours`, as data, and what the hours screen reads |
 //!
 //! Nothing here builds HTML for a screen: ikigai-ui composes each screen under the caller's
 //! capability and renders it through its html target. A reference the caller may not read is
@@ -16,6 +17,8 @@
 //! that names its own resource is a write-only form.
 
 #![forbid(unsafe_code)]
+
+pub mod components;
 
 use std::sync::{Arc, Mutex};
 
@@ -61,10 +64,11 @@ pub fn staff() -> Capability {
 }
 
 /// The screens, by name and page title.
-pub const PAGES: [(&str, &str); 3] = [
+pub const PAGES: [(&str, &str); 4] = [
     ("contact", "Contact"),
     ("secret", "Webhook secret"),
     ("desk", "Desk"),
+    ("hours", "Opening hours"),
 ];
 
 /// One accepted message.
@@ -245,7 +249,7 @@ pub fn service(store: Store) -> EndpointSpace {
 pub const DIR: &str = "urn:iki:tutorial:faces:dir:";
 
 /// The screens' outlines.
-pub const SCREENS: [ikigai_ui::Artifact; 4] = [
+pub const SCREENS: [ikigai_ui::Artifact; 5] = [
     ikigai_ui::Artifact {
         iri: "urn:iki:ui:screen:name:contact:source",
         id: "faces-screen-contact-source",
@@ -273,6 +277,13 @@ pub const SCREENS: [ikigai_ui::Artifact; 4] = [
         file: "screens/nosy.outline",
         media_type: "text/plain; charset=utf-8",
         bytes: include_bytes!("../screens/nosy.outline"),
+    },
+    ikigai_ui::Artifact {
+        iri: "urn:iki:ui:screen:name:hours:source",
+        id: "faces-screen-hours-source",
+        file: "screens/hours.outline",
+        media_type: "text/plain; charset=utf-8",
+        bytes: include_bytes!("../screens/hours.outline"),
     },
 ];
 
@@ -366,6 +377,7 @@ pub fn root(store: Store) -> Arc<dyn Space> {
         Arc::new(family),
         Arc::new(site()),
         Arc::new(service(store)),
+        Arc::new(components::space()),
         Arc::new(ikigai_ui::artifacts(&SCREENS, DIR).expect("a valid set of screens")),
         Arc::new(ikigai_ui::screen::screens()),
     ]))
