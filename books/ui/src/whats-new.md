@@ -5,6 +5,12 @@
 
 What has changed in Building ikigai UIs, most recent first: the date, what was added or changed, and the pages to read for it. Smaller upkeep (moving to a newer release when nothing a reader does changes, a corrected link, a typo) is not listed.
 
+## 2027-01
+
+- **2027-01-01**: Change the inspector's note heading with a stylesheet and a template, without rebuilding the host. See when a reload picks up an edit and when a cached answer survives it.
+
+  Pages: [Artifacts: from a directory or compiled in](model/artifacts.md)
+
 ## 2026-12
 
 - **2026-12-16**: The introduction states the thesis that the model is the application, and One model, many faces shows an agent's action manifold beside a page's HTML face under one grant. Security defaults runs ikigai-ui's withheld reference, confined region and write-only field, with screenshots.

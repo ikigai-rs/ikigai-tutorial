@@ -289,3 +289,52 @@ fn a_broken_source_fails_its_view_and_says_why() {
     let err = read(&kernel, &format!("{B}fragment:planets-json"), &viewer()).unwrap_err();
     assert!(err.to_string().contains("not a JSON array"), "{err}");
 }
+
+#[test]
+fn a_directory_read_needs_the_viewers_grant_even_after_a_granted_read() {
+    let (kernel, cap) = kernel_over(&common::artifacts(), false);
+    let css = format!("{B}inspector.css");
+    read(&kernel, &css, &cap).unwrap();
+    assert!(matches!(
+        read(&kernel, &css, &viewer()),
+        Err(Error::Denied(_))
+    ));
+}
+
+#[test]
+fn an_editor_can_change_an_override_but_cannot_cut_a_cached_miss() {
+    use ikigai_core::{Iri, Request, Verb};
+
+    let dir = std::env::temp_dir().join(format!("inspector-edit-{}", std::process::id()));
+    std::fs::create_dir(&dir).unwrap();
+    let (kernel, cap) = kernel_over(&dir, false);
+    let page = format!("{B}page:note");
+    let template = format!("{B}template:note");
+    let cached =
+        |name: &str| kernel.is_cached(&Request::new(Verb::Source, Iri::parse(name).unwrap()), &cap);
+    let show = || read(&kernel, &page, &cap).unwrap();
+
+    let original = show();
+    assert!(original.contains("<h1>A note to watch</h1>"));
+    assert!(cached(&template));
+    assert!(cached(&page));
+    let file = dir.join("note.html");
+    std::fs::write(&file, "<h1>First draft</h1>").unwrap();
+    assert_eq!(show(), original);
+
+    write(
+        &kernel,
+        &format!("{}note.html", inspector::DIR),
+        "<h1>Second draft</h1>",
+        &cap,
+    )
+    .unwrap();
+    assert!(!cached(&page));
+    assert!(!cached(&template));
+    assert!(show().contains("<h1>Second draft</h1>"));
+    assert!(!cached(&template));
+    assert!(!cached(&page));
+    std::fs::write(&file, "<h1>Third draft</h1>").unwrap();
+    assert!(show().contains("<h1>Third draft</h1>"));
+    std::fs::remove_dir_all(&dir).unwrap();
+}

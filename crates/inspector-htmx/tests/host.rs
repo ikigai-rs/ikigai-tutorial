@@ -196,3 +196,116 @@ fn the_artifacts_can_come_from_a_directory() {
     drop(host);
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn the_same_css_url_serves_an_override_then_caches_the_fallback() {
+    let dir = std::env::temp_dir().join(format!("inspector-css-{}", std::process::id()));
+    std::fs::create_dir(&dir).unwrap();
+    let css = dir.join("inspector.css");
+    let rule = "main h1 { text-decoration: underline; }";
+    std::fs::write(&css, rule).unwrap();
+    let host = start(&["--artifacts", dir.to_str().unwrap()]);
+    let stylesheet = || {
+        let answer = get(&host, "/inspect/inspector.css");
+        assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
+        assert!(answer.contains("\r\nContent-Type: text/css\r\n"));
+        answer.split_once("\r\n\r\n").unwrap().1.to_string()
+    };
+    assert_eq!(stylesheet(), rule);
+    let page = get(&host, "/inspect/note");
+    assert!(page.contains(r#"<link rel="stylesheet" href="/inspect/inspector.css">"#));
+    assert!(page.contains("<h1>A note to watch</h1>"));
+
+    // The door serves even malformed CSS verbatim. Removing it selects the built-in copy.
+    std::fs::write(&css, "main h1 { color }").unwrap();
+    assert_eq!(stylesheet(), "main h1 { color }");
+    std::fs::remove_file(&css).unwrap();
+    let compiled = include_str!("../../inspector/artifacts/inspector.css");
+    assert_eq!(stylesheet(), compiled);
+    std::fs::write(&css, rule).unwrap();
+    assert_eq!(stylesheet(), compiled);
+    drop(host);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn an_override_changes_the_heading_but_the_door_still_sets_policy_and_routes() {
+    let dir = std::env::temp_dir().join(format!("inspector-policy-{}", std::process::id()));
+    std::fs::create_dir(&dir).unwrap();
+    let note = include_str!("../../inspector/artifacts/note.html")
+        .replace("<h1>A note to watch</h1>", "<h1>Team note</h1>");
+    let script = "<script>document.title = 'Changed'</script>";
+    std::fs::write(dir.join("note.html"), format!("{note}{script}")).unwrap();
+    std::fs::write(dir.join("extra.html"), "extra").unwrap();
+    let host = start(&["--artifacts", dir.to_str().unwrap()]);
+    let page = get(&host, "/inspect/note");
+    let (headers, body) = page.split_once("\r\n\r\n").unwrap();
+    assert!(body.contains("<h1>Team note</h1>"));
+    assert!(body.contains(script));
+    fn policy(answer: &str) -> &str {
+        answer
+            .lines()
+            .find(|line| line.starts_with("Content-Security-Policy: "))
+            .unwrap()
+    }
+    let original = get(&start(&[]), "/inspect/note");
+    assert_eq!(policy(headers), policy(&original));
+    assert!(policy(headers).contains("script-src 'self';"));
+    assert!(headers.contains("X-Content-Type-Options: nosniff"));
+    assert!(get(&host, "/extra.html").starts_with("HTTP/1.1 404"));
+    drop(host);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn malformed_xslt_fails_the_page_that_uses_it() {
+    let dir = std::env::temp_dir().join(format!("inspector-xsl-{}", std::process::id()));
+    std::fs::create_dir(&dir).unwrap();
+    std::fs::write(dir.join("cache.xsl"), "<broken>").unwrap();
+    let host = start(&["--artifacts", dir.to_str().unwrap()]);
+    let answer = get(&host, "/");
+    assert!(answer.starts_with("HTTP/1.1 500"), "{answer}");
+    assert!(
+        answer.contains("endpoint error: stylesheet parse error:"),
+        "{answer}"
+    );
+    drop(host);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn unreadable_css_returns_a_read_error() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let dir = std::env::temp_dir().join(format!("inspector-read-{}", std::process::id()));
+    std::fs::create_dir(&dir).unwrap();
+    let css = dir.join("inspector.css");
+    std::fs::write(&css, "main {}").unwrap();
+    std::fs::set_permissions(&css, std::fs::Permissions::from_mode(0o000)).unwrap();
+    // A privileged process can still read a mode-000 file.
+    if std::fs::File::open(&css).is_err() {
+        let host = start(&["--artifacts", dir.to_str().unwrap()]);
+        // The page only links to the stylesheet. The separate CSS request fails.
+        assert!(get(&host, "/inspect/note").starts_with("HTTP/1.1 200"));
+        let answer = get(&host, "/inspect/inspector.css");
+        assert!(answer.starts_with("HTTP/1.1 500"), "{answer}");
+        assert!(
+            answer.contains("endpoint error: read `urn:iki:tutorial:inspect:dir:inspector.css`"),
+            "{answer}"
+        );
+        assert!(answer.contains("Permission denied"), "{answer}");
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn binding_a_directory_adds_only_its_read_grant() {
+    let dir = std::env::temp_dir();
+    let mut expected = inspector_htmx::viewer_scopes(None);
+    expected.push(format!(
+        "urn:cap:fs:read:{}",
+        dir.canonicalize().unwrap().display()
+    ));
+    assert_eq!(inspector_htmx::viewer_scopes(Some(&dir)), expected);
+}
