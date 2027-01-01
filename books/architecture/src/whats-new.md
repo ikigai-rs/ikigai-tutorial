@@ -5,6 +5,12 @@
 
 What has changed in The ikigai Architecture, most recent first: the date, what was added or changed, and the pages to read for it. Smaller upkeep (moving to a newer release when nothing a reader does changes, a corrected link, a typo) is not listed.
 
+## 2027-01
+
+- **2027-01-01**: The door chapter has a new section, One HTTP behavior, in every language: the accepted HTTP rules every ikigai implementation follows, how rule vectors and a suite over real sockets keep them the same, and which rules are built and which are decided but not yet built.
+
+  Pages: [One module, a boundary and a surface](door/door.md)
+
 ## 2026-12
 
 - **2026-12-04**: The economics chapter, now Dependencies and the cost of a read, separates what the kernel records about an answer, its dependencies, from the golden threads an application declares and cuts, as The ikigai Book now does.

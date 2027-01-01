@@ -16,6 +16,11 @@
 #   commit      the commit an entry was written from; for tooling only, never shown (optional)
 
 [[change]]
+date = "2027-01-01"
+summary = "The door chapter has a new section, One HTTP behavior, in every language: the accepted HTTP rules every ikigai implementation follows, how rule vectors and a suite over real sockets keep them the same, and which rules are built and which are decided but not yet built."
+pages = ["door/door.md"]
+
+[[change]]
 date = "2026-12-04"
 summary = "The economics chapter, now Dependencies and the cost of a read, separates what the kernel records about an answer, its dependencies, from the golden threads an application declares and cuts, as The ikigai Book now does."
 pages = ["economics/economics.md", "introduction.md"]

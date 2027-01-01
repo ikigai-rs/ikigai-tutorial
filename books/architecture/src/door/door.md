@@ -72,6 +72,72 @@ did not declare, and above all **no bearer token and no personal data in a query
 logged, shared, and cached; the addressing convention and the leak-prevention rule are the same rule
 seen from two sides.
 
+## One HTTP behavior, in every language
+
+**A client that works against one ikigai door works against any of them**, whether the host is
+written in Rust, Python, TypeScript, .NET or Clojure. That is an architectural commitment, not a
+goal: the same request gets the same status, the same headers and the same kind of body from every
+implementation. The rules are the accepted ones in the
+[HTTP consistency note](https://github.com/ikigai-rs/ikigai-http/blob/main/docs/research/http-consistency.md)
+in `ikigai-http`, which gives each rule's RFC section; this section states them in brief.
+
+### How the rules are kept the same
+
+**Two layers of tests keep the implementations in step**, and each catches what the other cannot.
+
+- **Rule vectors** pin every rule that is a pure function: which type an `Accept` header selects,
+  how two tags compare, what a `Retry-After` means. They are JSON files written by hand from the
+  RFCs, each case citing its section, and every implementation copies them unchanged and runs every
+  case in its own unit tests. They reach each edge case of a rule, and the client side too, which
+  no server test sends.
+- **A behavioral suite** sends real requests over real sockets to a small set of reference
+  resources that each implementation mounts, and checks the status, the headers and the body. It
+  catches wiring: a `HEAD` that sends a body, a header the framework drops, two writes racing under
+  one precondition. A vector, being a function's input and output, cannot see any of those.
+
+Two other ways were weighed and rejected. **One shared Rust core**, as a wasm component or through
+a foreign-function interface, would give one behavior by construction, but it would add a native or
+wasm runtime to faces built to need none (pure Python; TypeScript that runs unchanged on Deno, Node
+and Bun; Clojure on babashka), and it would have to sit between each language's web framework and
+its handlers, more glue than the rules themselves. **A written specification alone** drifts the
+moment one implementation changes, even between two implementations in the same language.
+
+### The rules in brief
+
+**Each rule below is decided; not every one is built yet.** "Built" means the reference door, the
+`ikigai-web` library in `ikigai-cli`, does it in its latest release and the behavioral suite checks
+it. "Decided, not built" means a client cannot rely on it today. The mechanism is not finished
+either: the vectors for negotiation and preconditions are written but not yet released, and the
+other languages so far copy at most the vectors for authentication headers and Range.
+
+| Rule | What a client sees | State |
+|---|---|---|
+| Content negotiation | `Accept` ranked by quality, then by how specific a type is, with `q=0` excluding a type; `as=` beats `Accept`, and a repeated `as` is `400`; `406` lists the served types; every negotiated answer says `Vary: Accept` | **Built**, except ranking a specific type above a wildcard of equal quality: **Decided, not built** |
+| Preconditions | `If-Match` and `If-Range` compared strongly, `If-None-Match` weakly; `304` on a read, `412` on a write; `If-Match` judged against the view the request selects, and `412`, never `500`, for a resource with no readable view | **Built** |
+| `HEAD`, `OPTIONS` and `405` | `HEAD` is `GET` without the body, with the same headers; `OPTIONS` answers `204` with `Allow`; every `405` carries `Allow` | **Built**, except `Allow` on every `405`: **Decided, not built** |
+| Caching | The kernel's expiry becomes `Cache-Control`; an answer that never expires is `no-cache`; a read made with credentials is `private` | **Built** |
+| Error bodies | `text/plain` by default and HTML for a browser; `application/problem+json` when asked, with a stable `type` for each failure class | **Built** for text and HTML; problem details: **Decided, not built** |
+| `429` | `Retry-After` in whole seconds, rounded up, never `0`; a client accepts seconds or a date | **Built** |
+| CORS | Closed by default; when opened, a preflight is answered from the resource's methods; a cross-site write is checked (`Origin`, `Sec-Fetch-Site`) either way | **Built** |
+| Range | One byte range, over a strong validator only; `416` with `Content-Range: bytes */<length>` | **Built** |
+| `PATCH` | JSON Merge Patch and JSON Patch for JSON, SPARQL 1.1 Update for graphs, advertised in `Accept-Patch`; `415` for an unknown type, `409` for a failed `test`, `422` for a patch that cannot apply | **Built** for Merge Patch; JSON Patch and SPARQL Update: **Decided, not built** |
+
+### Signing in and signed requests
+
+**Security protocols use maintained libraries, never our own code.** OAuth 2, OpenID Connect,
+DPoP and HTTP Message Signatures are each implemented with a maintained library in every language,
+because token and signature validation is where homegrown code fails in ways tests do not find.
+The shared vectors still apply, as verification cases with fixed keys and a fixed clock, so a
+library chosen in one language is shown to agree with the library chosen in every other.
+
+### Where the rules live
+
+**Each set of rules lives in the repository that owns it.** The rule vectors that are not specific
+to serving live in `ikigai-http` (`tests/vectors/`); the behavioral suite and the serving-only
+vectors (problem details, caching headers, CORS) live with the `ikigai-web` library, the reference
+server; and the failure classes that problem-details types extend stay in core's failure-class
+table. Whether any copy has drifted from its source is checked by a daily check in one place.
+
 ## Bodies larger than memory
 
 A door also frames what it sends and bounds what it takes, and since the streams release it
