@@ -262,8 +262,8 @@ trace  urn:iki:tutorial:ttt:cell:2:2
   client      ikigai repl  ·  capability: root (full authority)
   transport   embedded · in-process · chain urn:iki:tutorial:ttt:declared:a root
 &#32;
-urn:iki:tutorial:ttt:cell:2:2   ttt-cell · computed · ThreadId(1) · — · answered-by=urn:iki:tutorial:ttt:declared:a scope=urn:iki:tutorial:ttt:declared:a root   → 1b  X
-└─ urn:iki:tutorial:ttt:stored:2:2   ttt-stored · computed · ThreadId(1) · — · answered-by=urn:iki:tutorial:ttt:declared:a scope=urn:iki:tutorial:ttt:declared:a root</pre>
+urn:iki:tutorial:ttt:cell:2:2   ttt-cell · computed · ThreadId(1) · — · answered-by=urn:iki:tutorial:ttt:declared:a scope=urn:iki:tutorial:ttt:declared:a root verb=source   → 1b  X
+└─ urn:iki:tutorial:ttt:stored:2:2   ttt-stored · computed · ThreadId(1) · — · answered-by=urn:iki:tutorial:ttt:declared:a scope=urn:iki:tutorial:ttt:declared:a root verb=source</pre>
 </div>
 
 Both nodes were answered by the corridor `urn:iki:tutorial:ttt:declared:a`: the cell, and

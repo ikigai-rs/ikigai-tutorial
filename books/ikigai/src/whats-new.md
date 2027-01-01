@@ -5,6 +5,16 @@
 
 What has changed in The ikigai Book, most recent first: the date, what was added or changed, and the pages to read for it. Smaller upkeep (moving to a newer release when nothing a reader does changes, a corrected link, a typo) is not listed.
 
+## 2027-01
+
+- **2027-01-01**: Trace examples now show the source verb reported by the newer kernel.
+
+  Pages: [Spreadsheet, III: recalculation is dependencies](applied/spreadsheet-3.md), [Spreadsheet, IV: cells that read the clock](applied/spreadsheet-4.md), [Spreadsheet, V: data that changes outside the sheet](applied/spreadsheet-5.md), [Tic-tac-toe, II: lines, aliases and the board](applied/tic-tac-toe-2.md), [Tic-tac-toe, III: the rules as resources](applied/tic-tac-toe-3.md), [Tic-tac-toe, IV: many games, and where the game belongs](applied/tic-tac-toe-4.md), [Tic-tac-toe, V: a board you can play](applied/tic-tac-toe-5.md), [Tic-tac-toe, VI: the same game in Python and TypeScript](applied/tic-tac-toe-6.md), [Tic-tac-toe, VII: the game's space is a file](applied/tic-tac-toe-7.md), [Appendix: the kernel in the browser](browser.md), [Reshaping JSON with jq](explore/jq.md), [A lab with names in it](explore/lab.md), [What resolution buys you](getting-started/payoff.md)
+
+- **2027-01-01**: A space that changes while it runs now shows a Rust-built swappable space, its cached answers, status and observer. The kernel status also names it.
+
+  Pages: [A space that changes while it runs](applied/live-space.md), [Where this actually stands](modules/status.md)
+
 ## 2026-12
 
 - **2026-12-28**: A new chapter signs a tic-tac-toe board with ikigai-sign 0.7.2, checks it, reads the JSON verdict, then changes one byte and reads the reason. It also says when to use a bare signature, and the repositories page describes what 0.7.2 adds.

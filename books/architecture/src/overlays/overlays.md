@@ -301,13 +301,14 @@ failover: failover over 2 spaces
   candidate 1: governs urn:iki:space:tutorial:harness:backup</pre>
 </div>
 
-The board says so, in words (served from the cache: the line above the tabs read the breaker's
-key after the call, and nothing has cut it since):
+The board says so, in words. This answer is computed on every read: an open circuit turns
+half-open when its cooldown ends, by time alone, and an answer that read the live clock to say when is
+never cached (ikigai-core 0.5.9 and later):
 
 <div class="ikigai-run" data-harness='overlays' data-cmd='source urn:throttle:state:breaker'>
 <pre class="ikigai-run-expected">breaker: circuit-breaker, governs urn:iki:space:tutorial:harness:governed, trips after 3, cooldown 5s
   circuit `urn:iki:tutorial:harness:call`: open, 3 consecutive transient failures
-[cached]</pre>
+[uncacheable]</pre>
 </div>
 
 Call again:
@@ -403,10 +404,10 @@ trace  urn:iki:tutorial:harness:call
   client      ikigai repl  ·  capability: root (full authority)
   transport   embedded · in-process
 &#32;
-urn:iki:tutorial:harness:call   upstream · failed · … · 2000ms · failed=gave-up answered-by=urn:iki:space:tutorial:harness:governed
-├─ urn:iki:tutorial:harness:mode   harness-mode · computed · … · 0ms · answered-by=urn:iki:space:tutorial:harness:upstream
-├─ urn:iki:tutorial:harness:mode   harness-mode · cached · … · 0ms · answered-by=urn:iki:space:tutorial:harness:upstream
-└─ urn:iki:tutorial:harness:mode   harness-mode · cached · … · 0ms · answered-by=urn:iki:space:tutorial:harness:upstream
+urn:iki:tutorial:harness:call   upstream · failed · … · 2000ms · failed=gave-up answered-by=urn:iki:space:tutorial:harness:governed verb=source
+├─ urn:iki:tutorial:harness:mode   harness-mode · computed · … · 0ms · answered-by=urn:iki:space:tutorial:harness:upstream verb=source
+├─ urn:iki:tutorial:harness:mode   harness-mode · cached · … · 0ms · answered-by=urn:iki:space:tutorial:harness:upstream verb=source
+└─ urn:iki:tutorial:harness:mode   harness-mode · cached · … · 0ms · answered-by=urn:iki:space:tutorial:harness:upstream verb=source
 urn:iki:tutorial:harness:call   error: gave up after 3 attempts over 2000 ms: retry after 1000 ms: upstream limited (call 7)</pre>
 </div>
 
@@ -478,7 +479,7 @@ source urn:throttle:state:breaker'>
 [uncacheable]
 breaker: circuit-breaker, governs urn:iki:space:tutorial:harness:governed, trips after 3, cooldown 5s
   circuit `urn:iki:tutorial:harness:call`: open, 3 consecutive transient failures
-[cached]</pre>
+[uncacheable]</pre>
 </div>
 
 Six seconds: `Retry` re-issued twice from the budget, each attempt was cut off at its 2 seconds,

@@ -24,6 +24,9 @@ In this page's kernel, read the card, then look at the cache's text face, the on
   size     402 B / 64.0 MB
   policy   lru (4096 entries, 67108864 bytes)
   evictions  0
+  hits  0
+  misses  never 4, expired 0, cut 0, evicted 0, unusable 0
+  overlapping misses  not counted (enable with Kernel::with_overlap_counting(true))
   urn:iki:tutorial:inspect:demo:card      live     text/html; charset=utf-8      182 B  4 threads   root
   urn:iki:tutorial:inspect:demo:note      live     text/plain; charset=utf-8       31 B  1 thread    root
   urn:iki:tutorial:inspect:template:card  live     text/html; charset=utf-8      189 B  2 threads   root
@@ -44,6 +47,9 @@ note:
   size     402 B / 64.0 MB
   policy   lru (4096 entries, 67108864 bytes)
   evictions  0
+  hits  0
+  misses  never 5, expired 0, cut 0, evicted 0, unusable 0
+  overlapping misses  not counted (enable with Kernel::with_overlap_counting(true))
   urn:iki:tutorial:inspect:demo:card      cut      text/html; charset=utf-8      182 B  4 threads   root
   urn:iki:tutorial:inspect:demo:note      cut      text/plain; charset=utf-8       31 B  1 thread    root
   urn:iki:tutorial:inspect:template:card  live     text/html; charset=utf-8      189 B  2 threads   root

@@ -633,7 +633,7 @@ fn run_lines_answer_with_the_game_kernels_verdicts_over_a_peer_store() {
     assert!(
         out.lines()
             .any(|line| line.contains("─ urn:iki:tutorial:ttt:stored:1:1 ")
-                && line.ends_with("uncached=mounted")),
+                && line.ends_with("uncached=mounted verb=source")),
         "{out}"
     );
     // The stored cell twice: the mount's node in this kernel, and the peer's own under it.

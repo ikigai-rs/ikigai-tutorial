@@ -148,8 +148,8 @@ trace  urn:iki:tutorial:ttt:cell:1:1
   client      ikigai repl  ·  capability: root (full authority)
   transport   embedded · in-process
 
-urn:iki:tutorial:ttt:cell:1:1   ttt-cell · computed · main · — · uncached=dependency urn:iki:tutorial:ttt:stored:1:1   → 1b  X
-└─ urn:iki:tutorial:ttt:stored:1:1   ttt-stored · computed · main · — · uncached=mounted
+urn:iki:tutorial:ttt:cell:1:1   ttt-cell · computed · main · — · uncached=dependency urn:iki:tutorial:ttt:stored:1:1 verb=source   → 1b  X
+└─ urn:iki:tutorial:ttt:stored:1:1   ttt-stored · computed · main · — · uncached=mounted verb=source
    └─ urn:iki:tutorial:ttt:stored:1:1   ttt-stored · computed · Thread-2 (_handle) · 0ms
 ---
 -X-
@@ -194,8 +194,8 @@ trace  urn:iki:tutorial:ttt:cell:1:1
   client      ikigai repl  ·  capability: root (full authority)
   transport   embedded · in-process
 &#32;
-urn:iki:tutorial:ttt:cell:1:1   ttt-cell · computed · ThreadId(1) · —   → 1b  X
-└─ urn:iki:tutorial:ttt:stored:1:1   ttt-stored · computed · ThreadId(1) · —
+urn:iki:tutorial:ttt:cell:1:1   ttt-cell · computed · ThreadId(1) · — · verb=source   → 1b  X
+└─ urn:iki:tutorial:ttt:stored:1:1   ttt-stored · computed · ThreadId(1) · — · verb=source
 ---
 -X-
 ---

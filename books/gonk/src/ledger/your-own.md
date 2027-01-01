@@ -77,7 +77,7 @@ Now ask:
 policy: priority-recency (weighs priority, recency, number)
 ready: 2   excluded: 1
   not #1: blocked by #2
-[computed]</pre>
+[uncacheable]</pre>
 </div>
 
 That answer is three things a sort order cannot give you. It is a **ready set**: `#1` is not
@@ -105,7 +105,7 @@ indistinguishable from none; a close takes its reason as the value, recorded as 
 policy: priority-recency (weighs priority, recency, number)
 ready: 1   excluded: 1
   not #3: claimed by you
-[computed]</pre>
+[uncacheable]</pre>
 </div>
 
 Closing `#2` unblocked `#1` without anybody touching `#1`, and `#3` left the ready set because

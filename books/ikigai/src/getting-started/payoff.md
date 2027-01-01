@@ -194,8 +194,8 @@ trace  urn:iki:tutorial:camel-title
   client      ikigai repl  ·  capability: root (full authority)
   transport   embedded · in-process
 &#32;
-urn:iki:tutorial:camel-title   camel-title · computed · ThreadId(1) · —   → 16b  goldenThreadsCut
-└─ urn:iki:tutorial:title   title · computed · ThreadId(1) · —</pre>
+urn:iki:tutorial:camel-title   camel-title · computed · ThreadId(1) · — · verb=source   → 16b  goldenThreadsCut
+└─ urn:iki:tutorial:title   title · computed · ThreadId(1) · — · verb=source</pre>
 </div>
 
 The first line cuts `title`'s thread by hand — `urn:kernel:cut` is the resource for

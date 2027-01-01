@@ -126,18 +126,18 @@ read. Here is what it read, one minute further on:
   client      ikigai repl  ·  capability: root (full authority)
   transport   embedded · in-process
 &#32;
-urn:iki:tutorial:sheet:cell:B1   sheet-cell · computed · ThreadId(1) · 0ms   → 17b  2026-09-29T14:07Z
-├─ urn:iki:tutorial:sheet:input:B1   sheet-input · cached · ThreadId(1) · 0ms
-├─ urn:iki:tutorial:sheet:precedents:B1   sheet-precedents · cached · ThreadId(1) · 0ms
-├─ urn:iki:tutorial:sheet:formula:B1   sheet-formula · cached · ThreadId(1) · 0ms
-└─ urn:iki:tutorial:sheet:cell:A1   sheet-cell · computed · ThreadId(1) · 0ms
-   ├─ urn:iki:tutorial:sheet:input:A1   sheet-input · cached · ThreadId(1) · 0ms
-   ├─ urn:iki:tutorial:sheet:precedents:A1   sheet-precedents · cached · ThreadId(1) · 0ms
-   ├─ urn:iki:tutorial:sheet:formula:A1   sheet-formula · cached · ThreadId(1) · 0ms
-   └─ urn:iki:tutorial:time:instant   time-instant · computed · ThreadId(1) · 0ms
-      ├─ urn:iki:tutorial:time:today   time-today · cached · ThreadId(1) · 0ms
-      ├─ urn:iki:tutorial:time:now   time-now · computed · ThreadId(1) · 0ms
-      └─ urn:iki:tutorial:time:today   time-today · cached · ThreadId(1) · 0ms</pre>
+urn:iki:tutorial:sheet:cell:B1   sheet-cell · computed · ThreadId(1) · 0ms · verb=source   → 17b  2026-09-29T14:07Z
+├─ urn:iki:tutorial:sheet:input:B1   sheet-input · cached · ThreadId(1) · 0ms · verb=source
+├─ urn:iki:tutorial:sheet:precedents:B1   sheet-precedents · cached · ThreadId(1) · 0ms · verb=source
+├─ urn:iki:tutorial:sheet:formula:B1   sheet-formula · cached · ThreadId(1) · 0ms · verb=source
+└─ urn:iki:tutorial:sheet:cell:A1   sheet-cell · computed · ThreadId(1) · 0ms · verb=source
+   ├─ urn:iki:tutorial:sheet:input:A1   sheet-input · cached · ThreadId(1) · 0ms · verb=source
+   ├─ urn:iki:tutorial:sheet:precedents:A1   sheet-precedents · cached · ThreadId(1) · 0ms · verb=source
+   ├─ urn:iki:tutorial:sheet:formula:A1   sheet-formula · cached · ThreadId(1) · 0ms · verb=source
+   └─ urn:iki:tutorial:time:instant   time-instant · computed · ThreadId(1) · 0ms · verb=source
+      ├─ urn:iki:tutorial:time:today   time-today · cached · ThreadId(1) · 0ms · verb=source
+      ├─ urn:iki:tutorial:time:now   time-now · computed · ThreadId(1) · 0ms · verb=source
+      └─ urn:iki:tutorial:time:today   time-today · cached · ThreadId(1) · 0ms · verb=source</pre>
 </div>
 
 Read it from the bottom. `now` was computed, since its minute had passed; `today` was served,

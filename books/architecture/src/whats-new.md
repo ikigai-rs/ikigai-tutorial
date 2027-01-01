@@ -5,6 +5,12 @@
 
 What has changed in The ikigai Architecture, most recent first: the date, what was added or changed, and the pages to read for it. Smaller upkeep (moving to a newer release when nothing a reader does changes, a corrected link, a typo) is not listed.
 
+## 2027-01
+
+- **2027-01-01**: Dependencies and the cost of a read now explains how a swappable space invalidates answers and shows a cached item recomputing after a close. Spaces that wrap spaces now shows the live-clock breaker state as uncacheable.
+
+  Pages: [Dependencies and the cost of a read](economics/economics.md), [Spaces that wrap spaces](overlays/overlays.md)
+
 ## 2026-12
 
 - **2026-12-04**: The economics chapter, now Dependencies and the cost of a read, separates what the kernel records about an answer, its dependencies, from the golden threads an application declares and cuts, as The ikigai Book now does.

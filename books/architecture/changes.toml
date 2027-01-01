@@ -16,6 +16,11 @@
 #   commit      the commit an entry was written from; for tooling only, never shown (optional)
 
 [[change]]
+date = "2027-01-01"
+summary = "Dependencies and the cost of a read now explains how a swappable space invalidates answers and shows a cached item recomputing after a close. Spaces that wrap spaces now shows the live-clock breaker state as uncacheable."
+pages = ["economics/economics.md", "overlays/overlays.md"]
+
+[[change]]
 date = "2026-12-04"
 summary = "The economics chapter, now Dependencies and the cost of a read, separates what the kernel records about an answer, its dependencies, from the golden threads an application declares and cuts, as The ikigai Book now does."
 pages = ["economics/economics.md", "introduction.md"]

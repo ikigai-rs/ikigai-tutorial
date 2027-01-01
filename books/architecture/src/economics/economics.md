@@ -15,7 +15,7 @@ free gesture.
 
 ## Watch a thread cut and a view recompute
 
-File two items, with priorities, so the ledger's ranked view has something to rank:
+File two items, then read the second item:
 
 <div class="ikigai-run" data-cmd='sink urn:iki:ledger:append priority=0 Translate the research note'>
 <pre class="ikigai-run-expected">#1 urn:iki:ledger:default:item:…
@@ -27,57 +27,79 @@ File two items, with priorities, so the ledger's ranked view has something to ra
 [uncacheable]</pre>
 </div>
 
-Ask for `next`, the ranked ready-set. The first read is **computed** — the kernel did the work:
+The first read is **computed** — the kernel did the work:
 
-<div class="ikigai-run" data-cmd='source urn:iki:ledger:next'>
-<pre class="ikigai-run-expected"> 1.    #1  open    priority 0  Translate the research note
-    p0 — priority 0; last updated …
- 2.    #2  open    priority 1  Wire the live cells
-    p1 — priority 1; last updated …
-policy: priority-recency (weighs priority, recency, number)
-ready: 2   excluded: 0
+<div class="ikigai-run" data-cmd='source urn:iki:ledger:item:2'>
+<pre class="ikigai-run-expected">   #2  open    priority 1  Wire the live cells
+  iri:      urn:iki:ledger:default:item:…
+  filed:    …
+  updated:  …
 [computed]</pre>
 </div>
 
-Ask again, unchanged. The second read is **cached** — nearly free, because `next` is a pure
-function of the ledger graph and nothing the graph depends on has moved:
+Ask again, unchanged. The second read is **cached** because its dependencies have not moved:
 
-<div class="ikigai-run" data-cmd='source urn:iki:ledger:next'>
-<pre class="ikigai-run-expected"> 1.    #1  open    priority 0  Translate the research note
-    p0 — priority 0; last updated …
- 2.    #2  open    priority 1  Wire the live cells
-    p1 — priority 1; last updated …
-policy: priority-recency (weighs priority, recency, number)
-ready: 2   excluded: 0
+<div class="ikigai-run" data-cmd='source urn:iki:ledger:item:2'>
+<pre class="ikigai-run-expected">   #2  open    priority 1  Wire the live cells
+  iri:      urn:iki:ledger:default:item:…
+  filed:    …
+  updated:  …
 [cached]</pre>
 </div>
 
-Now **close** item #2. A write is uncacheable by nature, and — this is the whole point — it cuts the
-threads that led to `next`:
+Now **close** item #2. The write cuts the threads that the item's answer depends on:
 
 <div class="ikigai-run" data-cmd='sink urn:iki:ledger:close item=2 Wired.'>
 <pre class="ikigai-run-expected">closed #2 (done)
 [uncacheable]</pre>
 </div>
 
-Ask for `next` one more time. It is **computed** again, and #2 is gone from the ready-set — and
-nobody told `next` to refresh:
+Read the item again. Its answer is **computed** again and shows it closed:
 
-<div class="ikigai-run" data-cmd='source urn:iki:ledger:next'>
-<pre class="ikigai-run-expected"> 1.    #1  open    priority 0  Translate the research note
-    p0 — priority 0; last updated …
-policy: priority-recency (weighs priority, recency, number)
-ready: 1   excluded: 0
+<div class="ikigai-run" data-cmd='source urn:iki:ledger:item:2'>
+<pre class="ikigai-run-expected">   #2  closed  priority 1  Wire the live cells  (done)
+  iri:      urn:iki:ledger:default:item:…
+  filed:    …
+  updated:  …
+1 comment(s):
+  comment by (unattributed) at …:
+    Wired.
 [computed]</pre>
 </div>
 
-That is the mechanism in six cells. `next` never subscribed to anything, never polled, and holds no
-refresh logic. It depends on the graph because it was computed from it: the kernel recorded every name
-`next` read, and the store's answers declare golden threads for the graph they were read from.
-Closing an item wrote the graph; the write cut exactly the threads that reached `next` and recomputed it on
-the next read. A view that depended on something the close did *not* touch would still be served
-from cache. This is cache invalidation that is neither a guess nor a manual chore — it is a
-consequence of naming dependencies honestly.
+That is the mechanism in six cells. The item depends on the graph because its answer was
+computed from it: the kernel recorded what it read, and the store's answers declare golden
+threads for the graph. Closing the item wrote the graph and cut those threads, so the item
+recomputes on the next read. A cached answer whose dependencies the close did not touch stays
+cached. This is cache invalidation that follows from naming dependencies honestly.
+
+The ranked `next` view reads the live clock, so since ikigai-core 0.5.9 its answer is
+uncacheable: it can change with time even when the graph does not.
+
+## A swap, and what it recomputes
+
+A write changes what a name answers. A **swap** changes which doors answer at all, while the
+kernel runs. Two kinds of space do it, and *The ikigai Book* teaches both in [A space that
+changes while it runs](../../applied/live-space.html#a-swappable-space-doors-built-in-rust):
+
+- **A swappable space** (`Swappable`, `SpaceKind::Swappable`): a space with a fixed name whose
+  doors a host builds in Rust and replaces in one call. The topology graph shows it as
+  `ik:SwappableSpace`, with `ik:space` pointing at the arrangement in force.
+- **A dynamic space** (`DynamicSpace`, `ik:DynamicSpace`): a swappable space whose new arrangement
+  comes from a declaration, a resource someone writes.
+
+For the accounting, a swap is two operations the kernel already has:
+
+- **A cut of the space's own thread.** Every answer whose resolution reached the space (a hit, a
+  miss that fell through to a later space, or a frame the space built) carries that thread as a
+  dependency the kernel recorded. Nobody declares it. The cut invalidates all of them, including
+  the answers of doors the swap kept: the cut is coarse.
+- **A bindings change.** It cuts `urn:kernel:bindings`, so the catalog, the manifold and every
+  description recompute.
+
+A swap invalidates the answers the space served and the faces derived from the bindings; each
+recomputes when next read. A cached answer that neither reached the space nor depended on the
+bindings stays cached.
 
 ## Cacheability is only as good as the least-cacheable dependency
 
