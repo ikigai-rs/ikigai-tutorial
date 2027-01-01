@@ -73,7 +73,7 @@ HTML with htmx and a push stream is written; the others (GPUI, WebAssembly in th
 WebTransport and the terminal) are reserved, each with a page saying what it will cover and
 what it waits on. A new target is a new thin crate and a new chapter, not a rewrite.
 
-**Part III, components**, will cover the pieces you embed in a page you did not write.
+**Part III, components**, defines a component once, as data, and reads it in two targets.
 
 Some chapters are not written yet. Their pages say so and say what they will cover; What's new
 lists a chapter when it is written.

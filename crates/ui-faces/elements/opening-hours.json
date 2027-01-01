@@ -1,0 +1,43 @@
+{
+  "arguments": [
+    { "name": "title", "summary": "the card's heading and its group's name", "required": true },
+    { "name": "weekdays", "summary": "the hours Monday to Friday", "required": true },
+    { "name": "saturday", "summary": "the hours on Saturday", "default": "Closed" }
+  ],
+  "expansion": {
+    "kind": "group",
+    "properties": { "label": "{title}" },
+    "children": [
+      { "kind": "heading", "properties": { "content": "{title}", "level": 2 } },
+      {
+        "kind": "table",
+        "properties": { "caption": "When the desk is open" },
+        "children": [
+          {
+            "kind": "group",
+            "properties": { "label": "Monday to Friday", "header": "row" },
+            "children": [
+              { "kind": "text", "properties": { "content": "Monday to Friday" } },
+              { "kind": "text", "properties": { "content": "{weekdays}" } }
+            ]
+          },
+          {
+            "kind": "group",
+            "properties": { "label": "Saturday", "header": "row" },
+            "children": [
+              { "kind": "text", "properties": { "content": "Saturday" } },
+              { "kind": "text", "properties": { "content": "{saturday}" } }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "reference",
+        "properties": {
+          "resource": "urn:iki:tutorial:faces:rota",
+          "fallback": "Who is on the desk today is shown to staff."
+        }
+      }
+    ]
+  }
+}

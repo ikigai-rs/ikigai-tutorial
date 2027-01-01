@@ -35,6 +35,7 @@ const SCENES = [
   { page: "contact-visitor", shot: "contact-visitor", says: [WITHHELD, "Leave a message."], never: ["Ada"] },
   { page: "contact-staff", shot: "contact-staff", says: [MESSAGE], never: [WITHHELD] },
   { page: "secret-staff", shot: "secret-staff", says: ["Webhook secret", "Save"], never: [SECRET] },
+  { page: "hours-visitor", shot: "hours-visitor", says: ["When the desk is open", "Who is on the desk today is shown to staff.", "Closed on 25 December", "The desk is closed on public holidays."], never: ["Grace"] },
 ];
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", "": "text/javascript" };

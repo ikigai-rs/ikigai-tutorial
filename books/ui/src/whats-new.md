@@ -5,6 +5,12 @@
 
 What has changed in Building ikigai UIs, most recent first: the date, what was added or changed, and the pages to read for it. Smaller upkeep (moving to a newer release when nothing a reader does changes, a corrected link, a typo) is not listed.
 
+## 2027-01
+
+- **2027-01-01**: Components across targets is written: it defines an opening-hours card as data and reads it as the html and gpui faces, walks the fallback ladder from native to fallback text, and shows the card keeping the caller's grant.
+
+  Pages: [Components across targets](components/index.md), [Introduction](introduction.md)
+
 ## 2026-12
 
 - **2026-12-16**: The introduction states the thesis that the model is the application, and One model, many faces shows an agent's action manifold beside a page's HTML face under one grant. Security defaults runs ikigai-ui's withheld reference, confined region and write-only field, with screenshots.
