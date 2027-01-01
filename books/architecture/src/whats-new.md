@@ -5,6 +5,12 @@
 
 What has changed in The ikigai Architecture, most recent first: the date, what was added or changed, and the pages to read for it. Smaller upkeep (moving to a newer release when nothing a reader does changes, a corrected link, a typo) is not listed.
 
+## 2027-01
+
+- **2027-01-01**: Two Rust examples move the host's clock to show why a live answer expires while a pinned read keeps giving the same minute. The new chapter also explains how a host wakes waiting work.
+
+  Pages: [Time and the lifetime of an answer](economics/time.md)
+
 ## 2026-12
 
 - **2026-12-04**: The economics chapter, now Dependencies and the cost of a read, separates what the kernel records about an answer, its dependencies, from the golden threads an application declares and cuts, as The ikigai Book now does.
