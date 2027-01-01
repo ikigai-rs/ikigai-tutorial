@@ -5,7 +5,7 @@
 //! |---|---|---|
 //! | [`OPENING_HOURS`] | element definition | `elements/opening-hours.json`: its arguments and its expansion over core kinds |
 //! | `{BASE}ui:element:name:{name}` | the desk's elements | a definition for each of [`ELEMENTS`], `NotFound` for any other name |
-//! | [`ROTA`] | data | who is on the desk today, a UI text node; requires [`INBOX_READ`](crate::INBOX_READ) |
+//! | [`ROTA`] | data | who is on the desk today, a UI text node; requires [`INBOX_READ`] |
 //! | [`WEEK`] | data | a [`HOLIDAY_CALENDAR`] node with a replacement subtree |
 //!
 //! Nothing here renders the element: ikigai-ui takes each element node down its ladder for the
