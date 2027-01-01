@@ -74,10 +74,11 @@ seen from two sides.
 
 ## One HTTP behavior, in every language
 
-**A client that works against one ikigai door works against any of them**, whether the host is
-written in Rust, Python, TypeScript, .NET or Clojure. That is an architectural commitment, not a
-goal: the same request gets the same status, the same headers and the same kind of body from every
-implementation. The rules are the accepted ones in the
+**A client that works against one ikigai door should work against any of them**, whether the host
+is written in Rust, Python, TypeScript, .NET or Clojure. That is the commitment: the same request
+gets the same status, the same headers and the same kind of body from every implementation. The Rust
+door is the furthest along, and the table below says what it does today. The rules are the accepted
+ones in the
 [HTTP consistency note](https://github.com/ikigai-rs/ikigai-http/blob/main/docs/research/http-consistency.md)
 in `ikigai-http`, which gives each rule's RFC section; this section states them in brief.
 
@@ -87,13 +88,14 @@ in `ikigai-http`, which gives each rule's RFC section; this section states them 
 
 - **Rule vectors** pin every rule that is a pure function: which type an `Accept` header selects,
   how two tags compare, what a `Retry-After` means. They are JSON files written by hand from the
-  RFCs, each case citing its section, and every implementation copies them unchanged and runs every
-  case in its own unit tests. They reach each edge case of a rule, and the client side too, which
+  RFCs, each case citing its section. An implementation copies them unchanged and runs every case
+  in its own unit tests. They reach each edge case of a rule, and the client side too, which
   no server test sends.
 - **A behavioral suite** sends real requests over real sockets to a small set of reference
-  resources that each implementation mounts, and checks the status, the headers and the body. It
-  catches wiring: a `HEAD` that sends a body, a header the framework drops, two writes racing under
-  one precondition. A vector, being a function's input and output, cannot see any of those.
+  resources that an implementation mounts, and checks the status, the headers and the body. The
+  Rust door runs it now, and the other languages are to run the same file. It catches wiring: a
+  `HEAD` that sends a body, a header the framework drops, a write checked against the wrong view.
+  A vector, being a function's input and output, cannot see any of those.
 
 Two other ways were weighed and rejected. **One shared Rust core**, as a wasm component or through
 a foreign-function interface, would give one behavior by construction, but it would add a native or
@@ -125,18 +127,21 @@ other languages so far copy at most the vectors for authentication headers and R
 ### Signing in and signed requests
 
 **Security protocols use maintained libraries, never our own code.** OAuth 2, OpenID Connect,
-DPoP and HTTP Message Signatures are each implemented with a maintained library in every language,
-because token and signature validation is where homegrown code fails in ways tests do not find.
-The shared vectors still apply, as verification cases with fixed keys and a fixed clock, so a
-library chosen in one language is shown to agree with the library chosen in every other.
+DPoP and HTTP Message Signatures each come from a maintained library in the door's own language,
+because token and signature validation is where homegrown code fails in ways tests do not find. In
+Rust, the OAuth client and the token check are written this way and not yet released; the other
+languages have none yet.
+Shared vectors apply here too, as verification cases with fixed keys and a fixed clock, so a
+library chosen in one language can be shown to agree with the library chosen in another.
 
 ### Where the rules live
 
 **Each set of rules lives in the repository that owns it.** The rule vectors that are not specific
-to serving live in `ikigai-http` (`tests/vectors/`); the behavioral suite and the serving-only
-vectors (problem details, caching headers, CORS) live with the `ikigai-web` library, the reference
-server; and the failure classes that problem-details types extend stay in core's failure-class
-table. Whether any copy has drifted from its source is checked by a daily check in one place.
+to serving live in `ikigai-http` (`tests/vectors/`). The behavioral suite lives with the
+`ikigai-web` library, the reference server, and so will the vectors only a server needs (problem
+details, caching headers, CORS). The failure classes that problem-details types extend stay in
+core's failure-class table. A daily check in one place says whether any copy has drifted from its
+source.
 
 ## Bodies larger than memory
 

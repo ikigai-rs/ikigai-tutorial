@@ -7,7 +7,7 @@ What has changed in The ikigai Architecture, most recent first: the date, what w
 
 ## 2027-01
 
-- **2027-01-01**: The door chapter has a new section, One HTTP behavior, in every language: the accepted HTTP rules every ikigai implementation follows, how rule vectors and a suite over real sockets keep them the same, and which rules are built and which are decided but not yet built.
+- **2027-01-01**: The door chapter has a new section, One HTTP behavior, in every language: the accepted HTTP rules every ikigai implementation is held to, how rule vectors and a suite over real sockets keep them the same, and which rules are built and which are decided but not yet built.
 
   Pages: [One module, a boundary and a surface](door/door.md)
 
