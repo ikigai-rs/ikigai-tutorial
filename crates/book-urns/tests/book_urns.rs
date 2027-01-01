@@ -62,6 +62,9 @@ fn binds(space: &dyn Space, iri: &str) -> bool {
 /// The hosts this workspace builds — the ones the book actually stands a reader in front
 /// of: the two it quotes listings from, and the reader's own, which the exercises name.
 fn book_hosts() -> Vec<(&'static str, Arc<dyn Space>)> {
+    // Each indexed store starts a commit timer. Share one across the name checks.
+    static CATALOG: std::sync::LazyLock<Arc<dyn Space>> =
+        std::sync::LazyLock::new(graph_authority::catalog_space);
     vec![
         (
             "hello_camel::space()",
@@ -139,6 +142,7 @@ fn book_hosts() -> Vec<(&'static str, Arc<dyn Space>)> {
             "sentence_draft::space()",
             Arc::new(sentence_draft::space()) as Arc<dyn Space>,
         ),
+        ("graph_authority::catalog_space()", Arc::clone(&CATALOG)),
         ("sign_resource::space()", sign_resource::space()),
     ]
 }

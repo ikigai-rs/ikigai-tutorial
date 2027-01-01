@@ -145,6 +145,20 @@ DELETE { ?part schema:price ?old } INSERT { ?part schema:price 0.01 }
 WHERE { ?part schema:price ?old }",
     ),
     (
+        "WHERE reads south, INSERT targets north",
+        "PREFIX schema: <https://schema.org/>
+INSERT { GRAPH <urn:iki:tutorial:graph:north> { ?part schema:price ?price } }
+WHERE { GRAPH <urn:iki:tutorial:graph:south> { ?part schema:price ?price } }",
+    ),
+    (
+        "CLEAR GRAPH <south>",
+        "CLEAR GRAPH <urn:iki:tutorial:graph:south>",
+    ),
+    (
+        "DROP GRAPH <south>",
+        "DROP GRAPH <urn:iki:tutorial:graph:south>",
+    ),
+    (
         "CREATE GRAPH",
         "CREATE GRAPH <urn:iki:tutorial:graph:elsewhere>",
     ),
@@ -250,3 +264,57 @@ pub fn feed_writes(handle: &Store, nquads: &str) {
         .expect("the feed's write");
 }
 // ANCHOR_END: shared
+
+// ANCHOR: text_index
+/// A fresh catalog with a full-text index on product names.
+pub fn catalog_space() -> Arc<dyn ikigai_core::Space> {
+    let enrollment = ikigai_store::TextEnrollment::new()
+        .graph(SOUTH)
+        .predicate("https://schema.org/name");
+    let store = DurableStore::in_memory()
+        .unwrap()
+        .with_text_index(enrollment)
+        .unwrap();
+    Arc::new(ikigai_store::space(store))
+}
+
+pub const PRODUCTS: &str = r#"PREFIX schema: <https://schema.org/>
+INSERT DATA { GRAPH <urn:iki:tutorial:graph:south> {
+  <https://south.example/part/bolt> schema:name "Brass bolt" .
+  <https://south.example/part/hinge> schema:name "Door hinge" ;
+      schema:description "Brass finish" .
+} }"#;
+// ANCHOR_END: text_index
+
+/// Wait for the initial background build before showing the first search.
+pub fn indexed_catalog() -> Kernel {
+    use std::time::{Duration, Instant};
+
+    let kernel = Kernel::new(catalog_space());
+    script_host::issue(
+        &kernel,
+        &south(),
+        ikigai_core::Verb::Sink,
+        "urn:iki:store:graph-update",
+        &[("graph", SOUTH), ("content", PRODUCTS)],
+    )
+    .expect("load the catalog");
+    let start = Instant::now();
+    loop {
+        match script_host::issue(
+            &kernel,
+            &south(),
+            ikigai_core::Verb::Source,
+            "urn:iki:store:graph-text",
+            &[("graph", SOUTH), ("words", "brass")],
+        ) {
+            Ok(_) => return kernel,
+            Err(ikigai_core::Error::Unavailable(reason))
+                if reason.starts_with("no index") && start.elapsed() < Duration::from_secs(20) =>
+            {
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            Err(e) => panic!("catalog search failed: {e}"),
+        }
+    }
+}

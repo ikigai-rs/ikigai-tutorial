@@ -18,10 +18,9 @@ path = "src/bin/datasets.rs"
 
 [dependencies]
 ikigai-core.workspace = true
-# The store's per-graph doors are the subject of the chapter. The pin is the workspace's; the
-# floor for what this chapter PRINTS is 0.2.22, which refuses a constant `GRAPH <other>` outside
-# the dataset by name instead of answering it empty (ledger #388).
-ikigai-store.workspace = true
+# The datasets chapter enrolls a graph for full-text search.
+ikigai-store = { workspace = true, features = ["text-index"] }
+serde_json.workspace = true
 # The ceiling policy for the one script the chapter publishes (no ceiling: the host lets a
 # script touch what its publisher held and its runner holds).
 ikigai-script.workspace = true

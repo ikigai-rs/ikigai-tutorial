@@ -148,12 +148,13 @@ fn a_scoped_write_lands_in_its_own_graph_or_nowhere() {
             "{label}: {refused:?}"
         );
     }
-    // A WITH that names another graph is a bad argument for a write scoped to north, refused
-    // before it is evaluated (ikigai-store 0.2.24), whether its template would have written south
-    // or its WHERE only reads it: the second used to succeed quietly with `+0 -0`.
+    // Naming south as a read or a CLEAR/DROP target fails before evaluation.
     for label in [
         "WITH <south>, priced from its own orders",
         "WITH <south>, reading south",
+        "WHERE reads south, INSERT targets north",
+        "CLEAR GRAPH <south>",
+        "DROP GRAPH <south>",
     ] {
         let refused = update(&kernel, &north, NORTH, write(label));
         assert!(
@@ -290,5 +291,38 @@ fn an_answer_past_its_bound_is_refused_never_truncated() {
     assert!(
         matches!(refused, Err(Error::InvalidArgument { ref name, .. }) if name == "query"),
         "{refused:?}"
+    );
+}
+
+#[test]
+fn search_needs_both_an_index_and_a_read_grant() {
+    let catalog = graph_authority::indexed_catalog();
+    let search = |who: &Capability, graph: &str, words: &str| {
+        issue(
+            &catalog,
+            who,
+            Verb::Source,
+            "urn:iki:store:graph-text",
+            &[("graph", graph), ("words", words)],
+        )
+        .map(|body| serde_json::from_str::<serde_json::Value>(&body).unwrap())
+    };
+    let answer = search(&south(), SOUTH, "brass").unwrap();
+    let hits = answer["hits"].as_array().unwrap();
+    assert_eq!(hits.len(), 1);
+    assert_eq!(hits[0]["subject"], "https://south.example/part/bolt");
+    assert_eq!(hits[0]["predicate"], "https://schema.org/name");
+    assert_eq!(hits[0]["graph"], SOUTH);
+    assert!(hits[0]["score"].is_number());
+    assert_eq!(hits[0].as_object().unwrap().len(), 4);
+    assert_eq!(
+        search(&south(), SOUTH, "bras").unwrap()["hits"],
+        serde_json::json!([])
+    );
+    assert!(
+        matches!(search(&north(), &both(), "brass"), Err(Error::Denied(reason)) if reason.contains(SOUTH))
+    );
+    assert!(
+        matches!(search(&auditor(), &both(), "brass"), Err(Error::Unavailable(reason)) if reason.contains(NORTH))
     );
 }
