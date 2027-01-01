@@ -1,5 +1,5 @@
 // Real WebAssembly traps, including a callback that leaves its exported promise pending.
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
@@ -31,12 +31,19 @@ export function evalLineAsync(line) {
 export const evalLineInChainAsync = (_, line) => evalLineAsync(line);
 `;
 
+// A cold Chrome start gets its own deadline, outside the time allowed for each page.
+const chrome = process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' };
+const browser = await chromium.launch({ ...chrome, timeout: 60000 }).catch(cause => {
+    throw new Error(`Could not start Chrome for the kernel trap tests: ${cause.message}`, { cause });
+});
+after(() => browser.close());
+
 for (const theme of ['light', 'rust', 'coal', 'navy', 'ayu']) {
     for (const mode of ['rejected', 'synchronous', 'callback', 'above', 'recoverable']) {
         test(`${theme}: ${mode === 'recoverable' ? 'ordinary errors keep the kernel usable' : mode + ' trap settles cells and fails the audit fast'}`, { timeout: 12000 }, async () => {
-            const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' });
+            const context = await browser.newContext();
             try {
-                const page = await browser.newPage();
+                const page = await context.newPage();
                 await page.route('https://book.invalid/**', route => {
                     const path = new URL(route.request().url()).pathname;
                     const body = path.endsWith('run.js') ? script : path.endsWith('book_wasm.js') ? moduleSource
@@ -81,7 +88,7 @@ for (const theme of ['light', 'rust', 'coal', 'navy', 'ayu']) {
                 assert.deepEqual(await page.locator('.ikigai-run-caption').allTextContents(), [stopped, stopped, stopped]);
                 assert.equal(await page.locator('button.ikigai-run-button:enabled').count(), 0);
             } finally {
-                await browser.close();
+                await context.close();
             }
         });
     }
