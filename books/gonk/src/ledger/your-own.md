@@ -77,7 +77,7 @@ Now ask:
 policy: priority-recency (weighs priority, recency, number)
 ready: 2   excluded: 1
   not #1: blocked by #2
-[computed]</pre>
+[uncacheable]</pre>
 </div>
 
 That answer is three things a sort order cannot give you. It is a **ready set**: `#1` is not
@@ -105,13 +105,14 @@ indistinguishable from none; a close takes its reason as the value, recorded as 
 policy: priority-recency (weighs priority, recency, number)
 ready: 1   excluded: 1
   not #3: claimed by you
-[computed]</pre>
+[uncacheable]</pre>
 </div>
 
 Closing `#2` unblocked `#1` without anybody touching `#1`, and `#3` left the ready set because
-somebody has it. Nothing told `next` that anything changed; it was **derived again**, because
-what it was derived from was written. That is the kernel's dependency tracking: `next` records a
-dependency on everything it read — the [ikigai Book's chapter on it](../../getting-started/golden-threads.html) is where it is taught.
+somebody has it. Nothing told `next` that anything changed. It reads the clock, so it is
+**derived again** on every read, from the ledger as it stands. An answer that does not read the
+clock, such as one item, is cached, and a write to what it read cuts it. The [ikigai Book's chapter
+on dependencies](../../getting-started/golden-threads.html) teaches that.
 
 The ledger also keeps what happened. An item's **history** lists each edit, claim and close it has
 had, oldest first, and says what each one changed:

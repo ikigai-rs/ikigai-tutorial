@@ -5,6 +5,12 @@
 
 What has changed in The gonk Book, most recent first: the date, what was added or changed, and the pages to read for it. Smaller upkeep (moving to a newer release when nothing a reader does changes, a corrected link, a typo) is not listed.
 
+## 2027-01
+
+- **2027-01-01**: The OpenSpec ledger walk now checks a cached item across syncs. A ledger of your own shows the ranked next view as uncacheable because it reads the live clock, and the introduction names the workspace versions.
+
+  Pages: [Changes and tasks as ledger items, and next over them](spec/ledger.md), [A ledger of your own](ledger/your-own.md), [Introduction](introduction.md)
+
 ## 2026-12
 
 - **2026-12-23**: Guard an edit with `if_digest=` and see how gonk refuses a second edit after the item changes. The examples run against gonk ledger-v0.28.1.

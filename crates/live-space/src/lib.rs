@@ -38,6 +38,8 @@ use ikigai_vocab::TurtleRenderer;
 
 pub use hello_camel::TitleState;
 
+pub mod swap;
+
 // ANCHOR: names
 /// Where the dynamic space's declaration lives. A write to it is a change to the space.
 pub const DECLARATION: &str = "urn:iki:tutorial:live:declaration";

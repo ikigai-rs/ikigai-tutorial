@@ -424,34 +424,34 @@ mod tests {
     }
 
     /// A re-sync with nothing to do cuts nothing: every append answers `existing`, so no store
-    /// update runs and a cached `next` is still served from the cache afterward. The sync that
+    /// update runs and a cached item is still served from the cache afterward. The sync that
     /// DOES act (a checked box closing an item) cuts it, so the probe is seen to answer both ways.
     #[test]
-    fn a_no_op_resync_leaves_a_cached_next_cached() {
+    fn a_no_op_resync_leaves_a_cached_item_cached() {
         use ikigai_core::{Capability, Iri, Request};
-        let next = Request::new(Verb::Source, Iri::parse("urn:iki:ledger:next").unwrap());
+        let item = Request::new(Verb::Source, Iri::parse("urn:iki:ledger:item:1").unwrap());
         let tree = Workspace::new();
         let kernel = kernel();
         lift_tree(&kernel, &tree.tree()).unwrap();
         assert_eq!(sync_ledger(&kernel).unwrap().len(), 3);
-        ask(&kernel, Verb::Source, "urn:iki:ledger:next", &[]).unwrap();
+        ask(&kernel, Verb::Source, "urn:iki:ledger:item:1", &[]).unwrap();
         assert!(
-            kernel.is_cached(&next, &Capability::root()),
-            "next is cached once read"
+            kernel.is_cached(&item, &Capability::root()),
+            "the item is cached once read"
         );
 
         assert!(sync_ledger(&kernel).unwrap().is_empty());
         assert!(
-            kernel.is_cached(&next, &Capability::root()),
-            "a re-sync whose appends all answer `existing` cut next's thread"
+            kernel.is_cached(&item, &Capability::root()),
+            "a re-sync whose appends all answer `existing` cut the item's thread"
         );
 
         tree.check("add-undo", "1.2");
         lift_tree(&kernel, &tree.tree()).unwrap();
         assert_eq!(sync_ledger(&kernel).unwrap().len(), 1);
         assert!(
-            !kernel.is_cached(&next, &Capability::root()),
-            "a close cuts next"
+            !kernel.is_cached(&item, &Capability::root()),
+            "a close cuts the item"
         );
     }
 

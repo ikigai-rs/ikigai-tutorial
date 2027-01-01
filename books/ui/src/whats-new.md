@@ -5,6 +5,12 @@
 
 What has changed in Building ikigai UIs, most recent first: the date, what was added or changed, and the pages to read for it. Smaller upkeep (moving to a newer release when nothing a reader does changes, a corrected link, a typo) is not listed.
 
+## 2027-01
+
+- **2027-01-01**: The live data chapter now shows the cache hit and miss counters reported by the kernel.
+
+  Pages: [Live data and history](model/live.md)
+
 ## 2026-12
 
 - **2026-12-16**: The introduction states the thesis that the model is the application, and One model, many faces shows an agent's action manifold beside a page's HTML face under one grant. Security defaults runs ikigai-ui's withheld reference, confined region and write-only field, with screenshots.

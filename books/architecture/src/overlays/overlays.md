@@ -195,11 +195,12 @@ picture adds a stage after the chapter's, numbered on, and opens it as After, be
 harness was at before the press, so you can compare any two states the harness has been in.
 
 **Every picture is drawn once.** A stage's picture is `urn:diagram:state`, a pure composition of
-two resources: the harness's topology and the governors' board. It is cacheable, and it hangs from
+two resources: the harness's topology and the governors' board. It is cacheable unless a circuit is open, and it hangs from
 what it read: the board hangs from the breaker's golden thread, `urn:throttle:governor:breaker`, a
 name the breaker declares and cuts on every change its board shows (a failure counted, a circuit tripped or
-closed). A cooldown running out cuts nothing; the board's answer is cached only until it would run
-out, on the harness clock. So a picture stays true until the state moves. After every step the
+closed). A cooldown running out cuts nothing. So while a circuit is open, the board reads the clock to
+answer, and its answer is not cached: the board, and a picture drawn from it, are computed on every
+read. In every other state a picture stays true until the state moves. After every step the
 page asks for it as your own lines would: a step that moved a governor cut its thread, so the
 picture is drawn again, once; a step that changes nothing cuts nothing, so the page's read is a
 cache hit, and the page says so (stage 4 shows one). Switching tabs, or what you
@@ -301,13 +302,14 @@ failover: failover over 2 spaces
   candidate 1: governs urn:iki:space:tutorial:harness:backup</pre>
 </div>
 
-The board says so, in words (served from the cache: the line above the tabs read the breaker's
-key after the call, and nothing has cut it since):
+The board says so, in words. This answer is computed on every read: an open circuit turns
+half-open when its cooldown ends, by time alone, and an answer that read the live clock to say when is
+never cached (ikigai-core 0.5.9 and later):
 
 <div class="ikigai-run" data-harness='overlays' data-cmd='source urn:throttle:state:breaker'>
 <pre class="ikigai-run-expected">breaker: circuit-breaker, governs urn:iki:space:tutorial:harness:governed, trips after 3, cooldown 5s
   circuit `urn:iki:tutorial:harness:call`: open, 3 consecutive transient failures
-[cached]</pre>
+[uncacheable]</pre>
 </div>
 
 Call again:
@@ -338,9 +340,9 @@ breaker: circuit-breaker, governs urn:iki:space:tutorial:harness:governed, trips
 [computed]</pre>
 </div>
 
-Nothing wrote the board between the last two reads of it, and the second was still computed
-afresh: the board's answer was cached only until the cooldown would run out, measured on the
-same clock, so moving the clock past it was enough. Time alone made this stage:
+Nothing wrote the board between the last two reads of it, and the second still gave a new answer.
+While the circuit was open, each read asked the clock whether the cooldown had ended, so moving the
+clock past it was enough. Time alone made this stage:
 
 <div class="ikigai-stage-result">
 <p class="ikigai-stage-facts">upstream: fail · circuit `urn:iki:tutorial:harness:call`: half-open, 3 consecutive transient failures · no call has gone through the failover yet · bulkhead `urn:iki:tutorial:harness:work`: 0 of 2 running, 0 parked · the harness clock reads 5s</p>
@@ -403,10 +405,10 @@ trace  urn:iki:tutorial:harness:call
   client      ikigai repl  ·  capability: root (full authority)
   transport   embedded · in-process
 &#32;
-urn:iki:tutorial:harness:call   upstream · failed · … · 2000ms · failed=gave-up answered-by=urn:iki:space:tutorial:harness:governed
-├─ urn:iki:tutorial:harness:mode   harness-mode · computed · … · 0ms · answered-by=urn:iki:space:tutorial:harness:upstream
-├─ urn:iki:tutorial:harness:mode   harness-mode · cached · … · 0ms · answered-by=urn:iki:space:tutorial:harness:upstream
-└─ urn:iki:tutorial:harness:mode   harness-mode · cached · … · 0ms · answered-by=urn:iki:space:tutorial:harness:upstream
+urn:iki:tutorial:harness:call   upstream · failed · … · 2000ms · failed=gave-up answered-by=urn:iki:space:tutorial:harness:governed verb=source
+├─ urn:iki:tutorial:harness:mode   harness-mode · computed · … · 0ms · answered-by=urn:iki:space:tutorial:harness:upstream verb=source
+├─ urn:iki:tutorial:harness:mode   harness-mode · cached · … · 0ms · answered-by=urn:iki:space:tutorial:harness:upstream verb=source
+└─ urn:iki:tutorial:harness:mode   harness-mode · cached · … · 0ms · answered-by=urn:iki:space:tutorial:harness:upstream verb=source
 urn:iki:tutorial:harness:call   error: gave up after 3 attempts over 2000 ms: retry after 1000 ms: upstream limited (call 7)</pre>
 </div>
 
@@ -478,7 +480,7 @@ source urn:throttle:state:breaker'>
 [uncacheable]
 breaker: circuit-breaker, governs urn:iki:space:tutorial:harness:governed, trips after 3, cooldown 5s
   circuit `urn:iki:tutorial:harness:call`: open, 3 consecutive transient failures
-[cached]</pre>
+[uncacheable]</pre>
 </div>
 
 Six seconds: `Retry` re-issued twice from the budget, each attempt was cut off at its 2 seconds,

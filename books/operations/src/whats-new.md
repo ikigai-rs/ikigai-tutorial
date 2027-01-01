@@ -5,6 +5,12 @@
 
 What has changed in Running ikigai, most recent first: the date, what was added or changed, and the pages to read for it. Smaller upkeep (moving to a newer release when nothing a reader does changes, a corrected link, a typo) is not listed.
 
+## 2027-01
+
+- **2027-01-01**: The logging examples now show the source verb recorded by the current kernel.
+
+  Pages: [Logging](running/logging.md)
+
 ## 2026-11
 
 - **2026-11-27**: The other books now links The ikigai-learn Book, about teaching with ikigai, and says the library lists all six books.
