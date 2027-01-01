@@ -139,6 +139,7 @@ fn book_hosts() -> Vec<(&'static str, Arc<dyn Space>)> {
             "sentence_draft::space()",
             Arc::new(sentence_draft::space()) as Arc<dyn Space>,
         ),
+        ("sign_resource::space()", sign_resource::space()),
     ]
 }
 

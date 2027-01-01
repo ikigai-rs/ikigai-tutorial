@@ -83,6 +83,7 @@ pub const GATED: &[(&str, &str)] = &[
     ),
     ("script-host", "crates/script-host/tests/book_runs.rs"),
     ("sentence-draft", "crates/sentence-draft/tests/book_runs.rs"),
+    ("sign-resource", "crates/sign-resource/tests/book_runs.rs"),
 ];
 
 /// The repository root: this crate is `crates/book-transcripts`.

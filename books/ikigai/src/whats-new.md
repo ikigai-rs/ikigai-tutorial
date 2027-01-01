@@ -7,6 +7,10 @@ What has changed in The ikigai Book, most recent first: the date, what was added
 
 ## 2026-12
 
+- **2026-12-28**: A new chapter signs a tic-tac-toe board with ikigai-sign 0.7.2, checks it, reads the JSON verdict, then changes one byte and reads the reason. It also says when to use a bare signature, and the repositories page describes what 0.7.2 adds.
+
+  Pages: [Signing a resource](beyond/signing.md), [The repositories](repositories.md)
+
 - **2026-12-27**: The book now tests ikigai-cli 0.8.2, which installs without a compiler through cargo binstall or a Linux or Apple silicon binary, and builds with no C++. The shell steps show what 0.8.2 prints, and the lab and jq pages say where the REPL differs from the page, including JSON answers at a terminal.
 
   Pages: [Twenty minutes with the CLI](front-door/cli.md), [Running it](getting-started/running-it.md), [A week of earthquakes](explore/index.md), [A lab with names in it](explore/lab.md), [Reshaping JSON with jq](explore/jq.md), [Giving the data names](explore/names.md), [Composites, one layer at a time](explore/composites.md), [Process scripts are files](explore/scripts.md), [When a rule is not enough](explore/beyond-rules.md), [A live page over HTTP](explore/serving.md), [Who is asking](beyond/identity.md)
