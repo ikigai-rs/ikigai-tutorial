@@ -353,7 +353,7 @@ A B
 ikigai> trace urn:iki:fn:toUpper in="a b"
 trace  urn:iki:fn:toUpper
   client      ikigai repl  ·  capability: root (full authority)
-  transport   embedded · in-process
+  transport   embedded · in-process · trace includes only this request's chain
 
 urn:iki:fn:toUpper   toUpper · computed · main · 0ms   → 3b  A B
 ikigai> describe urn:iki:fn:toUpper text/turtle

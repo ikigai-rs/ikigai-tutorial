@@ -263,7 +263,7 @@ Japan region,8,4.9
 error: denied: capability does not grant `urn:cap:fs:write:*` (declared by `urn:file:weeks.txt`; any grant under `urn:cap:fs:write:` satisfies it)
 error: denied: capability does not grant `urn:cap:net:*` (declared by `urn:http:get`; any grant under `urn:cap:net:` satisfies it)
 error: denied: lisp: Error: Generic: `open-input-file` is not available to a program (ikigai-lisp's sandbox allows the kernel verbs and a short list of pure functions; see src/sandbox.rs)
-— batch: 5 commands · computed
+— batch: 5 commands · request outcomes: computed
 exit 1
 ```
 
@@ -272,27 +272,33 @@ refused by the resources they asked, with the grant each needs. The file opened 
 was refused by the sandbox before anything was read. A program has the authority of the session
 that runs it, and no more.
 
-The short list of pure functions is also where the sandbox stops. It has `+`, `-`, `*`,
-`quotient` and `modulo`, and no division, square root or trigonometry:
+The short list of pure functions also covers arithmetic beyond the integers: `/`, `sqrt`, and
+the `sin`, `cos`, `asin` and `atan` a distance on a globe needs. It stops at `expt`, because an
+exact power can take far more memory than its input suggests:
 
 <!-- transcript: run -->
 
 ```console
-$ ikigai --quiet --files . -e '(/ 1 2)' -e '(sqrt 2)'; echo "exit $?"
-error: denied: lisp: Error: Generic: `/` is not available to a program (ikigai-lisp's sandbox allows the kernel verbs and a short list of pure functions; see src/sandbox.rs)
-error: denied: lisp: Error: Generic: `sqrt` is not available to a program (ikigai-lisp's sandbox allows the kernel verbs and a short list of pure functions; see src/sandbox.rs)
+$ ikigai --quiet --files . -e '(/ 1 2)' -e '(sqrt 2)' -e '(expt 2 10)'; echo "exit $?"
+1/2
+[uncacheable]
+1.4142135623730951
+[uncacheable]
+error: denied: lisp: Error: Generic: `expt` is not available to a program (ikigai-lisp's sandbox allows the kernel verbs and a short list of pure functions; see src/sandbox.rs)
+— batch: 3 commands · request outcomes: 2 uncacheable
 exit 1
 ```
 
-So the next question is not one for this program.
+`(/ 1 2)` is the exact fraction `1/2`; `exact->inexact` turns it into `0.5`. So the next
+question fits in this program, but the program is not where it belongs.
 
 ## 5. Where composition stops: a peer in Python
 
 Name a point, and ask how far each earthquake was from it. Here the point is Tokyo, at
 latitude 35.68 and longitude 139.69. Treating the Earth as a sphere, the shortest path between
 two points on its surface follows an arc of a great circle. Calculating its length needs a
-sine, a cosine, a square root and an arcsine. jq has those, so a long `q=` could hold the
-calculation, and the Lisp sandbox has none of them. Neither is where this code belongs.
+sine, a cosine, a square root and an arcsine. jq has those, and so does the Lisp sandbox, so a
+long `q=` or a short program could hold the calculation. Neither is where this code belongs.
 The day you want the Earth as an ellipsoid rather than a sphere, or a coastline from a shapefile,
 you want a library, and the libraries are in languages like Python.
 
@@ -345,7 +351,7 @@ km,mag,place
 297,4.5,"60 km WSW of Sado, Japan"
 426,4.6,"Izu Islands, Japan region"
 [1 computed · 1 uncacheable]
-— batch: 2 commands · 2 computed · 2 uncacheable
+— batch: 2 commands · request outcomes: 2 computed · 2 uncacheable
 ```
 
 The nearest earthquake to Tokyo in the first week was 168 km away, off Takahagi; the Noto
@@ -371,7 +377,7 @@ uncached (why a computed read was not cached; the last 64, most recent first)
   urn:quakes-py:near:35.68:139.69      ×2  mounted  [root]
 
 [uncacheable]
-— batch: 3 commands · 1 cached · 1 computed · 3 uncacheable
+— batch: 3 commands · request outcomes: 1 cached · 1 computed · 3 uncacheable
 ```
 
 The week came from the CLI's cache the second time; the peer was asked again. `ikigai-cli`

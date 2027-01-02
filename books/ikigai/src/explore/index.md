@@ -64,12 +64,16 @@ with `ikigai --version`.
 
 {{#include ../../cli-archive.md}}
 
-The macOS archive contains a newer release. To match the book's transcripts exactly,
-build the version below from source.
+A ready-built binary is the newest release, which can be newer than the one the book
+tests. To match the book's transcripts exactly, ask for that version. Without a compiler:
+
+```bash
+cargo binstall ikigai-cli@{{#include ../../ikigai-cli.version}}
+```
 
 {{#include ../../cli-source.md}}
 
-To install the version the book tests, run
+To build the version the book tests, run
 
 ```bash
 cargo install ikigai-cli --locked --version '={{#include ../../ikigai-cli.version}}'

@@ -15,7 +15,7 @@ model.
 
 Run these commands in a shell with the CLI from
 [Running it](../getting-started/running-it.md#the-cli). The book tests them with
-`ikigai-cli` 0.2.9. No earlier chapter sets up a model server: without a custom `llm.json`
+`ikigai-cli` {{#include ../../ikigai-cli.version}}. No earlier chapter sets up a model server: without a custom `llm.json`
 in your config home, the CLI defaults to Ollama at `http://localhost:11434/v1`, with
 `llama3.2:3b` as its default model. The first command needs a running backend and returns
 model-generated text; if Ollama is not running, it reports `unavailable`. The second
@@ -120,7 +120,7 @@ modules. These are the limits to keep in mind when using a model or an MCP clien
   inputs, so `urn:llm:ask` does not claim to be one. The caching that Part I taught applies
   to the deterministic parts of a pipeline, which is most of it, and deliberately not to
   this part.
-- **MCP sessions require explicit authority.** In `ikigai-cli` 0.2.9, `ikigai mcp`
+- **MCP sessions require explicit authority.** In `ikigai-cli` {{#include ../../ikigai-cli.version}}, `ikigai mcp`
   refuses to start unless you pass `--grant`, `--scope`, `--principal`, or `--root`.
   An unknown or empty named grant is refused too. Only an explicit `--root` starts an
   unrestricted session and prints `--root given — serving UNRESTRICTED (root)`.

@@ -23,8 +23,8 @@ The certificate commands below and every `quic://` address in this part need the
 
 {{#include ../../cli-archive.md}}
 
-The macOS archive for 0.7.0 includes QUIC. The default Cargo build in
-[Twenty minutes with the CLI](../front-door/cli.md#0-install) leaves it out.
+The ready-built binaries, and so `cargo binstall ikigai-cli`, include QUIC. The default Cargo
+build in [Twenty minutes with the CLI](../front-door/cli.md#0-install) leaves it out.
 
 {{#include ../../cli-source.md}}
 

@@ -233,7 +233,8 @@ wrote 11 bytes to notes/none.txt
 
 Now the earthquakes the notes are about: the ones of magnitude 6 and up in either week, with
 each one's id. A question with both graphs reads both weeks; its answer goes to a file,
-so the next step can read it by name. `urn:json:query` turns the CSV into a JSON list.
+so the next step can read it by name. `urn:json:query` turns the CSV into a JSON list, and
+`as=application/json` names that form, as a list needs [at a terminal](jq.md#at-a-terminal-name-json).
 Later in this part, [Naming a composition](naming.md) uses `bind` to name a request
 with its arguments, instead of saving its answer to a file:
 
@@ -246,7 +247,7 @@ wrote 202 bytes to queries/notable.rq
 ikigai> source urn:file:queries/notable.rq | urn:sparql:select graph="urn:file:quakes.jsonld urn:file:quakes-2024-01-08.jsonld" as=text/csv | sink urn:file:notable.csv
 wrote 216 bytes to notable.csv
 [2 computed · 1 uncacheable]
-ikigai> source urn:json:query src=urn:file:notable.csv q=. | sink urn:file:notable.json
+ikigai> source urn:json:query src=urn:file:notable.csv q=. as=application/json | sink urn:file:notable.json
 wrote 299 bytes to notable.json
 [1 computed · 1 uncacheable]
 ```
@@ -303,7 +304,7 @@ wrote 14 bytes to notes/us6000m31m.txt
 [uncacheable]
 ikigai> cache urn:iki:fn:each src=urn:file:notable.json template=urn:file:row.txt
 not cached
-ikigai> cache urn:json:query src=urn:file:notable.csv q=.
+ikigai> cache urn:json:query src=urn:file:notable.csv q=. as=application/json
 cached
 ikigai> source urn:iki:fn:each src=urn:file:notable.json template=urn:file:row.txt
 <li>M7.5 2024 Noto Peninsula, Japan Earthquake: Felt in Kanazawa. The tsunami warning came first.</li><li>M6.7 93 km SE of Sarangani, Philippines: Mindanao again.</li><li>M6.4 45 km SSW of Jurm, Afghanistan: East of Herat.</li><li>M6.2 8 km SW of Anamizu, Japan: no note yet</li>

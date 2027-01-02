@@ -129,16 +129,16 @@ Hello, Ada!
 The Python process bound nothing under `urn:py:`; the **host** did, with `--mount`,
 exactly as [Binding, and a host of your own](../getting-started/binding.md) said a host
 decides the name. `list` shows where the name is served from, after every name the host
-binds itself and before its names layer, which `ikigai-cli` 0.2.9 binds last:
+binds itself and before its names layer, which `ikigai-cli` {{#include ../../ikigai-cli.version}} binds last:
 
 <!-- demo: run -->
 ```text
 $ ikigai --plain --mount urn:py:=/tmp/py-hello.sock -c list
 …
-urn:py:hello                        → hello   [/tmp/py-hello.sock]
-urn:py:shout                        → shout   [/tmp/py-hello.sock]
-urn:iki:host:names                  → host-names
-urn:iki:space:dynamic:names:status  → dynamic-space-status
+urn:py:hello                         → hello   [/tmp/py-hello.sock]
+urn:py:shout                         → shout   [/tmp/py-hello.sock]
+urn:iki:host:names                   → host-names
+urn:iki:space:dynamic:names:status   → dynamic-space-status
 ```
 
 `hello` declares `cacheable=True`, and the answer above still says `[uncacheable]`. Read it
@@ -155,10 +155,10 @@ uncached (why a computed read was not cached; the last 64, most recent first)
   urn:py:hello      ×2  mounted  [root]
 
 [uncacheable]
-— batch: 3 commands · 3 uncacheable
+— batch: 3 commands · request outcomes: 3 uncacheable
 ```
 
-`ikigai-cli` 0.2.9, the version this page is replayed against, caches nothing a mounted peer
+`ikigai-cli` {{#include ../../ikigai-cli.version}}, the version this page is replayed against, caches nothing a mounted peer
 answers: both reads reached the Python process, and `urn:kernel:uncached` gives `mounted` as
 the reason. That is the mount's rule, on purpose: a kernel that mounts a peer stores no copy of
 what the peer answers, because a change on the peer's side (a file it watches, a write
@@ -181,7 +181,7 @@ its answers; through `--mount`, the host does not keep them.
 The cache is the **kernel's**: what these two listings probe is a name the served kernel
 binds itself, and its answer is cached there, for every client of that kernel. `cacheable=True`
 on a decorated function only marks the representation. Served straight from Python nothing is
-cached, and mounted through `ikigai-cli` 0.2.9 nothing is either, as
+cached, and mounted through `ikigai-cli` {{#include ../../ikigai-cli.version}} nothing is either, as
 [Binding](#binding-a-mount-is-a-binding) showed. The trace events come back over the wire and are the same `TraceEvent`s a Rust
 tracer receives.
 
@@ -267,11 +267,11 @@ milk
 forgot milk
 [uncacheable]
 error: not found: no note called milk
-— batch: 8 commands · 7 uncacheable
+— batch: 8 commands · request outcomes: 7 uncacheable
 ```
 
 Read the verdicts. The note's Source declares itself cacheable, and, as in
-[Binding](#binding-a-mount-is-a-binding), `ikigai-cli` 0.2.9 caches nothing a mounted peer
+[Binding](#binding-a-mount-is-a-binding), `ikigai-cli` {{#include ../../ikigai-cli.version}} caches nothing a mounted peer
 answers, so every read here reached the peer. The peer keeps no cache of its own either, and
 that is why the read after the second write saw the new text. The writes and the delete are
 uncacheable whatever the host does, because a Sink or Delete answer always is, and the index

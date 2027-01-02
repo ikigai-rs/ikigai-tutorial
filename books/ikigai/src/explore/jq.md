@@ -151,6 +151,16 @@ extension: `.json` is JSON, and `.geojson` is GeoJSON's registered type,
 `application/geo+json`, which is JSON too, so the query reads it as the page's copy is
 read.
 
+<a id="at-a-terminal-name-json"></a>
+
+At a terminal, one thing differs from the page. The REPL asks each answer for text it can
+print, as if the line said `as=text/plain`, and [section 2](#2-one-answer-or-many) says what that
+form refuses. A question that answers one value, like the count above, prints as it does here.
+A question that answers a list or an object is refused, with the `as=text/plain` error, unless
+its line names JSON with `as=application/json`; that holds even when the answer goes on to a
+`sink`. The shell steps in this part that keep a list or an object say so. The book's checks
+feed the REPL its lines without a terminal, so they get JSON either way.
+
 The answers in sections 5 and 6 over the recorded week are replayed against
 `ikigai-cli` {{#include ../../ikigai-cli.version}} by the book's checks, over the same file
 the download fetches. The ones over the live week cannot be: they are what `ikigai-cli` 0.2.4

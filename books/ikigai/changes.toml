@@ -29,6 +29,11 @@ summary = "A new chapter signs a tic-tac-toe board with ikigai-sign 0.7.2, check
 pages = ["beyond/signing.md", "repositories.md"]
 
 [[change]]
+date = "2026-12-27"
+summary = "The book now tests ikigai-cli 0.8.2, which installs without a compiler through cargo binstall or a Linux or Apple silicon binary, and builds with no C++. The shell steps show what 0.8.2 prints, and the lab and jq pages say where the REPL differs from the page, including JSON answers at a terminal."
+pages = ["front-door/cli.md", "getting-started/running-it.md", "explore/index.md", "explore/lab.md", "explore/jq.md", "explore/names.md", "explore/composites.md", "explore/scripts.md", "explore/beyond-rules.md", "explore/serving.md", "beyond/identity.md"]
+
+[[change]]
 date = "2026-12-22"
 summary = "A Run cell's command box now grows to show every line of its command, including lines that wrap in a narrow window or at high zoom, so none hides behind a scrollbar. Reset restores the height."
 pages = ["getting-started/running-it.md"]

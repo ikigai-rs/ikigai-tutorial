@@ -124,7 +124,7 @@ uncached (why a computed read was not cached; the last 64, most recent first)
   urn:ts:shout                ×1  mounted  [root]
 
 [uncacheable]
-— batch: 2 commands · 1 computed · 3 uncacheable
+— batch: 2 commands · request outcomes: 1 computed · 3 uncacheable
 ```
 
 The pipe is the part to notice: Rust into TypeScript into Rust, in the host's grammar, with
@@ -137,7 +137,7 @@ that order. The host owns the topology; the peers own their
 answers.
 
 Now read the verdicts. Both endpoints declare `cacheable: true`, and the peer marks its
-answers that way on the wire. `ikigai-cli` 0.2.9, the version this page is replayed against,
+answers that way on the wire. `ikigai-cli` {{#include ../../ikigai-cli.version}}, the version this page is replayed against,
 caches neither: every read through `--mount` is `[uncacheable]`, and `urn:kernel:uncached`
 gives `mounted` as the reason. Only `split`, a Rust endpoint in the host, was computed and
 kept. `reverseList` is uncacheable too, for a different reason, `upstream`: it read an answer
@@ -237,11 +237,11 @@ milk
 forgot milk
 [uncacheable]
 error: not found: no note called milk
-— batch: 8 commands · 7 uncacheable
+— batch: 8 commands · request outcomes: 7 uncacheable
 ```
 
 Read the verdicts. The note's Source declares itself cacheable, and, as in
-[Binding](#binding), `ikigai-cli` 0.2.9 caches nothing a mounted peer answers, so every read
+[Binding](#binding), `ikigai-cli` {{#include ../../ikigai-cli.version}} caches nothing a mounted peer answers, so every read
 here reached the peer. The peer keeps no cache of its own either, and that is why the read
 after the second write saw the new text. The writes and the delete are uncacheable whatever
 the host does, because a Sink or Delete answer always is, and the index is uncacheable on
