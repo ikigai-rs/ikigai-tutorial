@@ -339,6 +339,7 @@ fn restart_replaces_a_server_and_stop_requires_it_to_exit() {
         !out.status.success(),
         "stop must verify that the command stopped the server"
     );
+    assert!(text(&out.stderr).contains("process group for `python3 -B -u -m http.server 0 --bind 127.0.0.1` is still running after 5000 ms"), "{}", text(&out.stderr));
 }
 
 #[test]
@@ -382,4 +383,57 @@ fn an_exit_assertion_keeps_output_comparison_and_checks_every_command() {
     .run();
     assert!(!out.status.success());
     assert!(text(&out.stderr).contains("expected exit 1"));
+}
+
+#[test]
+fn restart_waits_for_the_pipeline_server_to_release_its_lock() {
+    let server = console(
+        "serve",
+        &[
+            "$ python3 -u -c 'import fcntl,signal,time,sys; f=open(\"lock\",\"w\"); fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB); signal.signal(signal.SIGTERM,lambda *_: (time.sleep(1),open(\"closed\",\"w\").close(),sys.exit(0))); print(\"ready\",flush=True); signal.pause()' | cat",
+            "ready",
+        ],
+    );
+    let out = Book::new("pipeline-lock", &page(&[&server, &console("restart", &[
+        "$ python3 -u -c 'import fcntl,os; assert os.path.exists(\"closed\"); f=open(\"lock\",\"w\"); fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB); print(\"ready\",flush=True)'",
+        "ready",
+    ])])).run();
+    assert!(out.status.success(), "{}", text(&out.stderr));
+}
+
+#[test]
+fn a_stop_command_waits_for_all_pipeline_members() {
+    let server = console(
+        "serve",
+        &[
+            r#"$ python3 -u -c 'import os,signal,time,sys; open("pid","w").write(str(os.getpid())); signal.signal(signal.SIGTERM,lambda *_: (time.sleep(1),open("closed","w").close(),sys.exit(0))); print("ready",flush=True); signal.pause()' | cat"#,
+            "ready",
+        ],
+    );
+    let stop = console(
+        "stop",
+        &["$ /bin/kill -TERM -- -$(ps -o pgid= -p $(cat pid) | tr -d ' ')"],
+    );
+    let check = console("run; exit 0", &["$ test -f closed"]);
+    let out = Book::new("pipeline-stop", &page(&[&server, &stop, &check])).run();
+    assert!(out.status.success(), "{}", text(&out.stderr));
+}
+
+#[test]
+fn restart_kills_a_server_that_ignores_termination() {
+    let server = console(
+        "serve",
+        &[
+            "$ python3 -u -c 'import signal; signal.signal(signal.SIGTERM,signal.SIG_IGN); print(\"ready\",flush=True); signal.pause()' | cat",
+            "ready",
+        ],
+    );
+    let replacement = console("restart", &["$ printf 'replacement\\n'", "replacement"]);
+    let out = Book::new("stubborn", &page(&[&server, &replacement])).run();
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    assert!(
+        text(&out.stderr).contains("is still running after 5000 ms"),
+        "{}",
+        text(&out.stderr)
+    );
 }

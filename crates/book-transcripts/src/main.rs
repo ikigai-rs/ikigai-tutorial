@@ -34,7 +34,7 @@
 //! the network) is allowed, and it is never invisible: the unrun share is in the log of every
 //! run, so a book that drifts toward "manual" says so.
 
-use std::io::{BufRead, BufReader, Read};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::process::CommandExt;
 use std::path::PathBuf;
 use std::process::{Child, Command, ExitCode, Stdio};
@@ -755,6 +755,7 @@ fn drain(pipe: impl Read + Send + 'static) -> thread::JoinHandle<Vec<String>> {
 /// A command a `serve` block started, running until the page is done.
 struct Server {
     child: Child,
+    command: String,
 }
 
 impl Server {
@@ -803,11 +804,18 @@ impl Server {
             ) {
                 Ok(true) => {
                     *bindings = learned;
-                    return Ok(Server { child });
+                    return Ok(Server {
+                        child,
+                        command: command.text.clone(),
+                    });
                 }
                 Ok(false) => {}
                 Err(e) => {
-                    Server { child }.stop();
+                    Server {
+                        child,
+                        command: command.text.clone(),
+                    }
+                    .stop();
                     return Err(format!("    {e}"));
                 }
             }
@@ -823,7 +831,11 @@ impl Server {
                     // its banner failed to match, holding the port, and every later page's
                     // server failed to bind — one changed banner line read as a dozen pages
                     // broken (seen moving the pin to edb9a3d).
-                    Server { child }.stop();
+                    Server {
+                        child,
+                        command: command.text.clone(),
+                    }
+                    .stop();
                     return Err(format!(
                         "    {}\n    the page says it starts with:\n      {}\n    it printed:\n      {}",
                         match exited {
@@ -838,43 +850,86 @@ impl Server {
         }
     }
 
-    /// Allow a shutdown command five seconds to finish the tracked process.
+    /// Allow a shutdown command five seconds to finish the whole group.
     fn exited(&mut self) -> bool {
-        let deadline = Instant::now() + Duration::from_secs(5);
+        self.wait_group(Duration::from_secs(5), &mut std::io::stderr())
+    }
+
+    /// Wait for live members, reaping our child even if other members have already exited.
+    fn wait_group(&mut self, patience: Duration, errors: &mut impl Write) -> bool {
+        let deadline = Instant::now() + patience;
         loop {
-            if let Ok(Some(_)) = self.child.try_wait() {
+            let _ = self.child.try_wait();
+            if !group_has_live_processes(self.child.id()) {
                 return true;
             }
             if Instant::now() >= deadline {
+                let _ = writeln!(
+                    errors,
+                    "book-transcripts: process group for `{}` is still running after {} ms",
+                    self.command,
+                    patience.as_millis()
+                );
                 return false;
             }
-            thread::sleep(Duration::from_millis(20));
+            thread::sleep(
+                Duration::from_millis(20).min(deadline.saturating_duration_since(Instant::now())),
+            );
         }
     }
 
-    /// Stop the server and everything in its process group, then reap it.
+    /// Give the group time to shut down, then kill it and wait again if needed.
     fn stop(mut self) {
         let group = format!("-{}", self.child.id());
-        let _ = Command::new("kill")
-            .args(["-TERM", "--", &group])
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status();
-        let deadline = Instant::now() + Duration::from_secs(5);
-        while Instant::now() < deadline {
-            if let Ok(Some(_)) = self.child.try_wait() {
-                break;
-            }
-            thread::sleep(Duration::from_millis(50));
+        let signal = |name: &str| {
+            let _ = Command::new("kill")
+                .args([name, "--", &group])
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status();
+        };
+        if !group_has_live_processes(self.child.id()) {
+            let _ = self.child.try_wait();
+            return;
         }
-        let _ = Command::new("kill")
-            .args(["-KILL", "--", &group])
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status();
-        let _ = self.child.kill();
-        let _ = self.child.wait();
+        signal("-TERM");
+        if !self.wait_group(Duration::from_secs(5), &mut std::io::stderr()) {
+            signal("-KILL");
+            self.wait_group(Duration::from_secs(5), &mut std::io::stderr());
+        }
     }
+}
+
+/// `kill -0` also sees zombies. Both Linux and macOS `ps` expose PGID and a
+/// state beginning with Z for zombies, which no longer hold locks or ports. Scan
+/// all processes because the shell can exit before its pipeline's other members.
+/// If ps fails or produces an unparseable row, conservatively keep waiting.
+fn group_has_live_processes(group: u32) -> bool {
+    let Ok(output) = Command::new("ps")
+        .args(["-A", "-o", "pgid=", "-o", "stat="])
+        .output()
+    else {
+        return true;
+    };
+    if !output.status.success() {
+        return true;
+    }
+    let Ok(rows) = std::str::from_utf8(&output.stdout) else {
+        return true;
+    };
+    for row in rows.lines() {
+        let mut fields = row.split_whitespace();
+        let (Some(pgid), Some(state)) = (fields.next(), fields.next()) else {
+            return true;
+        };
+        let Ok(pgid) = pgid.parse::<u32>() else {
+            return true;
+        };
+        if pgid == group && !state.starts_with('Z') {
+            return true;
+        }
+    }
+    false
 }
 
 /// Every line a server prints, from both pipes, as it prints them. The readers keep draining
@@ -894,4 +949,51 @@ fn lines_of(
         });
     }
     rx
+}
+
+#[cfg(test)]
+mod server_tests {
+    use super::*;
+
+    #[test]
+    fn timeout_names_the_command() {
+        let child = Command::new("sh")
+            .args(["-c", "sleep 10"])
+            .process_group(0)
+            .spawn()
+            .unwrap();
+        let mut server = Server {
+            child,
+            command: "slow server | tee log".into(),
+        };
+        let mut error = Vec::new();
+        assert!(!server.wait_group(Duration::from_millis(50), &mut error));
+        assert_eq!(String::from_utf8(error).unwrap(), "book-transcripts: process group for `slow server | tee log` is still running after 50 ms\n");
+        server.stop();
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn zombie_alone_does_not_keep_a_group_alive() {
+        // The parent holds the exited child unreaped until stdin closes. The child creates
+        // its own session, leaving a process group containing only that zombie.
+        let mut parent = Command::new("python3")
+            .args(["-u", "-c", "import os,sys,time\npid=os.fork()\nif pid == 0:\n os.setsid(); os._exit(0)\nprint(pid,flush=True)\nsys.stdin.read()\nos.waitpid(pid,0)"])
+            .stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+        let mut line = String::new();
+        BufReader::new(parent.stdout.take().unwrap())
+            .read_line(&mut line)
+            .unwrap();
+        let group: u32 = line.trim().parse().unwrap();
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while !std::fs::read_to_string(format!("/proc/{group}/stat"))
+            .is_ok_and(|s| s.split_whitespace().nth(2) == Some("Z"))
+        {
+            assert!(Instant::now() < deadline, "child did not become a zombie");
+            thread::sleep(Duration::from_millis(10));
+        }
+        assert!(!group_has_live_processes(group));
+        drop(parent.stdin.take());
+        assert!(parent.wait().unwrap().success());
+    }
 }
