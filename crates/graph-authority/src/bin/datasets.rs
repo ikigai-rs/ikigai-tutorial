@@ -176,6 +176,37 @@ fn main() {
             "source urn:iki:store:graph-select graph={NORTH} as=text/tab-separated-values   (a join of 33 triple patterns)"
         ),
     );
+
+    section(9, "Search the catalog by word");
+    let catalog = graph_authority::indexed_catalog();
+    for words in ["brass", "bras"] {
+        say(
+            "south",
+            &format!("source urn:iki:store:graph-text graph={SOUTH} words={words}"),
+        );
+        let body = script_host::issue(
+            &catalog,
+            &south,
+            Verb::Source,
+            "urn:iki:store:graph-text",
+            &[("graph", SOUTH), ("words", words)],
+        )
+        .expect("search the catalog");
+        let answer: serde_json::Value = serde_json::from_str(&body).unwrap();
+        let hits = answer["hits"].as_array().unwrap();
+        line(&format!("Matching product names: {}", hits.len()));
+        for hit in hits {
+            line(hit["subject"].as_str().unwrap());
+        }
+    }
+    ask(
+        &catalog,
+        "north",
+        &north,
+        Verb::Source,
+        "urn:iki:store:graph-text",
+        &[("graph", SOUTH), ("words", "brass")],
+    );
 }
 
 /// A query joining `n` triple patterns, one more than the store plans.

@@ -23,7 +23,7 @@ If you have not cloned it yet, that section shows how:
 cargo run -p graph-authority
 ```
 
-The program runs all eight sections every time; each block below prints one of them.
+The program runs all nine sections every time. The number after `--` picks which one to print.
 
 ## Two tenants, one store
 
@@ -229,12 +229,18 @@ it can be exact.
 
 ## The write side
 
-Writing is the other half, through `urn:iki:store:graph-update graph=<iri>`, under the write grant
-for that one graph. A query's dataset can be set through the engine's API; an update's effects
-cannot, so the store confines updates differently. It runs the update against a private copy
-holding only the part of the granted graph the update can observe, compares the result, and
-applies the difference to the real graph in one transaction. **If anything landed anywhere
-else, the whole update is refused** and nothing is applied:
+The workshop can write orders through `urn:iki:store:graph-update`. Its write grant opens
+that door for one graph, and `graph=` picks that graph for the whole update. What happens
+if an order needs a price from the supplier's graph?
+
+The store checks the names first. If the update explicitly reads another graph or names it
+as the target of `CLEAR` or `DROP`, the store refuses the update before it runs. Then the
+store checks the effects. It runs the update on a private copy of just the data it can
+observe in the chosen graph. If the update writes outside that graph, the store discards
+the whole change. Otherwise it applies the difference in one transaction.
+
+Watch which graph each operation names. Here `graph=` stays set to `north` throughout
+the workshop's requests.
 
 ```rust,ignore
 {{#include ../../../../crates/graph-authority/src/lib.rs:writes}}
@@ -259,6 +265,15 @@ error: invalid argument `content`: this update reads <urn:iki:tutorial:graph:sou
 
 north> sink urn:iki:store:graph-update graph=urn:iki:tutorial:graph:north   (WITH <south>, reading south)
 error: invalid argument `content`: this update reads <urn:iki:tutorial:graph:south> (in `WITH` or `USING`), which is not this write's graph, `graph=urn:iki:tutorial:graph:north`. `urn:iki:store:graph-update` evaluates an update against a private copy of that one graph and nothing else, so reading it would match nothing; the update is refused rather than applied, because `+0 -0` from a mistyped or forgotten graph looks exactly like an update with nothing to do. Nothing was applied: the update was not evaluated. Correct the IRI, or, holding `urn:cap:store:write` and `urn:cap:store:read`, use `urn:iki:store:update`, which reads the whole dataset
+
+north> sink urn:iki:store:graph-update graph=urn:iki:tutorial:graph:north   (WHERE reads south, INSERT targets north)
+error: invalid argument `content`: this update reads <urn:iki:tutorial:graph:south> (in a `GRAPH` block, or the source of `COPY`, `MOVE` or `ADD`), which is not this write's graph, `graph=urn:iki:tutorial:graph:north`. `urn:iki:store:graph-update` evaluates an update against a private copy of that one graph and nothing else, so reading it would match nothing; the update is refused rather than applied, because `+0 -0` from a mistyped or forgotten graph looks exactly like an update with nothing to do. Nothing was applied: the update was not evaluated. Correct the IRI, or, holding `urn:cap:store:write` and `urn:cap:store:read`, use `urn:iki:store:update`, which reads the whole dataset
+
+north> sink urn:iki:store:graph-update graph=urn:iki:tutorial:graph:north   (CLEAR GRAPH <south>)
+error: invalid argument `content`: this update deletes from <urn:iki:tutorial:graph:south> (in `DELETE DATA`, a `DELETE` template, where `WITH` names the graph too, or a `CLEAR` or `DROP`), which is not this write's graph, `graph=urn:iki:tutorial:graph:north`. `urn:iki:store:graph-update` can change that one graph and nothing else, so the delete would remove nothing; the update is refused rather than applied, because `-0` looks exactly like a delete with nothing to remove. Nothing was applied: the update was not evaluated. Name `GRAPH <urn:iki:tutorial:graph:north>` in the delete, or, holding `urn:cap:store:write`, use `urn:iki:store:update`
+
+north> sink urn:iki:store:graph-update graph=urn:iki:tutorial:graph:north   (DROP GRAPH <south>)
+error: invalid argument `content`: this update deletes from <urn:iki:tutorial:graph:south> (in `DELETE DATA`, a `DELETE` template, where `WITH` names the graph too, or a `CLEAR` or `DROP`), which is not this write's graph, `graph=urn:iki:tutorial:graph:north`. `urn:iki:store:graph-update` can change that one graph and nothing else, so the delete would remove nothing; the update is refused rather than applied, because `-0` looks exactly like a delete with nothing to remove. Nothing was applied: the update was not evaluated. Name `GRAPH <urn:iki:tutorial:graph:north>` in the delete, or, holding `urn:cap:store:write`, use `urn:iki:store:update`
 
 north> sink urn:iki:store:graph-update graph=urn:iki:tutorial:graph:north   (CREATE GRAPH)
 error: denied: this write is scoped to graph <urn:iki:tutorial:graph:north> and the update created graph <urn:iki:tutorial:graph:elsewhere>. Nothing was applied. Creating or dropping another graph needs `urn:cap:store:write`
@@ -285,16 +300,15 @@ Taking them in order:
 - An order of its own lands, three quads in the workshop's graph.
 - A price in the supplier's graph is refused, and so is the same triple with no `GRAPH` block,
   which would have gone to the store's default graph: that is not the workshop's graph either.
-- Both `WITH <south>` updates are refused before they run, and not as a denial: as an **invalid
-  argument**. `WITH` (and `USING`) names the graph an update reads, and an update scoped to the
-  workshop's graph that names the supplier's is asking for something the write cannot mean,
-  whatever the caller holds, because its `WHERE` runs in a private copy of the workshop's graph
-  and nothing else. That is true of the one that would have written the supplier's graph and of
-  the one whose `WHERE` only reads it. The second used to be the trap of this chapter: it ran,
-  matched nothing and reported `+0 -0`, an empty success where the read side had refused by name
-  since 0.2.22. Since ikigai-store 0.2.24 the write side names the graph too, and nothing was
-  evaluated. The other refusals in this table are still checked on effects, so they do not care
-  which of SPARQL's several spellings put a quad in the wrong place.
+- Both `WITH <south>` updates name the supplier's graph as the default graph for the
+  update. The store rejects `content` as an **invalid argument** and names `south`.
+- The next `INSERT` writes only to `north`. Its `WHERE` tries to read prices from `south`.
+  That read alone is enough for the same refusal. An answer of `+0 -0` would suggest
+  the supplier had no prices to copy. The store never looked.
+- `CLEAR GRAPH <south>` asks to empty the supplier's graph. `DROP GRAPH <south>` asks
+  to remove the graph itself. Since ikigai-store 0.6.1, both get an invalid argument
+  naming `south`. Even a caller with both write grants would have to set `graph=` to
+  `south` to do either through this door.
 - `CREATE GRAPH` writes no quad, and it is still refused: it registers a graph, and that is an
   effect outside the grant.
 - `DROP ALL` is applied, and empties **the workshop's graph alone**. The private copy held
@@ -509,6 +523,82 @@ may use half the remaining pool, at least one slot. The reserve is clamped to le
 at least one slot: if the host sets the total cap to one, there is no reserve, and one runaway
 evaluation can still hold everyone up.
 
+## Search the catalog by word
+
+The supplier wants to find parts with “brass” in the product name. The host can make
+that search fast by keeping a **full-text index**. Think of the index at the back of a
+book. Look up a word and you get pointers to the places it occurs.
+
+The host chooses what goes in the index. With ikigai-store's `text-index` feature
+enabled, **enroll** a graph by naming it and the predicates whose literal values to
+index. Nothing is enrolled by default. For this run the program starts a fresh store,
+enrolls the supplier's graph and indexes just `schema:name`. Look for “Brass” in the
+two products it loads.
+
+```rust
+# extern crate graph_authority;
+# extern crate ikigai_core;
+# extern crate ikigai_store;
+# use std::sync::Arc;
+# use graph_authority::SOUTH;
+# use ikigai_store::DurableStore;
+{{#include ../../../../crates/graph-authority/src/lib.rs:text_index}}
+# let _catalog = catalog_space();
+```
+
+The program writes `PRODUCTS` through `graph-update` and waits for the initial index
+to finish building. Now the supplier can send `words=brass` to
+`urn:iki:store:graph-text`. Here is the request in Rust.
+
+```rust
+# extern crate graph_authority;
+# extern crate ikigai_core;
+# extern crate script_host;
+use graph_authority::{indexed_catalog, south, SOUTH};
+use ikigai_core::Verb;
+
+let catalog = indexed_catalog();
+let answer = script_host::issue(
+    &catalog, &south(), Verb::Source, "urn:iki:store:graph-text",
+    &[("graph", SOUTH), ("words", "brass")],
+).unwrap();
+assert!(answer.contains("https://south.example/part/bolt"));
+assert!(!answer.contains("https://south.example/part/hinge"));
+```
+
+Each hit in the JSON answer gives a subject, predicate, graph and relevance score,
+highest score first. To read the actual name, use `graph-select` on that graph.
+The program prints the count and the subject of each hit, then tries a shorter
+word and a different caller.
+
+```bash
+cargo run -p graph-authority -- 9
+```
+
+```text
+south> source urn:iki:store:graph-text graph=urn:iki:tutorial:graph:south words=brass
+Matching product names: 1
+https://south.example/part/bolt
+
+south> source urn:iki:store:graph-text graph=urn:iki:tutorial:graph:south words=bras
+Matching product names: 0
+
+north> source urn:iki:store:graph-text graph=urn:iki:tutorial:graph:south words=brass
+error: denied: searching <urn:iki:tutorial:graph:south> through `urn:iki:store:graph-text` needs the grant `urn:cap:store:read:graph:urn:iki:tutorial:graph:south`, which this capability does not hold. Every graph a search names must be granted: the search is refused rather than answered over the graphs that are. A grant names exactly one graph; holding `urn:cap:store:read` does not imply it
+```
+
+- `brass` finds “Brass bolt”. The hinge has “Brass” only in its description, a
+  predicate the host left out.
+- `bras` finds nothing. The index lowercases whole words. It neither matches
+  substrings nor reduces words to a common stem. Use `phrase=` for consecutive words.
+- The workshop gets a refusal. Enrollment gives nobody a read grant. As with
+  `graph-select`, the caller needs a grant for **every** graph in `graph=`.
+
+An empty list of hits means the search ran. If any requested graph has no ready
+index, the store returns `Unavailable` with “no index” instead. That can happen
+when a graph was never enrolled or while its index is rebuilding. The data still
+lives in the graph, so the caller can scan it with `graph-select`.
+
 ## The rule, once more
 
 | the question | the answer | what this chapter showed |
@@ -516,7 +606,8 @@ evaluation can still hold everyone up.
 | what may a query read? | the dataset its caller named, set through the engine's API | one text, three answers |
 | what if one graph is not granted? | refused, naming the grant, never answered over the rest | the workshop's join |
 | can the text reach past the dataset? | no: what it names is refused, what it does stays inside | the escape table |
-| what may an update write? | its one graph, judged on effects | `WITH`, `CREATE GRAPH`, `DROP ALL` |
+| what may an update read or change? | its one graph, checked by name and by effect | `WHERE`, `CLEAR GRAPH`, `DROP GRAPH`, `DROP ALL` |
+| what can a word search find? | literals of enrolled predicates in granted, indexed graphs | the brass bolt |
 | which graphs may I name? | `urn:iki:store:graphs`: exists and may read | three listings |
 | who is offered a published query? | a caller holding every graph its text names | the manifold |
 | can a cached answer cross tenants? | no: keyed on the capability, and never cached over a shared graph | computed, cached, computed |

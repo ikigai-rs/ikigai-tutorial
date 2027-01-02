@@ -5,6 +5,12 @@
 
 What has changed in The ikigai Book, most recent first: the date, what was added or changed, and the pages to read for it. Smaller upkeep (moving to a newer release when nothing a reader does changes, a corrected link, a typo) is not listed.
 
+## 2027-01
+
+- **2027-01-01**: Search the supplier's catalog by word and see why only the brass bolt matches. Run a scoped update to see why the store refuses to read, clear or drop another graph.
+
+  Pages: [A query's authority is its dataset](beyond/datasets.md)
+
 ## 2026-12
 
 - **2026-12-28**: A new chapter signs a tic-tac-toe board with ikigai-sign 0.7.2, checks it, reads the JSON verdict, then changes one byte and reads the reason. It also says when to use a bare signature, and the repositories page describes what 0.7.2 adds.
